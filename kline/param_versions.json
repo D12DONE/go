@@ -1,0 +1,834 @@
+{
+  "format": 2,
+  "active_global": "g0001",
+  "global_versions": [
+    {
+      "id": "g0001",
+      "revision": 9,
+      "name": "初始全局参数",
+      "created_at": "2026-12-01T19:04:19+08:00",
+      "updated_at": "2026-12-03T11:58:52+08:00",
+      "common": {
+        "vol_base_min_samples": 5,
+        "vol_base_span_minutes": 1440,
+        "vr_span_minutes": 480,
+        "rr_span_minutes": 480,
+        "pregnancy_extreme_span_minutes": 240
+      },
+      "profiles": {
+        "01": {
+          "vol_thr": 2,
+          "open_vol_thr": null,
+          "vol_cap": 5,
+          "vol_ignore_slots": null,
+          "body_full_u": 2.0,
+          "share_body": 0.1,
+          "lift_max_bars": 5,
+          "lift_vol_ratio": 1.5,
+          "lift_confirm_body_u": 1.5,
+          "open_special": true,
+          "open_in_base": true,
+          "open_hist_n": 5,
+          "open_rel_min": 0.5,
+          "open_rel_cap": 3,
+          "gap_min": 0.1,
+          "open_w_dump": 2,
+          "open_w_other": 1.5,
+          "open_w_pull": 1.25,
+          "open_own_frac": 1,
+          "open_dist_frac": 0.5,
+          "open_verify_bars": 5,
+          "open_dist_bars": null,
+          "spike_own_frac": 1,
+          "dist_frac": 0.5,
+          "consec_mult": 1.5,
+          "streak_win": 4,
+          "streak_min": 3,
+          "streak_mult": 1.25,
+          "streak_same_day": true,
+          "amp_cap": null,
+          "verify_bars": 5,
+          "dist_bars": null,
+          "confirm_pct": 0.1,
+          "allow_reverse": true,
+          "reverse_w": 1,
+          "stop_at_opposite": true,
+          "trend_on": true,
+          "tr_scales": [
+            [
+              4,
+              3,
+              0.8
+            ],
+            [
+              8,
+              5,
+              1
+            ]
+          ],
+          "tr_w": 1,
+          "tr_cap": 2.5,
+          "tr_own_frac": 0.5,
+          "tr_dist_frac": 0.5,
+          "tr_reverse_w": 0.6,
+          "tr_reverse_min": 0.05,
+          "tr_reverse_pos": true,
+          "swing_n": 8,
+          "shadow_min": 0.4,
+          "shadow_rr_min": 1,
+          "shadow_u_min": 0.25,
+          "shadow_w": 2,
+          "near_pct": 0.1,
+          "ev_spike_w": 2,
+          "ev_stall_w": 1.5,
+          "ev_confirm_bars": 5,
+          "ev_retreat_pct": 0.3,
+          "ev_confirm_u": 0.5,
+          "ev_sum_price_u": 0.25,
+          "ev_left_bars": 3,
+          "ev_early_min": 3,
+          "ev_sum_bottom": 0.0,
+          "ev_sum_top": 0.0,
+          "ev_cooldown": 10,
+          "flip": -0.25,
+          "flip_cap": 1,
+          "decay": 1,
+          "stall_start_n": 3,
+          "stall_min_bars": 5,
+          "stall_align_u": 0.65,
+          "stall_single_u": 1.15,
+          "stall_bar_amp_u": 2,
+          "stall_attempt_u": 0.25,
+          "stall_depart_u": 0.5,
+          "stall_continue_u": 0.1,
+          "stall_confirm_bars": 3,
+          "stall_retest_u": 0.15,
+          "stall_break_clv_min": 0.2,
+          "stall_max_bars": 64,
+          "stall_breakout_w": 2,
+          "stall_activity_w": 0.25,
+          "stall_activity_cap": 2,
+          "stall_event_cap": 3,
+          "stall_formation_w": 0.35,
+          "stall_formation_cap": 0.75,
+          "stall_position_lo": 0.25,
+          "stall_position_hi": 0.75,
+          "zone_n": 16,
+          "zone_hi": 0.75,
+          "zone_lo": 0.25,
+          "run_n": 16,
+          "run_min": 0.8,
+          "small_rr": 0.8,
+          "stall_newhi_pct": 0.1,
+          "shrink_vr": 0.8,
+          "stall_w": 1.0,
+          "scale_on": true,
+          "u_ref": null,
+          "anchor_days": 10,
+          "anchor_zz_k": 3.5,
+          "anchor_min_pct": 0.8,
+          "anchor_max_pct": 8,
+          "anchor_min_legs": 4,
+          "anchor_pts": 10,
+          "norm_days": 10,
+          "norm_min_days": 2,
+          "share_open": 0.1,
+          "share_vol": 0.25,
+          "share_trend": 0.25,
+          "share_stall": 0.1,
+          "share_event": 0.2,
+          "share_shadow": 0.1,
+          "norm_by_regime": true,
+          "reg_n": 16,
+          "reg_er": 0.4,
+          "reg_min_bars": 24,
+          "share_base": 0.0,
+          "budget_on": true,
+          "budget_bars": 16,
+          "budget_mult": 1.5,
+          "norm_f_min": 0.1,
+          "norm_f_max": 4,
+          "sig_entry_au": 1,
+          "sig_exit_au": 1,
+          "sig_lookback": 16,
+          "sig_early_lookback": 32,
+          "sig_early_entry_au": 0.5,
+          "sig_early_exit_au": 0.5,
+          "pregnancy_body_u": 1,
+          "pregnancy_amp_u": 2,
+          "pregnancy_children": 3,
+          "pregnancy_breakout_w": 1.5,
+          "pregnancy_reversal_w": 1.2,
+          "early_slow_bars": 5,
+          "early_structure_w": 0.35
+        },
+        "05": {
+          "vol_thr": 2,
+          "open_vol_thr": null,
+          "vol_cap": 5,
+          "vol_ignore_slots": null,
+          "body_full_u": 2.0,
+          "share_body": 0.1,
+          "lift_max_bars": 5,
+          "lift_vol_ratio": 1.5,
+          "lift_confirm_body_u": 1.5,
+          "open_special": true,
+          "open_in_base": true,
+          "open_hist_n": 5,
+          "open_rel_min": 0.5,
+          "open_rel_cap": 3,
+          "gap_min": 0.1,
+          "open_w_dump": 2,
+          "open_w_other": 1.5,
+          "open_w_pull": 1.25,
+          "open_own_frac": 1,
+          "open_dist_frac": 0.5,
+          "open_verify_bars": 5,
+          "open_dist_bars": null,
+          "spike_own_frac": 1,
+          "dist_frac": 0.5,
+          "consec_mult": 1.5,
+          "streak_win": 4,
+          "streak_min": 3,
+          "streak_mult": 1.25,
+          "streak_same_day": true,
+          "amp_cap": null,
+          "verify_bars": 5,
+          "dist_bars": null,
+          "confirm_pct": 0.1,
+          "allow_reverse": true,
+          "reverse_w": 1,
+          "stop_at_opposite": true,
+          "trend_on": true,
+          "tr_scales": [
+            [
+              4,
+              3,
+              0.8
+            ],
+            [
+              8,
+              5,
+              1
+            ]
+          ],
+          "tr_w": 1,
+          "tr_cap": 2.5,
+          "tr_own_frac": 0.5,
+          "tr_dist_frac": 0.5,
+          "tr_reverse_w": 0.6,
+          "tr_reverse_min": 0.05,
+          "tr_reverse_pos": true,
+          "swing_n": 8,
+          "shadow_min": 0.4,
+          "shadow_rr_min": 1,
+          "shadow_u_min": 0.25,
+          "shadow_w": 2,
+          "near_pct": 0.1,
+          "ev_spike_w": 2,
+          "ev_stall_w": 1.5,
+          "ev_confirm_bars": 5,
+          "ev_retreat_pct": 0.3,
+          "ev_confirm_u": 0.5,
+          "ev_sum_price_u": 0.25,
+          "ev_left_bars": 3,
+          "ev_early_min": 3,
+          "ev_sum_bottom": 0.0,
+          "ev_sum_top": 0.0,
+          "ev_cooldown": 10,
+          "flip": -0.25,
+          "flip_cap": 1,
+          "decay": 1,
+          "stall_start_n": 3,
+          "stall_min_bars": 5,
+          "stall_align_u": 0.7,
+          "stall_single_u": 1.25,
+          "stall_bar_amp_u": 2,
+          "stall_attempt_u": 0.25,
+          "stall_depart_u": 0.5,
+          "stall_continue_u": 0.1,
+          "stall_confirm_bars": 3,
+          "stall_retest_u": 0.15,
+          "stall_break_clv_min": 0.2,
+          "stall_max_bars": 64,
+          "stall_breakout_w": 2,
+          "stall_activity_w": 0.25,
+          "stall_activity_cap": 2,
+          "stall_event_cap": 3,
+          "stall_formation_w": 0.35,
+          "stall_formation_cap": 0.75,
+          "stall_position_lo": 0.25,
+          "stall_position_hi": 0.75,
+          "zone_n": 16,
+          "zone_hi": 0.75,
+          "zone_lo": 0.25,
+          "run_n": 16,
+          "run_min": 0.8,
+          "small_rr": 0.8,
+          "stall_newhi_pct": 0.1,
+          "shrink_vr": 0.8,
+          "stall_w": 1.0,
+          "scale_on": true,
+          "u_ref": null,
+          "anchor_days": 10,
+          "anchor_zz_k": 3.5,
+          "anchor_min_pct": 0.8,
+          "anchor_max_pct": 8,
+          "anchor_min_legs": 4,
+          "anchor_pts": 10,
+          "norm_days": 10,
+          "norm_min_days": 2,
+          "share_open": 0.1,
+          "share_vol": 0.25,
+          "share_trend": 0.25,
+          "share_stall": 0.1,
+          "share_event": 0.2,
+          "share_shadow": 0.1,
+          "norm_by_regime": true,
+          "reg_n": 16,
+          "reg_er": 0.4,
+          "reg_min_bars": 24,
+          "share_base": 0.0,
+          "budget_on": true,
+          "budget_bars": 16,
+          "budget_mult": 1.5,
+          "norm_f_min": 0.1,
+          "norm_f_max": 4,
+          "sig_entry_au": 1,
+          "sig_exit_au": 1,
+          "sig_lookback": 16,
+          "sig_early_lookback": 32,
+          "sig_early_entry_au": 0.5,
+          "sig_early_exit_au": 0.5,
+          "pregnancy_body_u": 1,
+          "pregnancy_amp_u": 2,
+          "pregnancy_children": 3,
+          "pregnancy_breakout_w": 1.5,
+          "pregnancy_reversal_w": 1.2,
+          "early_slow_bars": 5,
+          "early_structure_w": 0.35
+        },
+        "15": {
+          "vol_thr": 2,
+          "open_vol_thr": null,
+          "vol_cap": 5,
+          "vol_ignore_slots": null,
+          "body_full_u": 2.0,
+          "share_body": 0.1,
+          "lift_max_bars": 5,
+          "lift_vol_ratio": 1.5,
+          "lift_confirm_body_u": 1.5,
+          "open_special": true,
+          "open_in_base": true,
+          "open_hist_n": 5,
+          "open_rel_min": 0.5,
+          "open_rel_cap": 3,
+          "gap_min": 0.1,
+          "open_w_dump": 2,
+          "open_w_other": 1.5,
+          "open_w_pull": 1.25,
+          "open_own_frac": 1,
+          "open_dist_frac": 0.5,
+          "open_verify_bars": 5,
+          "open_dist_bars": null,
+          "spike_own_frac": 1,
+          "dist_frac": 0.5,
+          "consec_mult": 1.5,
+          "streak_win": 4,
+          "streak_min": 3,
+          "streak_mult": 1.25,
+          "streak_same_day": true,
+          "amp_cap": null,
+          "verify_bars": 5,
+          "dist_bars": null,
+          "confirm_pct": 0.1,
+          "allow_reverse": true,
+          "reverse_w": 1,
+          "stop_at_opposite": true,
+          "trend_on": true,
+          "tr_scales": [
+            [
+              4,
+              3,
+              0.8
+            ],
+            [
+              8,
+              5,
+              1
+            ]
+          ],
+          "tr_w": 1,
+          "tr_cap": 2.5,
+          "tr_own_frac": 0.5,
+          "tr_dist_frac": 0.5,
+          "tr_reverse_w": 0.6,
+          "tr_reverse_min": 0.05,
+          "tr_reverse_pos": true,
+          "swing_n": 8,
+          "shadow_min": 0.4,
+          "shadow_rr_min": 1,
+          "shadow_u_min": 0.25,
+          "shadow_w": 2,
+          "near_pct": 0.1,
+          "ev_spike_w": 2,
+          "ev_stall_w": 1.5,
+          "ev_confirm_bars": 5,
+          "ev_retreat_pct": 0.3,
+          "ev_confirm_u": 0.5,
+          "ev_sum_price_u": 0.25,
+          "ev_left_bars": 3,
+          "ev_early_min": 3,
+          "ev_sum_bottom": 0.0,
+          "ev_sum_top": 0.0,
+          "ev_cooldown": 10,
+          "flip": -0.25,
+          "flip_cap": 1,
+          "decay": 1,
+          "stall_start_n": 3,
+          "stall_min_bars": 5,
+          "stall_align_u": 0.8,
+          "stall_single_u": 1.3,
+          "stall_bar_amp_u": 2,
+          "stall_attempt_u": 0.25,
+          "stall_depart_u": 0.5,
+          "stall_continue_u": 0.1,
+          "stall_confirm_bars": 3,
+          "stall_retest_u": 0.15,
+          "stall_break_clv_min": 0.2,
+          "stall_max_bars": 64,
+          "stall_breakout_w": 2,
+          "stall_activity_w": 0.25,
+          "stall_activity_cap": 2,
+          "stall_event_cap": 3,
+          "stall_formation_w": 0.35,
+          "stall_formation_cap": 0.75,
+          "stall_position_lo": 0.25,
+          "stall_position_hi": 0.75,
+          "zone_n": 16,
+          "zone_hi": 0.75,
+          "zone_lo": 0.25,
+          "run_n": 16,
+          "run_min": 0.8,
+          "small_rr": 0.8,
+          "stall_newhi_pct": 0.1,
+          "shrink_vr": 0.8,
+          "stall_w": 1.0,
+          "scale_on": true,
+          "u_ref": null,
+          "anchor_days": 10,
+          "anchor_zz_k": 3.5,
+          "anchor_min_pct": 0.8,
+          "anchor_max_pct": 8,
+          "anchor_min_legs": 4,
+          "anchor_pts": 10,
+          "norm_days": 10,
+          "norm_min_days": 2,
+          "share_open": 0.1,
+          "share_vol": 0.25,
+          "share_trend": 0.25,
+          "share_stall": 0.1,
+          "share_event": 0.2,
+          "share_shadow": 0.1,
+          "norm_by_regime": true,
+          "reg_n": 16,
+          "reg_er": 0.4,
+          "reg_min_bars": 24,
+          "share_base": 0.0,
+          "budget_on": true,
+          "budget_bars": 16,
+          "budget_mult": 1.5,
+          "norm_f_min": 0.1,
+          "norm_f_max": 4,
+          "sig_entry_au": 1,
+          "sig_exit_au": 1,
+          "sig_lookback": 16,
+          "sig_early_lookback": 32,
+          "sig_early_entry_au": 0.5,
+          "sig_early_exit_au": 0.5,
+          "pregnancy_body_u": 1,
+          "pregnancy_amp_u": 2,
+          "pregnancy_children": 12,
+          "pregnancy_breakout_w": 1.5,
+          "pregnancy_reversal_w": 1.2,
+          "early_slow_bars": 5,
+          "early_structure_w": 0.35
+        },
+        "30": {
+          "vol_thr": 2,
+          "open_vol_thr": null,
+          "vol_cap": 5,
+          "vol_ignore_slots": null,
+          "body_full_u": 2.0,
+          "share_body": 0.1,
+          "lift_max_bars": 5,
+          "lift_vol_ratio": 1.5,
+          "lift_confirm_body_u": 1.5,
+          "open_special": true,
+          "open_in_base": true,
+          "open_hist_n": 5,
+          "open_rel_min": 0.5,
+          "open_rel_cap": 3,
+          "gap_min": 0.1,
+          "open_w_dump": 2,
+          "open_w_other": 1.5,
+          "open_w_pull": 1.25,
+          "open_own_frac": 1,
+          "open_dist_frac": 0.5,
+          "open_verify_bars": 5,
+          "open_dist_bars": null,
+          "spike_own_frac": 1,
+          "dist_frac": 0.5,
+          "consec_mult": 1.5,
+          "streak_win": 4,
+          "streak_min": 3,
+          "streak_mult": 1.25,
+          "streak_same_day": true,
+          "amp_cap": null,
+          "verify_bars": 5,
+          "dist_bars": null,
+          "confirm_pct": 0.1,
+          "allow_reverse": true,
+          "reverse_w": 1,
+          "stop_at_opposite": true,
+          "trend_on": true,
+          "tr_scales": [
+            [
+              4,
+              3,
+              0.8
+            ],
+            [
+              8,
+              5,
+              1
+            ]
+          ],
+          "tr_w": 1,
+          "tr_cap": 2.5,
+          "tr_own_frac": 0.5,
+          "tr_dist_frac": 0.5,
+          "tr_reverse_w": 0.6,
+          "tr_reverse_min": 0.05,
+          "tr_reverse_pos": true,
+          "swing_n": 8,
+          "shadow_min": 0.4,
+          "shadow_rr_min": 1,
+          "shadow_u_min": 0.25,
+          "shadow_w": 2,
+          "near_pct": 0.1,
+          "ev_spike_w": 2,
+          "ev_stall_w": 1.5,
+          "ev_confirm_bars": 5,
+          "ev_retreat_pct": 0.3,
+          "ev_confirm_u": 0.5,
+          "ev_sum_price_u": 0.25,
+          "ev_left_bars": 3,
+          "ev_early_min": 3,
+          "ev_sum_bottom": 0.0,
+          "ev_sum_top": 0.0,
+          "ev_cooldown": 10,
+          "flip": -0.25,
+          "flip_cap": 1,
+          "decay": 1,
+          "stall_start_n": 3,
+          "stall_min_bars": 5,
+          "stall_align_u": 0.85,
+          "stall_single_u": 1.25,
+          "stall_bar_amp_u": 2,
+          "stall_attempt_u": 0.25,
+          "stall_depart_u": 0.5,
+          "stall_continue_u": 0.1,
+          "stall_confirm_bars": 3,
+          "stall_retest_u": 0.15,
+          "stall_break_clv_min": 0.2,
+          "stall_max_bars": 64,
+          "stall_breakout_w": 2,
+          "stall_activity_w": 0.25,
+          "stall_activity_cap": 2,
+          "stall_event_cap": 3,
+          "stall_formation_w": 0.35,
+          "stall_formation_cap": 0.75,
+          "stall_position_lo": 0.25,
+          "stall_position_hi": 0.75,
+          "zone_n": 16,
+          "zone_hi": 0.75,
+          "zone_lo": 0.25,
+          "run_n": 16,
+          "run_min": 0.8,
+          "small_rr": 0.8,
+          "stall_newhi_pct": 0.1,
+          "shrink_vr": 0.8,
+          "stall_w": 1.0,
+          "scale_on": true,
+          "u_ref": null,
+          "anchor_days": 10,
+          "anchor_zz_k": 3.5,
+          "anchor_min_pct": 0.8,
+          "anchor_max_pct": 8,
+          "anchor_min_legs": 4,
+          "anchor_pts": 10,
+          "norm_days": 10,
+          "norm_min_days": 2,
+          "share_open": 0.1,
+          "share_vol": 0.25,
+          "share_trend": 0.25,
+          "share_stall": 0.1,
+          "share_event": 0.2,
+          "share_shadow": 0.1,
+          "norm_by_regime": true,
+          "reg_n": 16,
+          "reg_er": 0.4,
+          "reg_min_bars": 24,
+          "share_base": 0.0,
+          "budget_on": true,
+          "budget_bars": 16,
+          "budget_mult": 1.5,
+          "norm_f_min": 0.1,
+          "norm_f_max": 4,
+          "sig_entry_au": 1,
+          "sig_exit_au": 1,
+          "sig_lookback": 16,
+          "sig_early_lookback": 32,
+          "sig_early_entry_au": 0.5,
+          "sig_early_exit_au": 0.5,
+          "pregnancy_body_u": 1,
+          "pregnancy_amp_u": 2,
+          "pregnancy_children": 10,
+          "pregnancy_breakout_w": 1.5,
+          "pregnancy_reversal_w": 1.2,
+          "early_slow_bars": 5,
+          "early_structure_w": 0.35
+        }
+      },
+      "revision_history": [
+        {
+          "revision": 2,
+          "updated_at": "2026-12-01T19:04:54+08:00",
+          "reason": "",
+          "changes": {
+            "common": {},
+            "profiles": {
+              "15": {
+                "stall_align_u": {
+                  "from": 0.3,
+                  "to": 0.8
+                },
+                "stall_single_u": {
+                  "from": 0.5,
+                  "to": 1.2
+                }
+              }
+            }
+          }
+        },
+        {
+          "revision": 3,
+          "updated_at": "2026-12-01T19:07:16+08:00",
+          "reason": "",
+          "changes": {
+            "common": {},
+            "profiles": {
+              "15": {
+                "stall_single_u": {
+                  "from": 1.2,
+                  "to": 1.3
+                }
+              }
+            }
+          }
+        },
+        {
+          "revision": 4,
+          "updated_at": "2026-12-01T19:08:01+08:00",
+          "reason": "",
+          "changes": {
+            "common": {},
+            "profiles": {
+              "30": {
+                "stall_align_u": {
+                  "from": 0.3,
+                  "to": 0.85
+                },
+                "stall_single_u": {
+                  "from": 0.5,
+                  "to": 1.25
+                }
+              }
+            }
+          }
+        },
+        {
+          "revision": 5,
+          "updated_at": "2026-12-01T19:09:53+08:00",
+          "reason": "",
+          "changes": {
+            "common": {},
+            "profiles": {
+              "01": {
+                "stall_align_u": {
+                  "from": 0.3,
+                  "to": 0.65
+                },
+                "stall_single_u": {
+                  "from": 0.5,
+                  "to": 1.15
+                }
+              }
+            }
+          }
+        },
+        {
+          "revision": 6,
+          "updated_at": "2026-12-01T19:10:10+08:00",
+          "reason": "",
+          "changes": {
+            "common": {},
+            "profiles": {
+              "05": {
+                "stall_align_u": {
+                  "from": 0.3,
+                  "to": 0.7
+                },
+                "stall_single_u": {
+                  "from": 0.5,
+                  "to": 1.25
+                }
+              }
+            }
+          }
+        },
+        {
+          "revision": 7,
+          "updated_at": "2026-12-03T08:56:43+08:00",
+          "reason": "",
+          "changes": {
+            "common": {},
+            "profiles": {
+              "15": {
+                "pregnancy_children": {
+                  "from": 3,
+                  "to": 10
+                }
+              }
+            }
+          }
+        },
+        {
+          "revision": 8,
+          "updated_at": "2026-12-03T11:54:15+08:00",
+          "reason": "",
+          "changes": {
+            "common": {},
+            "profiles": {
+              "15": {
+                "pregnancy_children": {
+                  "from": 10,
+                  "to": 12
+                }
+              }
+            }
+          }
+        },
+        {
+          "revision": 9,
+          "updated_at": "2026-12-03T11:58:52+08:00",
+          "reason": "",
+          "changes": {
+            "common": {},
+            "profiles": {
+              "30": {
+                "pregnancy_children": {
+                  "from": 3,
+                  "to": 10
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "stocks": {
+    "301288-15": {
+      "active_id": "s0004",
+      "versions": [
+        {
+          "id": "s0001",
+          "name": "301288-15 个股版本 1",
+          "created_at": "2026-12-01T19:21:41+08:00",
+          "base_global_id": "g0001",
+          "overrides": {
+            "stall_single_u": 1.25
+          }
+        },
+        {
+          "id": "s0002",
+          "name": "301288-15 个股版本 2",
+          "created_at": "2026-12-01T19:21:54+08:00",
+          "base_global_id": "g0001",
+          "overrides": {
+            "stall_align_u": 0.85,
+            "stall_single_u": 1.25
+          }
+        },
+        {
+          "id": "s0003",
+          "name": "301288-15 个股版本 3",
+          "created_at": "2026-12-01T19:47:50+08:00",
+          "base_global_id": "g0001",
+          "overrides": {
+            "stall_align_u": 0.85
+          }
+        },
+        {
+          "id": "s0004",
+          "name": "301288-15 个股版本 4",
+          "created_at": "2026-12-01T20:12:57+08:00",
+          "base_global_id": "g0001",
+          "overrides": {
+            "stall_align_u": 0.95
+          }
+        }
+      ]
+    },
+    "301288-30": {
+      "active_id": "s0002",
+      "versions": [
+        {
+          "id": "s0001",
+          "name": "301288-30 个股版本 1",
+          "created_at": "2026-12-01T19:22:18+08:00",
+          "base_global_id": "g0001",
+          "overrides": {
+            "stall_align_u": 0.9
+          }
+        },
+        {
+          "id": "s0002",
+          "name": "301288-30 个股版本 2",
+          "created_at": "2026-12-01T19:43:55+08:00",
+          "base_global_id": "g0001",
+          "overrides": {
+            "stall_align_u": 0.9,
+            "stall_single_u": 1.3
+          }
+        }
+      ]
+    },
+    "002017-30": {
+      "active_id": "s0001",
+      "versions": [
+        {
+          "id": "s0001",
+          "name": "002017-30 个股版本 1",
+          "created_at": "2026-12-03T20:06:19+08:00",
+          "base_global_id": "g0001",
+          "overrides": {
+            "pregnancy_amp_u": 2.5
+          }
+        }
+      ]
+    }
+  }
+}
