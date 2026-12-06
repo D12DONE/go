@@ -12,6 +12,7 @@ kline/002017-30.csv,206572,https://raw.githubusercontent.com/D12DONE/go/main/kli
 kline/002017-30.txt,10814,https://raw.githubusercontent.com/D12DONE/go/main/kline/002017-30.txt
 kline/002017-stall.json,96891,https://raw.githubusercontent.com/D12DONE/go/main/kline/002017-stall.json
 kline/002017-stall.json.lock,0,https://raw.githubusercontent.com/D12DONE/go/main/kline/002017-stall.json.lock
+kline/002017.npy,704128,https://raw.githubusercontent.com/D12DONE/go/main/kline/002017.npy
 kline/301288-01,82789,https://raw.githubusercontent.com/D12DONE/go/main/kline/301288-01
 kline/301288-01.csv,670367,https://raw.githubusercontent.com/D12DONE/go/main/kline/301288-01.csv
 kline/301288-05,172115,https://raw.githubusercontent.com/D12DONE/go/main/kline/301288-05
@@ -24,6 +25,7 @@ kline/301288-30.csv,218498,https://raw.githubusercontent.com/D12DONE/go/main/kli
 kline/301288-30.txt,13343,https://raw.githubusercontent.com/D12DONE/go/main/kline/301288-30.txt
 kline/301288-stall.json,394760,https://raw.githubusercontent.com/D12DONE/go/main/kline/301288-stall.json
 kline/301288-stall.json.lock,0,https://raw.githubusercontent.com/D12DONE/go/main/kline/301288-stall.json.lock
+kline/301288.npy,704128,https://raw.githubusercontent.com/D12DONE/go/main/kline/301288.npy
 kline/600570-01,405698,https://raw.githubusercontent.com/D12DONE/go/main/kline/600570-01
 kline/600570-01.csv,1462083,https://raw.githubusercontent.com/D12DONE/go/main/kline/600570-01.csv
 kline/600570-05,176738,https://raw.githubusercontent.com/D12DONE/go/main/kline/600570-05
@@ -39,4 +41,5 @@ kline/600570-30-stats_tri_12-20261205135829.md,4324,https://raw.githubuserconten
 kline/600570-30.csv,209392,https://raw.githubusercontent.com/D12DONE/go/main/kline/600570-30.csv
 kline/600570-stall.json,535218,https://raw.githubusercontent.com/D12DONE/go/main/kline/600570-stall.json
 kline/600570-stall.json.lock,0,https://raw.githubusercontent.com/D12DONE/go/main/kline/600570-stall.json.lock
+kline/600570.npy,704128,https://raw.githubusercontent.com/D12DONE/go/main/kline/600570.npy
 kline/param_versions.json,23111,https://raw.githubusercontent.com/D12DONE/go/main/kline/param_versions.json
