@@ -10,10 +10,10 @@
       "updated_at": "2026-12-03T11:58:52+08:00",
       "common": {
         "vol_base_min_samples": 5,
+        "pregnancy_extreme_span_minutes": 240,
         "vol_base_span_minutes": 1440,
         "vr_span_minutes": 480,
-        "rr_span_minutes": 480,
-        "pregnancy_extreme_span_minutes": 240
+        "rr_span_minutes": 480
       },
       "profiles": {
         "01": {
