@@ -3,8 +3,8 @@
   "version": 1,
   "periods": {
     "15": {
-      "bar_count": 720,
-      "source_end": "2026-12-01 15:00:00",
+      "bar_count": 768,
+      "source_end": "2026-12-04 15:00:00",
       "zones": [
         {
           "id": 0,
@@ -2166,12 +2166,248 @@
           "score_applied": 0.0,
           "formation_score_factor": 0.0,
           "formation_score_applied": 0.0
+        },
+        {
+          "id": 49,
+          "start": 721,
+          "end": 735,
+          "start_time": "2026-12-02T10:00:00.000",
+          "end_time": "2026-12-02T15:00:00.000",
+          "signal_bar": 723,
+          "signal_time": "2026-12-02T10:30:00.000",
+          "state": "expired",
+          "direction": 0,
+          "center": 19.28466666666667,
+          "low": 19.1,
+          "high": 19.48,
+          "close_values": [
+            19.48,
+            19.33,
+            19.23,
+            19.25,
+            19.1,
+            19.1,
+            19.37,
+            19.33,
+            19.38,
+            19.37,
+            19.26,
+            19.28,
+            19.27,
+            19.23,
+            19.29
+          ],
+          "low_price": 19.0,
+          "high_price": 19.95,
+          "attempts": [
+            {
+              "bar": 726,
+              "time": "2026-12-02T11:15:00.000",
+              "direction": -1,
+              "penetration_u": 0.2592,
+              "volume_ratio": 0.5822,
+              "close_outside": false,
+              "outcome": "failed",
+              "strength": 0.1509,
+              "r": 0.1509
+            },
+            {
+              "bar": 736,
+              "time": "2026-12-03T09:45:00.000",
+              "direction": -1,
+              "penetration_u": 0.3991,
+              "volume_ratio": 1.89,
+              "close_outside": true,
+              "outcome": "failed",
+              "strength": 0.7543,
+              "r": 0.7543
+            }
+          ],
+          "breakout": null,
+          "event_score": 0.0,
+          "formation_score": 0.0,
+          "formation_bar": null,
+          "score_raw": 0.0,
+          "score_factor": 0.0,
+          "score_applied": 0.0,
+          "formation_score_factor": 0.0,
+          "formation_score_applied": 0.0
+        },
+        {
+          "id": 50,
+          "start": 736,
+          "end": 741,
+          "start_time": "2026-12-03T09:45:00.000",
+          "end_time": "2026-12-03T11:00:00.000",
+          "signal_bar": 738,
+          "signal_time": "2026-12-03T10:15:00.000",
+          "state": "expired",
+          "direction": 0,
+          "center": 19.090000000000003,
+          "low": 18.92,
+          "high": 19.23,
+          "close_values": [
+            18.92,
+            19.06,
+            19.12,
+            19.07,
+            19.14,
+            19.23
+          ],
+          "low_price": 18.82,
+          "high_price": 19.47,
+          "attempts": [],
+          "breakout": null,
+          "event_score": 0.0,
+          "formation_score": 0.0,
+          "formation_bar": null,
+          "score_raw": 0.0,
+          "score_factor": 0.0,
+          "score_applied": 0.0,
+          "formation_score_factor": 0.0,
+          "formation_score_applied": 0.0
+        },
+        {
+          "id": 51,
+          "start": 745,
+          "end": 751,
+          "start_time": "2026-12-03T13:30:00.000",
+          "end_time": "2026-12-03T15:00:00.000",
+          "signal_bar": 747,
+          "signal_time": "2026-12-03T14:00:00.000",
+          "state": "expired",
+          "direction": 0,
+          "center": 19.21857142857143,
+          "low": 19.18,
+          "high": 19.27,
+          "close_values": [
+            19.2,
+            19.21,
+            19.23,
+            19.27,
+            19.19,
+            19.18,
+            19.25
+          ],
+          "low_price": 19.03,
+          "high_price": 19.65,
+          "attempts": [],
+          "breakout": null,
+          "event_score": 0.0,
+          "formation_score": 0.0,
+          "formation_bar": null,
+          "score_raw": 0.0,
+          "score_factor": 0.0,
+          "score_applied": 0.0,
+          "formation_score_factor": 0.0,
+          "formation_score_applied": 0.0
+        },
+        {
+          "id": 52,
+          "start": 756,
+          "end": 760,
+          "start_time": "2026-12-04T10:45:00.000",
+          "end_time": "2026-12-04T13:15:00.000",
+          "signal_bar": 758,
+          "signal_time": "2026-12-04T11:15:00.000",
+          "state": "expired",
+          "direction": 0,
+          "center": 18.308,
+          "low": 18.2,
+          "high": 18.41,
+          "close_values": [
+            18.3,
+            18.41,
+            18.33,
+            18.3,
+            18.2
+          ],
+          "low_price": 18.08,
+          "high_price": 18.7,
+          "attempts": [
+            {
+              "bar": 761,
+              "time": "2026-12-04T13:30:00.000",
+              "direction": -1,
+              "penetration_u": 0.5934,
+              "volume_ratio": 0.6463,
+              "close_outside": true,
+              "outcome": "failed",
+              "strength": 0.3835,
+              "r": 0.3835
+            }
+          ],
+          "breakout": null,
+          "event_score": 0.0,
+          "formation_score": 0.3079999999999996,
+          "formation_bar": 760,
+          "score_raw": 0.0,
+          "score_factor": 0.0,
+          "score_applied": 0.0,
+          "formation_score_factor": 3.958669033234567,
+          "formation_score_applied": 0.75
+        },
+        {
+          "id": 53,
+          "start": 761,
+          "end": 767,
+          "start_time": "2026-12-04T13:30:00.000",
+          "end_time": "2026-12-04T15:00:00.000",
+          "signal_bar": 763,
+          "signal_time": "2026-12-04T14:00:00.000",
+          "state": "closed_down",
+          "direction": -1,
+          "center": 17.874,
+          "low": 17.77,
+          "high": 18.01,
+          "close_values": [
+            18.01,
+            17.81,
+            17.83,
+            17.95,
+            17.77
+          ],
+          "low_price": 17.72,
+          "high_price": 18.17,
+          "attempts": [
+            {
+              "bar": 766,
+              "time": "2026-12-04T14:45:00.000",
+              "direction": -1,
+              "penetration_u": 0.5121,
+              "volume_ratio": 1.1497,
+              "close_outside": true,
+              "outcome": "success",
+              "strength": 0.5888,
+              "r": -0.5888
+            }
+          ],
+          "breakout": {
+            "direction": -1,
+            "departure_u": 0.5121,
+            "close_quality": 0.7085,
+            "directional_clv": 0.417,
+            "continuation_u": 1.0275,
+            "first_bar": 766,
+            "first_time": "2026-12-04T14:45:00.000",
+            "confirm_bars": 1,
+            "confirmed_bar": 767,
+            "confirmed_time": "2026-12-04T15:00:00.000"
+          },
+          "event_score": -1.8063,
+          "formation_score": 0.33356807511737063,
+          "formation_bar": 765,
+          "score_raw": -1.8063,
+          "score_factor": 3.5938737241384406,
+          "score_applied": -3.0,
+          "formation_score_factor": 3.8370050645468594,
+          "formation_score_applied": 0.75
         }
       ]
     },
     "30": {
-      "bar_count": 352,
-      "source_end": "2026-12-01 15:00:00",
+      "bar_count": 376,
+      "source_end": "2026-12-04 15:00:00",
       "zones": [
         {
           "id": 0,
@@ -2949,6 +3185,73 @@
           "score_applied": 0.0,
           "formation_score_factor": 0.0,
           "formation_score_applied": 0.0
+        },
+        {
+          "id": 19,
+          "start": 353,
+          "end": 368,
+          "start_time": "2026-12-02T10:30:00.000",
+          "end_time": "2026-12-04T10:00:00.000",
+          "signal_bar": 355,
+          "signal_time": "2026-12-02T11:30:00.000",
+          "state": "expired",
+          "direction": 0,
+          "center": 19.2275,
+          "low": 19.06,
+          "high": 19.44,
+          "close_values": [
+            19.23,
+            19.1,
+            19.37,
+            19.38,
+            19.26,
+            19.27,
+            19.29,
+            19.06,
+            19.07,
+            19.23,
+            19.44,
+            19.2,
+            19.23,
+            19.19,
+            19.25,
+            19.07
+          ],
+          "low_price": 18.82,
+          "high_price": 20.08,
+          "attempts": [
+            {
+              "bar": 364,
+              "time": "2026-12-03T13:30:00.000",
+              "direction": 1,
+              "penetration_u": 0.7451,
+              "volume_ratio": 1.7039,
+              "close_outside": false,
+              "outcome": "failed",
+              "strength": 1.2695,
+              "r": -1.2695
+            },
+            {
+              "bar": 369,
+              "time": "2026-12-04T10:30:00.000",
+              "direction": -1,
+              "penetration_u": 0.3201,
+              "volume_ratio": 1.3848,
+              "close_outside": true,
+              "outcome": "failed",
+              "strength": 0.4433,
+              "r": 0.4433
+            }
+          ],
+          "breakout": null,
+          "event_score": 0.0,
+          "formation_score": 0.2885135135135132,
+          "formation_bar": 357,
+          "score_raw": 0.0,
+          "score_factor": 0.0,
+          "score_applied": 0.0,
+          "formation_score_factor": 4.0,
+          "formation_score_applied": 0.75
         }
       ]
     },
@@ -13618,5 +13921,5 @@
       ]
     }
   },
-  "updated_at": "2026-12-04T17:47:16+08:00"
+  "updated_at": "2026-12-06T10:52:45+08:00"
 }
