@@ -1,31 +1,152 @@
 
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_webclient -v
+test_access_log_line_does_not_contain_the_user_agent (mod_data.tests.test_webclient.AccessLogTests.test_access_log_line_does_not_contain_the_user_agent) ... ERR
+OR
+test_format_has_no_user_agent_or_referer (mod_data.tests.test_webclient.AccessLogTests.test_format_has_no_user_agent_or_referer) ... ok
+test_refresh_must_be_positive (mod_data.tests.test_webclient.WebClientConfigTests.test_refresh_must_be_positive) ... ok
+test_browse_deploy_undeploy (mod_data.tests.test_webclient.WebClientTests.test_browse_deploy_undeploy) ... ok
+test_connect_failure_gives_502_and_no_auto_retry (mod_data.tests.test_webclient.WebClientTests.test_connect_failure_gives_502_and_no_auto_retry) ... ok
+test_connection_loss_then_manual_reconnect (mod_data.tests.test_webclient.WebClientTests.test_connection_loss_then_manual_reconnect) ... ok
+test_index_page_is_served (mod_data.tests.test_webclient.WebClientTests.test_index_page_is_served) ... ok
+test_not_connected_gives_503 (mod_data.tests.test_webclient.WebClientTests.test_not_connected_gives_503) ... /opt/homebrew/lib/python3.11/site-packages/aiohttp/
+client.py:364: ResourceWarning: Unclosed client session <aiohttp.client.ClientSession object at 0x102bc8210>
+  _warnings.warn(
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+Unclosed client session
+client_session: <aiohttp.client.ClientSession object at 0x102bc8210>
+source_traceback: Object created at (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/__main__.py", line 18, in <module>
+    main(module=None)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/main.py", line 102, in __init__
+    self.runTests()
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/main.py", line 274, in runTests
+    self.result = testRunner.run(self.test)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/runner.py", line 217, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 131, in run
+    return super().run(result)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/case.py", line 623, in run
+    self._callTestMethod(testMethod)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 640, in run_until_compl
+ete
+    self.run_forever()
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 607, in run_forever
+    self._run_once()
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 1914, in _run_once
+    handle._run()
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/events.py", line 80, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/quote/src/mod_data/tests/test_webclient.py", line 160, in test_access_log_line_does_not_contain_the_user_agent
+    http = TestClient(TestServer(web_client.build_app()))
+  File "/opt/homebrew/lib/python3.11/site-packages/aiohttp/test_utils.py", line 281, in __init__
+    self._session = ClientSession(loop=loop, cookie_jar=cookie_jar, **kwargs)
+ok
+test_ping_reports_latency (mod_data.tests.test_webclient.WebClientTests.test_ping_reports_latency) ... ok
+test_post_requires_header_and_same_origin (mod_data.tests.test_webclient.WebClientTests.test_post_requires_header_and_same_origin) ... ok
+test_server_side_errors_are_passed_through (mod_data.tests.test_webclient.WebClientTests.test_server_side_errors_are_passed_through) ... ok
+test_status_before_and_after_connect (mod_data.tests.test_webclient.WebClientTests.test_status_before_and_after_connect) ... ok
+test_unknown_path_is_404 (mod_data.tests.test_webclient.WebClientTests.test_unknown_path_is_404) ... ok
+
+======================================================================
+ERROR: test_access_log_line_does_not_contain_the_user_agent (mod_data.tests.test_webclient.AccessLogTests.test_access_log_line_does_not_contain_the_user_agent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_compl
+ete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_webclient.py", line 161, in test_access_log_line_does_not_contain_the_user_agent
+    await http.start_server(access_log_format=ACCESS_LOG_FORMAT)  # runner options go to start_server
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: TestClient.start_server() got an unexpected keyword argument 'access_log_format'
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.142s
+
+FAILED (errors=1)
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_bin2npy -v
+test_codes_option (mod_data.tests.test_bin2npy.Bin2NpyCommandLineTests.test_codes_option) ... ok
+test_command_line_run (mod_data.tests.test_bin2npy.Bin2NpyCommandLineTests.test_command_line_run) ... ok
+test_errors_give_exit_code_2 (mod_data.tests.test_bin2npy.Bin2NpyCommandLineTests.test_errors_give_exit_code_2) ... ok
+test_partial_record_warning (mod_data.tests.test_bin2npy.Bin2NpyCommandLineTests.test_partial_record_warning) ... ok
+test_date_comes_from_the_file_name_or_the_option (mod_data.tests.test_bin2npy.Bin2NpyTests.test_date_comes_from_the_file_name_or_the_option) ... ok
+test_empty_file_writes_nothing (mod_data.tests.test_bin2npy.Bin2NpyTests.test_empty_file_writes_nothing) ... ok
+test_every_stock_gets_its_own_float64_file (mod_data.tests.test_bin2npy.Bin2NpyTests.test_every_stock_gets_its_own_float64_file) ... ok
+test_existing_files_are_replaced_and_no_temp_files_remain (mod_data.tests.test_bin2npy.Bin2NpyTests.test_existing_files_are_replaced_and_no_temp_files_remain) .
+.. ok
+test_many_rows (mod_data.tests.test_bin2npy.Bin2NpyTests.test_many_rows) ... ok
+test_only_requested_codes_are_written (mod_data.tests.test_bin2npy.Bin2NpyTests.test_only_requested_codes_are_written) ... ok
+test_partial_trailing_record_is_ignored (mod_data.tests.test_bin2npy.Bin2NpyTests.test_partial_trailing_record_is_ignored) ... ok
+test_result_equals_what_the_index_based_reader_returns (mod_data.tests.test_bin2npy.Bin2NpyTests.test_result_equals_what_the_index_based_reader_returns) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.499s
+
+OK
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_sina_bin mod_data.tests.test_sina_task
-........./var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpow1ya8rh/data/sina_stock_20261209.idx: truncating the index to 1 rows
-./var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmp22lg84da/data/sina_stock_20261209.bin: dropping 1 trailing bytes of a partial record
-./var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpmnkiwpaw/data/sina_stock_20261209.idx: rebuilding 2 missing index rows from the .bin file
-./var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmp_2hgmnic/data/sina_stock_20261209.bin: dropping 3 trailing bytes of a partial record
-................sina_stock: cycle 20261215092100: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:51614/quotes_service/api/json_v2.php/Ma
+........./var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpdd2prpo_/data/sina_stock_20261209.idx: truncating the index to 1 rows
+./var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpscmog3w4/data/sina_stock_20261209.bin: dropping 1 trailing bytes of a partial record
+./var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmp_7g2tl38/data/sina_stock_20261209.idx: rebuilding 2 missing index rows from the .bin file
+./var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmp_8ljifz4/data/sina_stock_20261209.bin: dropping 3 trailing bytes of a partial record
+................sina_stock: cycle 20261215200447: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:62984/quotes_service/api/json_v2.php/Ma
 rket_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http:
-//127.0.0.1:51614/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:5
-1614/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message
-='Service Unavailable', url=URL('http://127.0.0.1:51614/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=sym
-bol&asc=1&page=2'); http://127.0.0.1:51614/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&pag
-e=3: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:51614/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&
+//127.0.0.1:62984/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:6
+2984/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message
+='Service Unavailable', url=URL('http://127.0.0.1:62984/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=sym
+bol&asc=1&page=2'); http://127.0.0.1:62984/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&pag
+e=3: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:62984/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&
 symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
-...sina_stock: cycle 20261215092100: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:51641/quotes_service/api/json_v2.php/Market_Center.ge
+...sina_stock: cycle 20261215200448: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:63011/quotes_service/api/json_v2.php/Market_Center.ge
 tHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5: ClientResponseError: 500, message='Internal Server Error', url=URL('http://127.0.0.1:
-51641/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5'))
-...sina_stock: cycle 20261215092100: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:51656/quotes_service/api/json_v2.php/Market_Center.ge
+63011/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5'))
+...sina_stock: cycle 20261215200448: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:63026/quotes_service/api/json_v2.php/Market_Center.ge
 tHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: response is not a JSON array)
-.sina_stock: cycle 20261215092101: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:51669/quotes_service/api/json_v2.php/Market_Center.get
-HQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:516
-69/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:51669/quotes_ser
+.sina_stock: cycle 20261215200448: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:63039/quotes_service/api/json_v2.php/Market_Center.get
+HQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:630
+39/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:63039/quotes_ser
 vice/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message='Service Unava
-ilable', url=URL('http://127.0.0.1:51669/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=
-2'); http://127.0.0.1:51669/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: ClientResp
-onseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:51669/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=
+ilable', url=URL('http://127.0.0.1:63039/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=
+2'); http://127.0.0.1:63039/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: ClientResp
+onseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:63039/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=
 page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
-.....F..Fsina_stock: saving the cycle failed
+.........sina_stock: saving the cycle failed
 Traceback (most recent call last):
   File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 148, in run_cycle
     self.last_persist = await asyncio.to_thread(self._persist, started, records)
@@ -43,78 +164,11 @@ Traceback (most recent call last):
     self.directory.mkdir(parents=True, exist_ok=True)
   File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1116, in mkdir
     os.mkdir(self, mode)
-FileExistsError: [Errno 17] File exists: '/var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmp_ibqse4a/data'
-.F.
-======================================================================
-FAIL: test_cycles_are_appended_with_change_detection (mod_data.tests.test_sina_task.SinaPersistTests.test_cycles_are_appended_with_change_detection)
+FileExistsError: [Errno 17] File exists: '/var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmp9w9udrm3/data'
+...
 ----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
-    if self._callMaybeAsync(method) is not None:
-       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
-    return self._asyncioRunner.run(
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_compl
-ete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 211, in test_cycles_are_appended_with_change_detection
-    self.assertEqual(self.task.last_persist,
-AssertionError: {'pre_open': 0, 'invalid': 0, 'written': 74, 'unchanged': 44} != {'pre_open': 0, 'invalid': 0, 'written': 118, 'unchanged': 0}
-- {'invalid': 0, 'pre_open': 0, 'unchanged': 44, 'written': 74}
-?                                            ^^             ^^
+Ran 47 tests in 3.118s
 
-+ {'invalid': 0, 'pre_open': 0, 'unchanged': 0, 'written': 118}
-?                                            ^             ^^^
-
-
-======================================================================
-FAIL: test_restart_does_not_store_duplicates (mod_data.tests.test_sina_task.SinaPersistTests.test_restart_does_not_store_duplicates)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
-    if self._callMaybeAsync(method) is not None:
-       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
-    return self._asyncioRunner.run(
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_compl
-ete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 245, in test_restart_does_not_store_duplicates
-    self.assertEqual(await asyncio.to_thread(restarted.store.load_state), 118)
-AssertionError: 74 != 118
-
-======================================================================
-FAIL: test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistTests.test_start_loads_state_and_stop_ends_collection)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
-    if self._callMaybeAsync(method) is not None:
-       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
-    return self._asyncioRunner.run(
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_compl
-ete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 262, in test_start_loads_state_and_stop_ends_collection
-    self.assertEqual(self.task.last_persist["written"], 118)
-AssertionError: 74 != 118
-
-----------------------------------------------------------------------
-Ran 47 tests in 2.931s
-
-FAILED (failures=3)
+OK
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
