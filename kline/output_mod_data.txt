@@ -76,5 +76,12 @@ AttributeError: 'SinaPersistTests' object has no attribute 'raw_file'
 Ran 64 tests in 3.351s
 
 FAILED (errors=1)
-han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/kline/output_mod_data.txt
+
+han@m1:/opt/quote/src$ python3 -m mod_data.client --action get --task sina_stock --resource /realtime --http-base http://127.0.0.1:8790 --decode
+timestamp=20261216143714 count=4665
+{"symbol": "sh600000", "code": "600000", "name": "浦发银行", "trade": "10.390", "pricechange": 0.07, "changepercent": 0.678, "buy": "10.390", "sell": "10.400", "settlement": "10.320", "open": "10.310", "high": "10.430", "low": "10.240", "volume": 38720106, "amount": 400862701, "ticktime": "14:37:11", "per": 6.836, "pb": 0.456, "mktcap": 34604765.9937, "nmc": 34604765.9937, "turnoverratio": 0.11626}
+{"symbol": "sh600004", "code": "600004", "name": "白云机场", "trade": "8.170", "pricechange": -0.06, "changepercent": -0.729, "buy": "8.160", "sell": "8.170", "settlement": "8.230", "open": "8.190", "high": "8.260", "low": "8.150", "volume": 11488940, "amount": 94083653, "ticktime": "14:37:10", "per": 13.177, "pb": 1.004, "mktcap": 2105608.836566, "nmc": 1933608.837211, "turnoverratio": 0.48544}
+{"symbol": "sh600006", "code": "600006", "name": "东风股份", "trade": "4.720", "pricechange": -0.06, "changepercent": -1.255, "buy": "4.720", "sell": "4.730", "settlement": "4.780", "open": "4.760", "high": "4.760", "low": "4.660", "volume": 7328200, "amount": 34524326, "ticktime": "14:37:13", "per": -19.683, "pb": 1.209, "mktcap": 944000, "nmc": 944000, "turnoverratio": 0.36641}
+han@m1:/opt/quote/src$
+
 
