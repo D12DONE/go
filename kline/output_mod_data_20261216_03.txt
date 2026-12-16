@@ -1,0 +1,61 @@
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_sina_task
+..sina_stock: cycle 20261216145426: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:60668/quotes_service/api/json_v2.php/Market_Center.ge
+tHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:60
+668/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:60668/quotes_se
+rvice/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message='Service Unav
+ailable', url=URL('http://127.0.0.1:60668/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page
+=2'); http://127.0.0.1:60668/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: ClientRes
+ponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:60668/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a
+=page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+...sina_stock: cycle 20261216145426: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:60695/quotes_service/api/json_v2.php/Market_Center.ge
+tHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5: ClientResponseError: 500, message='Internal Server Error', url=URL('http://127.0.0.1:
+60695/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5'))
+...sina_stock: cycle 20261216145426: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:60710/quotes_service/api/json_v2.php/Market_Center.ge
+tHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: response is not a JSON array)
+.sina_stock: cycle 20261216145427: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:60723/quotes_service/api/json_v2.php/Market_Center.get
+HQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:607
+23/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:60723/quotes_ser
+vice/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message='Service Unava
+ilable', url=URL('http://127.0.0.1:60723/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=
+2'); http://127.0.0.1:60723/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: ClientResp
+onseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:60723/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=
+page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+............/var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpspahgu3t/data/sina_stock_20261216.bin: dropping 6 trailing bytes of a partial record
+sina_stock: saving the cycle failed
+Traceback (most recent call last):
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 163, in run_cycle
+    self.last_persist = await asyncio.to_thread(self._persist, started, records)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 186, in _persist
+    stored = self.store.append(started.strftime("%Y%m%d"), rows)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 122, in append
+    self._recover(day)
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 62, in _recover
+    with bin_path.open("r+b") as stream:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IsADirectoryError: [Errno 21] Is a directory: '/var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpspahgu3t/data/sina_stock_20261216.bin'
+...
+----------------------------------------------------------------------
+Ran 24 tests in 3.235s
+
+OK
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/kline/output_mod_data_20261216_03.txt
+
