@@ -1,0 +1,94 @@
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_dataconfig mod_data.tests.test_datafiles mod_data.tests.test_dataserver mod_data.tests.test_taskh
+ost mod_data.tests.test_sina_task mod_data.tests.test_config
+........................................sina_stock: cycle 20261216144452: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:58525/quotes_se
+rvice/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unav
+ailable', url=URL('http://127.0.0.1:58525/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page
+=1'); http://127.0.0.1:58525/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientRes
+ponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:58525/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a
+=page&node=sh_a&sort=symbol&asc=1&page=2'); http://127.0.0.1:58525/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh
+_a&sort=symbol&asc=1&page=3: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:58525/quotes_service/api/json_v2.php/Market_Cent
+er.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+...sina_stock: cycle 20261216144452: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:58552/quotes_service/api/json_v2.php/Market_Center.ge
+tHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5: ClientResponseError: 500, message='Internal Server Error', url=URL('http://127.0.0.1:
+58552/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5'))
+...sina_stock: cycle 20261216144452: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:58567/quotes_service/api/json_v2.php/Market_Center.ge
+tHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: response is not a JSON array)
+.sina_stock: cycle 20261216144453: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:58580/quotes_service/api/json_v2.php/Market_Center.get
+HQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:585
+80/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:58580/quotes_ser
+vice/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message='Service Unava
+ilable', url=URL('http://127.0.0.1:58580/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=
+2'); http://127.0.0.1:58580/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: ClientResp
+onseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:58580/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=
+page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+............/var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpltwqylvf/data/sina_stock_20261216.bin: dropping 6 trailing bytes of a partial record
+sina_stock: saving the cycle failed
+Traceback (most recent call last):
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 163, in run_cycle
+    self.last_persist = await asyncio.to_thread(self._persist, started, records)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 186, in _persist
+    stored = self.store.append(started.strftime("%Y%m%d"), rows)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 122, in append
+    self._recover(day)
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 62, in _recover
+    with bin_path.open("r+b") as stream:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IsADirectoryError: [Errno 21] Is a directory: '/var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpltwqylvf/data/sina_stock_20261216.bin'
+E....
+======================================================================
+ERROR: test_saving_failure_does_not_stop_publishing (mod_data.tests.test_sina_task.SinaPersistTests.test_saving_failure_does_not_stop_publishing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_compl
+ete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 287, in test_saving_failure_does_not_stop_publishing
+    self.assertTrue(self.raw_file(self.published[0][1]).is_file())
+                    ^^^^^^^^^^^^^
+AttributeError: 'SinaPersistTests' object has no attribute 'raw_file'
+
+----------------------------------------------------------------------
+Ran 64 tests in 3.334s
+
+FAILED (errors=1)
+han@m1:/opt/quote/src$ python3 -m mod_data.client --action get --task sina_stock --resource /realtime --http-base http://127.0.0.1:8790 --decode
+timestamp=20261216144503 count=4665
+{"symbol": "sh600000", "code": "600000", "name": "浦发银行", "trade": "10.390", "pricechange": 0.07, "changepercent": 0.678, "buy": "10.390", "sell": "10.400",
+"settlement": "10.320", "open": "10.310", "high": "10.430", "low": "10.240", "volume": 40368406, "amount": 417993144, "ticktime": "14:45:02", "per": 6.836, "pb"
+: 0.456, "mktcap": 34604765.9937, "nmc": 34604765.9937, "turnoverratio": 0.12121}
+{"symbol": "sh600004", "code": "600004", "name": "白云机场", "trade": "8.150", "pricechange": -0.08, "changepercent": -0.972, "buy": "8.150", "sell": "8.160", "
+settlement": "8.230", "open": "8.190", "high": "8.260", "low": "8.150", "volume": 12117740, "amount": 99215524, "ticktime": "14:45:01", "per": 13.145, "pb": 1.0
+02, "mktcap": 2100454.34737, "nmc": 1928875.400645, "turnoverratio": 0.51201}
+{"symbol": "sh600006", "code": "600006", "name": "东风股份", "trade": "4.730", "pricechange": -0.05, "changepercent": -1.046, "buy": "4.720", "sell": "4.730", "
+settlement": "4.780", "open": "4.760", "high": "4.760", "low": "4.660", "volume": 7363300, "amount": 34690228, "ticktime": "14:45:01", "per": -19.725, "pb": 1.2
+12, "mktcap": 946000, "nmc": 946000, "turnoverratio": 0.36817}
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/o/kline/output.txt
+od.go/  od.src/ oh.go/
+han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/kline/output_mod_data_20261216_02.txt
+
