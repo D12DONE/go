@@ -1,0 +1,136 @@
+
+test_header_and_values_are_taken_as_received (mod_data.tests.test_csvfmt.BuildCsvTests.test_header_and_values_are_taken_as_received) ... ok
+test_illegal_times_and_missing_codes_are_left_out (mod_data.tests.test_csvfmt.BuildCsvTests.test_illegal_times_and_missing_codes_are_left_out) ... ok
+test_missing_values_are_empty (mod_data.tests.test_csvfmt.BuildCsvTests.test_missing_values_are_empty) ... ok
+test_pack_csv_round_trip_and_determinism (mod_data.tests.test_csvfmt.BuildCsvTests.test_pack_csv_round_trip_and_determinism) ... ok
+test_5000_rows_gzip_is_under_500_kb (mod_data.tests.test_csvfmt.SizeTests.test_5000_rows_gzip_is_under_500_kb) ... ok
+test_csv_files_are_all_kept_with_persist (mod_data.tests.test_sina_csv.SinaCsvPersistTests.test_csv_files_are_all_kept_with_persist) ... ok
+test_client_can_download_the_csv_over_http (mod_data.tests.test_sina_csv.SinaCsvTests.test_client_can_download_the_csv_over_http) ... ok
+test_csv_before_the_first_cycle (mod_data.tests.test_sina_csv.SinaCsvTests.test_csv_before_the_first_cycle) ... ok
+test_cycle_writes_csv_and_announces_it (mod_data.tests.test_sina_csv.SinaCsvTests.test_cycle_writes_csv_and_announces_it) ... ok
+test_old_csv_files_are_pruned_without_persist (mod_data.tests.test_sina_csv.SinaCsvTests.test_old_csv_files_are_pruned_without_persist) ... ok
+test_rows_outside_the_sessions_are_left_out (mod_data.tests.test_sina_csv.SinaCsvTests.test_rows_outside_the_sessions_are_left_out) ... ok
+test_decode_data (mod_data.tests.test_sina_task.DecodeTests.test_decode_data) ... ok
+test_concurrency_setting_limits_parallel_requests (mod_data.tests.test_sina_task.SinaConcurrencyTests.test_concurrency_setting_limits_parallel_requests) ... ok
+test_all_pages_failing_before_any_data (mod_data.tests.test_sina_task.SinaCycleTests.test_all_pages_failing_before_any_data) ... sina_stock: cycle 20261220092959: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:63463/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:63463/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:63463/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:63463/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2'); http://127.0.0.1:63463/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:63463/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+ok
+test_before_first_cycle_get_returns_no_data (mod_data.tests.test_sina_task.SinaCycleTests.test_before_first_cycle_get_returns_no_data) ... ok
+test_complete_cycle_is_published_and_returned (mod_data.tests.test_sina_task.SinaCycleTests.test_complete_cycle_is_published_and_returned) ... ok
+test_failed_page_is_dropped_and_the_rest_is_published (mod_data.tests.test_sina_task.SinaCycleTests.test_failed_page_is_dropped_and_the_rest_is_published) ... sina_stock: cycle 20261220093000: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:63490/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5: ClientResponseError: 500, message='Internal Server Error', url=URL('http://127.0.0.1:63490/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5'))
+ok
+test_invalid_settings_are_rejected (mod_data.tests.test_sina_task.SinaCycleTests.test_invalid_settings_are_rejected) ... ok
+test_missing_source_file_is_reported (mod_data.tests.test_sina_task.SinaCycleTests.test_missing_source_file_is_reported) ... ok
+test_non_array_page_is_dropped (mod_data.tests.test_sina_task.SinaCycleTests.test_non_array_page_is_dropped) ... sina_stock: cycle 20261220093000: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:63505/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: response is not a JSON array)
+ok
+test_nothing_is_published_when_every_page_fails (mod_data.tests.test_sina_task.SinaCycleTests.test_nothing_is_published_when_every_page_fails) ... sina_stock: cycle 20261220093000: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:63518/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:63518/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:63518/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:63518/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2'); http://127.0.0.1:63518/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:63518/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+ok
+test_old_raw_files_are_pruned_without_persist (mod_data.tests.test_sina_task.SinaCycleTests.test_old_raw_files_are_pruned_without_persist) ... ok
+test_raw_keep_and_data_directory_are_validated (mod_data.tests.test_sina_task.SinaCycleTests.test_raw_keep_and_data_directory_are_validated) ... ok
+test_transient_failure_is_retried (mod_data.tests.test_sina_task.SinaCycleTests.test_transient_failure_is_retried) ... ok
+test_unknown_resource_is_rejected (mod_data.tests.test_sina_task.SinaCycleTests.test_unknown_resource_is_rejected) ... ok
+test_deploy_get_subscribe_download_and_undeploy (mod_data.tests.test_sina_task.SinaEndToEndTests.test_deploy_get_subscribe_download_and_undeploy) ... ok
+test_only_the_raw_file_is_written_by_default (mod_data.tests.test_sina_task.SinaPersistOffTests.test_only_the_raw_file_is_written_by_default) ... ok
+test_cycles_are_appended_with_change_detection (mod_data.tests.test_sina_task.SinaPersistTests.test_cycles_are_appended_with_change_detection) ... ok
+test_persist_needs_column_mapping_in_source (mod_data.tests.test_sina_task.SinaPersistTests.test_persist_needs_column_mapping_in_source) ... ok
+test_persist_setting_must_be_boolean (mod_data.tests.test_sina_task.SinaPersistTests.test_persist_setting_must_be_boolean) ... ok
+test_raw_files_are_all_kept_with_persist (mod_data.tests.test_sina_task.SinaPersistTests.test_raw_files_are_all_kept_with_persist) ... ok
+test_restart_does_not_store_duplicates (mod_data.tests.test_sina_task.SinaPersistTests.test_restart_does_not_store_duplicates) ... ok
+test_saving_failure_does_not_stop_publishing (mod_data.tests.test_sina_task.SinaPersistTests.test_saving_failure_does_not_stop_publishing) ... /var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpvdv7skax/data/sina_stock_20261220.bin: dropping 6 trailing bytes of a partial record
+sina_stock: saving the cycle failed
+Traceback (most recent call last):
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 187, in run_cycle
+    self.last_persist = await asyncio.to_thread(self._persist, started, records)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 215, in _persist
+    stored = self.store.append(started.strftime("%Y%m%d"), rows)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 122, in append
+    self._recover(day)
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 62, in _recover
+    with bin_path.open("r+b") as stream:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IsADirectoryError: [Errno 21] Is a directory: '/var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpvdv7skax/data/sina_stock_20261220.bin'
+ok
+test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistTests.test_start_loads_state_and_stop_ends_collection) ... ok
+test_ticks_before_the_open_are_not_stored (mod_data.tests.test_sina_task.SinaPersistTests.test_ticks_before_the_open_are_not_stored) ... ok
+test_invalid_window_settings_are_rejected (mod_data.tests.test_sina_task.SinaScheduleTests.test_invalid_window_settings_are_rejected) ... ok
+test_task_only_fetches_inside_the_windows (mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows) ... ok
+test_trading_windows_are_read_from_task_toml (mod_data.tests.test_sina_task.SinaScheduleTests.test_trading_windows_are_read_from_task_toml) ... ok
+test_change_in_dura_or_amt_alone_triggers_a_store (mod_data.tests.test_sina_bin.BinStoreTests.test_change_in_dura_or_amt_alone_triggers_a_store) ... ok
+test_days_lists_only_matching_files (mod_data.tests.test_sina_bin.BinStoreTests.test_days_lists_only_matching_files) ... ok
+test_duplicate_code_inside_one_cycle_is_deduplicated (mod_data.tests.test_sina_bin.BinStoreTests.test_duplicate_code_inside_one_cycle_is_deduplicated) ... ok
+test_empty_cycle_writes_nothing (mod_data.tests.test_sina_bin.BinStoreTests.test_empty_cycle_writes_nothing) ... ok
+test_first_cycle_is_stored_sorted_by_code_with_matching_index (mod_data.tests.test_sina_bin.BinStoreTests.test_first_cycle_is_stored_sorted_by_code_with_matching_index) ... ok
+test_load_state_on_empty_or_missing_directory (mod_data.tests.test_sina_bin.BinStoreTests.test_load_state_on_empty_or_missing_directory) ... ok
+test_new_stock_is_stored (mod_data.tests.test_sina_bin.BinStoreTests.test_new_stock_is_stored) ... ok
+test_other_fields_changing_does_not_count_as_an_update (mod_data.tests.test_sina_bin.BinStoreTests.test_other_fields_changing_does_not_count_as_an_update) ... ok
+test_read_stock_uses_the_index (mod_data.tests.test_sina_bin.BinStoreTests.test_read_stock_uses_the_index) ... ok
+test_recovery_drops_index_rows_without_records (mod_data.tests.test_sina_bin.BinStoreTests.test_recovery_drops_index_rows_without_records) ... /var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpw5rdlyev/data/sina_stock_20261209.idx: truncating the index to 1 rows
+ok
+test_recovery_happens_on_first_append_after_restart_even_without_load_state (mod_data.tests.test_sina_bin.BinStoreTests.test_recovery_happens_on_first_append_after_restart_even_without_load_state) ... /var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmp1vsk6gtz/data/sina_stock_20261209.bin: dropping 1 trailing bytes of a partial record
+ok
+test_recovery_rebuilds_a_missing_index_tail (mod_data.tests.test_sina_bin.BinStoreTests.test_recovery_rebuilds_a_missing_index_tail) ... /var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmp67ssh_hw/data/sina_stock_20261209.idx: rebuilding 2 missing index rows from the .bin file
+ok
+test_recovery_truncates_a_partial_trailing_record (mod_data.tests.test_sina_bin.BinStoreTests.test_recovery_truncates_a_partial_trailing_record) ... /var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmps2nl36bw/data/sina_stock_20261209.bin: dropping 3 trailing bytes of a partial record
+ok
+test_state_carries_over_to_the_next_day_so_weekend_snapshots_are_skipped (mod_data.tests.test_sina_bin.BinStoreTests.test_state_carries_over_to_the_next_day_so_weekend_snapshots_are_skipped) ... ok
+test_state_is_rebuilt_after_restart_without_duplicates (mod_data.tests.test_sina_bin.BinStoreTests.test_state_is_rebuilt_after_restart_without_duplicates) ... ok
+test_unchanged_stocks_are_not_stored_again (mod_data.tests.test_sina_bin.BinStoreTests.test_unchanged_stocks_are_not_stored_again) ... ok
+test_everything_outside_the_sessions_is_discarded (mod_data.tests.test_sina_bin.DuraTests.test_everything_outside_the_sessions_is_discarded) ... ok
+test_time_from_dura_is_the_exact_inverse (mod_data.tests.test_sina_bin.DuraTests.test_time_from_dura_is_the_exact_inverse) ... ok
+test_trading_seconds_since_open (mod_data.tests.test_sina_bin.DuraTests.test_trading_seconds_since_open) ... ok
+test_empty_input (mod_data.tests.test_sina_bin.EncodeTests.test_empty_input) ... ok
+test_missing_or_bad_fields_become_zero (mod_data.tests.test_sina_bin.EncodeTests.test_missing_or_bad_fields_become_zero) ... ok
+test_records_are_packed_little_endian (mod_data.tests.test_sina_bin.EncodeTests.test_records_are_packed_little_endian) ... ok
+test_sample_record_round_trip (mod_data.tests.test_sina_bin.EncodeTests.test_sample_record_round_trip) ... ok
+test_skips_off_session_and_unidentifiable_records (mod_data.tests.test_sina_bin.EncodeTests.test_skips_off_session_and_unidentifiable_records) ... ok
+test_empty_invalid_and_out_of_range_values_become_zero (mod_data.tests.test_sina_bin.FixedPointTests.test_empty_invalid_and_out_of_range_values_become_zero) ... ok
+test_layout_matches_the_specification (mod_data.tests.test_sina_bin.FixedPointTests.test_layout_matches_the_specification) ... ok
+test_round_half_up_not_banker_or_binary_float (mod_data.tests.test_sina_bin.FixedPointTests.test_round_half_up_not_banker_or_binary_float) ... ok
+test_codes_option (mod_data.tests.test_bin2npy.Bin2NpyCommandLineTests.test_codes_option) ... ok
+test_command_line_run (mod_data.tests.test_bin2npy.Bin2NpyCommandLineTests.test_command_line_run) ... ok
+test_errors_give_exit_code_2 (mod_data.tests.test_bin2npy.Bin2NpyCommandLineTests.test_errors_give_exit_code_2) ... ok
+test_partial_record_warning (mod_data.tests.test_bin2npy.Bin2NpyCommandLineTests.test_partial_record_warning) ... ok
+test_date_comes_from_the_file_name_or_the_option (mod_data.tests.test_bin2npy.Bin2NpyTests.test_date_comes_from_the_file_name_or_the_option) ... ok
+test_empty_file_writes_nothing (mod_data.tests.test_bin2npy.Bin2NpyTests.test_empty_file_writes_nothing) ... ok
+test_every_stock_gets_its_own_float64_file (mod_data.tests.test_bin2npy.Bin2NpyTests.test_every_stock_gets_its_own_float64_file) ... ok
+test_existing_files_are_replaced_and_no_temp_files_remain (mod_data.tests.test_bin2npy.Bin2NpyTests.test_existing_files_are_replaced_and_no_temp_files_remain) ... ok
+test_many_rows (mod_data.tests.test_bin2npy.Bin2NpyTests.test_many_rows) ... ok
+test_only_requested_codes_are_written (mod_data.tests.test_bin2npy.Bin2NpyTests.test_only_requested_codes_are_written) ... ok
+test_partial_trailing_record_is_ignored (mod_data.tests.test_bin2npy.Bin2NpyTests.test_partial_trailing_record_is_ignored) ... ok
+test_result_equals_what_the_index_based_reader_returns (mod_data.tests.test_bin2npy.Bin2NpyTests.test_result_equals_what_the_index_based_reader_returns) ... ok
+test_download_and_download_json (mod_data.tests.test_dataserver.ClientDownloadTests.test_download_and_download_json) ... ok
+test_url_helpers (mod_data.tests.test_dataserver.ClientDownloadTests.test_url_helpers) ... ok
+test_everything_else_is_not_found (mod_data.tests.test_dataserver.DataHttpServerTests.test_everything_else_is_not_found) ... ok
+test_gzip_file_is_sent_as_it_is (mod_data.tests.test_dataserver.DataHttpServerTests.test_gzip_file_is_sent_as_it_is) ... ok
+test_head_and_range_requests (mod_data.tests.test_dataserver.DataHttpServerTests.test_head_and_range_requests) ... ok
+test_only_reading_is_allowed (mod_data.tests.test_dataserver.DataHttpServerTests.test_only_reading_is_allowed) ... ok
+test_other_content_types (mod_data.tests.test_dataserver.DataHttpServerTests.test_other_content_types) ... ok
+test_port_and_stop (mod_data.tests.test_dataserver.DataHttpServerTests.test_port_and_stop) ... ok
+test_prefix_and_root_prefix (mod_data.tests.test_dataserver.OtherPrefixTests.test_prefix_and_root_prefix) ... ok
+test_invalid_windows (mod_data.tests.test_timewindows.ParseTests.test_invalid_windows) ... ok
+test_valid_windows (mod_data.tests.test_timewindows.ParseTests.test_valid_windows) ... ok
+test_defaults_mean_always_active (mod_data.tests.test_timewindows.SettingsTests.test_defaults_mean_always_active) ... ok
+test_invalid_settings (mod_data.tests.test_timewindows.SettingsTests.test_invalid_settings) ... ok
+test_values_are_read_and_sorted (mod_data.tests.test_timewindows.SettingsTests.test_values_are_read_and_sorted) ... ok
+test_afternoon_session_and_the_night (mod_data.tests.test_timewindows.StatusTests.test_afternoon_session_and_the_night) ... ok
+test_always_terminates (mod_data.tests.test_timewindows.StatusTests.test_always_terminates) ... ok
+test_boundaries_of_the_morning_session (mod_data.tests.test_timewindows.StatusTests.test_boundaries_of_the_morning_session) ... ok
+test_no_margin (mod_data.tests.test_timewindows.StatusTests.test_no_margin) ... ok
+test_weekdays_only_can_be_switched_off (mod_data.tests.test_timewindows.StatusTests.test_weekdays_only_can_be_switched_off) ... ok
+test_weekend_is_skipped (mod_data.tests.test_timewindows.StatusTests.test_weekend_is_skipped) ... ok
+test_wide_margins_make_the_sessions_overlap (mod_data.tests.test_timewindows.StatusTests.test_wide_margins_make_the_sessions_overlap) ... ok
+
+----------------------------------------------------------------------
+Ran 98 tests in 4.878s
+
+OK
