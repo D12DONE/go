@@ -5,4 +5,5 @@ mod_data/files_spec_npy_resource_20261220.txt,44239,https://raw.githubuserconten
 mod_data/files_spec_sina_bin_20261220.txt,40880,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/files_spec_sina_bin_20261220.txt
 mod_data/output_csv_realtime.txt,18476,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_csv_realtime.txt
 mod_data/output_csv_realtime_01.txt,175,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_csv_realtime_01.txt
+mod_data/output_legacy_cleanup_01.txt,33047,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_legacy_cleanup_01.txt
 mod_data/output_npy_resource_01.txt,17480,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_npy_resource_01.txt
