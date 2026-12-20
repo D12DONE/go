@@ -1,0 +1,43 @@
+锚点检查通过
+写入 mod_data/tests/test_service.py
+test_busy_new_port_keeps_the_old_listener (mod_data.tests.test_service.ServiceTests.test_busy_new_port_keeps_the_old_listener) ... ok
+test_data_directory_change_needs_a_restart (mod_data.tests.test_service.ServiceTests.test_data_directory_change_needs_a_restart) ... ok
+test_failed_start_releases_everything (mod_data.tests.test_service.ServiceTests.test_failed_start_releases_everything) ... ok
+test_http_settings_from_config_are_applied (mod_data.tests.test_service.ServiceTests.test_http_settings_from_config_are_applied) ... ok
+test_invalid_config_is_rejected_once_and_recovers (mod_data.tests.test_service.ServiceTests.test_invalid_config_is_rejected_once_and_recovers) ... ok
+test_reload_moves_the_listener_to_a_new_port (mod_data.tests.test_service.ServiceTests.test_reload_moves_the_listener_to_a_new_port) ... ok
+test_reload_of_an_unchanged_file_does_nothing (mod_data.tests.test_service.ServiceTests.test_reload_of_an_unchanged_file_does_nothing) ... ok
+test_reload_without_listener_change_keeps_connections (mod_data.tests.test_service.ServiceTests.test_reload_without_listener_change_keeps_connections) ... ok
+test_run_loop_applies_a_changed_config (mod_data.tests.test_service.ServiceTests.test_run_loop_applies_a_changed_config) ... ok
+test_start_autostarts_tasks_and_serves (mod_data.tests.test_service.ServiceTests.test_start_autostarts_tasks_and_serves) ... ok
+test_stop_notifies_subscribers (mod_data.tests.test_service.ServiceTests.test_stop_notifies_subscribers) ... ok
+test_client_library_helpers (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_client_library_helpers) ... ok
+test_closed_connection_is_forgotten (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_closed_connection_is_forgotten) ... ok
+test_every_subscriber_receives_the_push (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_every_subscriber_receives_the_push) ... ok
+test_failed_subscribe_registers_nothing (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_failed_subscribe_registers_nothing) ... ok
+test_get_errors (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_get_errors) ... ok
+test_get_resource (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_get_resource) ... ok
+test_request_without_resource_is_rejected (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_request_without_resource_is_rejected) ... ok
+test_resource_requests_need_a_task_host (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_resource_requests_need_a_task_host) ... ok
+test_subscribe_then_receive_pushes (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_subscribe_then_receive_pushes) ... ok
+test_undeploy_notifies_subscribers_and_drops_subscriptions (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_undeploy_notifies_subscribers_and_drops_subscriptions) ... ok
+test_unsubscribe_one_resource_and_all (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_unsubscribe_one_resource_and_all) ... ok
+test_download_and_download_json (mod_data.tests.test_dataserver.ClientDownloadTests.test_download_and_download_json) ... ok
+test_url_helpers (mod_data.tests.test_dataserver.ClientDownloadTests.test_url_helpers) ... ok
+test_everything_else_is_not_found (mod_data.tests.test_dataserver.DataHttpServerTests.test_everything_else_is_not_found) ... ok
+test_gzip_file_is_sent_as_it_is (mod_data.tests.test_dataserver.DataHttpServerTests.test_gzip_file_is_sent_as_it_is) ... ok
+test_head_and_range_requests (mod_data.tests.test_dataserver.DataHttpServerTests.test_head_and_range_requests) ... ok
+test_only_reading_is_allowed (mod_data.tests.test_dataserver.DataHttpServerTests.test_only_reading_is_allowed) ... ok
+test_other_content_types (mod_data.tests.test_dataserver.DataHttpServerTests.test_other_content_types) ... ok
+test_port_and_stop (mod_data.tests.test_dataserver.DataHttpServerTests.test_port_and_stop) ... ok
+test_prefix_and_root_prefix (mod_data.tests.test_dataserver.OtherPrefixTests.test_prefix_and_root_prefix) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 1.395s
+
+OK
+
+测试通过: ---------------------------------------------------------------------- Ran 31 tests in 1.395s OK
+更新 mod_data/patch/spec_e2e_20261220.md
+写入 mod_data/patch/spec_e2e_20261220.md
+修改 mod_data/design_rules.md
