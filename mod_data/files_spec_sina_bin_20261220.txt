@@ -1,0 +1,825 @@
+=== mod_data/tasks/sina_stock/binfmt.py ===
+"""Fixed-point structured-array encoding of Sina quote records (the ``.bin`` record format).
+
+Every record is packed little-endian (no padding, 58 bytes). Prices and ratios are stored as
+integers: ``stored = round_half_up(value / scale)`` and ``value = stored * scale`` when read back.
+"""
+from __future__ import annotations
+
+import re
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from typing import Any, Iterable
+
+import numpy as np
+
+# (column, numpy type, scale): value = stored * scale
+COLUMNS: tuple[tuple[str, type, float], ...] = (
+    ("code", np.uint32, 1),
+    ("dura", np.uint16, 1),
+    ("price", np.uint32, 0.01),
+    ("yest", np.uint32, 0.01),
+    ("open", np.uint32, 0.01),
+    ("high", np.uint32, 0.01),
+    ("low", np.uint32, 0.01),
+    ("vol", np.uint32, 1),
+    ("amt", np.uint64, 0.01),
+    ("zd", np.int32, 0.01),
+    ("zf", np.int32, 0.01),
+    ("hs", np.uint32, 0.01),
+    ("buy", np.uint32, 0.01),
+    ("sell", np.uint32, 0.01),
+)
+NAMES = tuple(name for name, _, _ in COLUMNS)
+DTYPE = np.dtype([(name, np.dtype(kind).newbyteorder("<")) for name, kind, _ in COLUMNS])
+ITEMSIZE = DTYPE.itemsize
+#: Source column (standard name) holding the raw tick time, from which ``dura`` is derived.
+TIME_COLUMN = "time"
+#: Standard column names that must be mapped to raw fields by the source definition.
+REQUIRED_SOURCE_COLUMNS = tuple(name for name in NAMES if name != "dura") + (TIME_COLUMN,)
+
+_TIME = re.compile(r"^(\d{1,2}):(\d{2}):(\d{2})$")
+_OPEN, _LUNCH_START, _LUNCH_END, _CLOSE = 9 * 3600 + 30 * 60, 11 * 3600 + 30 * 60, 13 * 3600, 15 * 3600
+_LAST_TICK = _CLOSE + 5                  # ticks stamped up to 15:00:05 are still kept
+_MORNING = _LUNCH_START - _OPEN          # 7200 trading seconds before the lunch break
+_SESSION = _MORNING + (_LAST_TICK - _LUNCH_END)  # 14405: dura of the last legal tick
+
+
+def to_fixed(value: Any, scale: float, kind: type) -> int:
+    """Convert a raw value to its stored integer: half-up rounding, 0 for empty/invalid/out-of-range."""
+    if value is None or isinstance(value, bool):
+        return 0
+    try:
+        number = Decimal(str(value).strip())
+        if not number.is_finite():
+            return 0
+        if scale != 1:
+            number = number / Decimal(str(scale))
+        stored = int(number.quantize(Decimal(1), rounding=ROUND_HALF_UP))
+    except (InvalidOperation, ValueError):
+        return 0
+    info = np.iinfo(kind)
+    return stored if info.min <= stored <= info.max else 0
+
+
+def dura_from_ticktime(text: Any) -> int | None:
+    """Trading seconds since 09:30 for a tick inside a trading session; None for everything else.
+
+    Legal times are 09:30:00-11:30:00 (``dura`` 0-7200) and 13:00:01-15:00:05 (7201-14405). Ticks
+    outside them (before the open, in the lunch break, after 15:00:05, and values that are not a
+    valid ``HH:MM:SS`` time) are discarded. 13:00:00 itself is discarded too: its ``dura`` (7200)
+    equals that of 11:30:00, and discarding it keeps ``time_from_dura`` an exact inverse.
+    """
+    match = _TIME.match(str(text).strip()) if text is not None else None
+    if match is None:
+        return None
+    hour, minute, second = (int(part) for part in match.groups())
+    if hour > 23 or minute > 59 or second > 59:
+        return None
+    seconds = hour * 3600 + minute * 60 + second
+    if _OPEN <= seconds <= _LUNCH_START:
+        return seconds - _OPEN
+    if _LUNCH_END < seconds <= _LAST_TICK:
+        return _MORNING + seconds - _LUNCH_END
+    return None
+
+
+def time_from_dura(dura: int) -> str:
+    """The ``HH:MM:SS`` tick time of a stored ``dura`` (exact inverse of ``dura_from_ticktime``)."""
+    dura = int(dura)
+    if 0 <= dura <= _MORNING:
+        seconds = _OPEN + dura
+    elif _MORNING < dura <= _SESSION:
+        seconds = _LUNCH_END + dura - _MORNING
+    else:
+        raise ValueError(f"dura out of range: {dura}")
+    return f"{seconds // 3600:02d}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
+
+
+def encode_records(records: Iterable[Any], field_map: dict[str, str]) -> tuple[np.ndarray, dict[str, int]]:
+    """Encode raw Sina records. *field_map* maps standard column names to raw field names.
+
+    Skipped (and counted): non-object items and records without a valid stock code (``invalid``),
+    and ticks outside the trading sessions or without a valid time (``off_session``).
+    """
+    rows = []
+    stats = {"off_session": 0, "invalid": 0}
+    for item in records:
+        if not isinstance(item, dict):
+            stats["invalid"] += 1
+            continue
+        dura = dura_from_ticktime(item.get(field_map[TIME_COLUMN]))
+        if dura is None:
+            stats["off_session"] += 1
+            continue
+        values = []
+        for name, kind, scale in COLUMNS:
+            values.append(dura if name == "dura" else to_fixed(item.get(field_map[name]), scale, kind))
+        if values[0] == 0:  # code: a record that cannot be attributed to a stock is useless
+            stats["invalid"] += 1
+            continue
+        rows.append(tuple(values))
+    return np.array(rows, dtype=DTYPE), stats
+
+
+def decode_float64(rows: np.ndarray) -> np.ndarray:
+    """Return the records with every column as float64, restored to its original scale."""
+    out = np.empty(len(rows), dtype=[(name, np.float64) for name in NAMES])
+    for name, _, scale in COLUMNS:
+        divisor = round(1 / scale)
+        out[name] = rows[name] / divisor if divisor != 1 else rows[name].astype(np.float64)
+    return out
+
+=== mod_data/tasks/sina_stock/binstore.py ===
+"""Daily append-only ``.bin`` files with a per-row stock-code index, plus change detection.
+
+For each day two files are kept in *directory*:
+
+``<name>_YYYYMMDD.bin``  packed records (``binfmt.DTYPE``), appended once per cycle, sorted by code
+                         within a cycle.
+``<name>_YYYYMMDD.idx``  one little-endian ``uint32`` stock code per ``.bin`` row, in the same order
+                         (so row *i* of the index describes record *i*). It gives the row numbers of
+                         any stock without reading the large ``.bin`` file.
+
+A record is only stored if its ``(dura, amt)`` differs from the stock's last stored record, which
+means the stock has been updated since. The last values are kept in memory and rebuilt from the
+newest non-empty file when the store is loaded; they carry across days, so a weekend snapshot of the
+previous session is not stored again.
+"""
+from __future__ import annotations
+
+import logging
+import threading
+from pathlib import Path
+
+import numpy as np
+
+from .binfmt import DTYPE, ITEMSIZE
+
+logger = logging.getLogger(__name__)
+
+IDX_DTYPE = np.dtype("<u4")
+
+
+class BinStore:
+    def __init__(self, directory: str | Path, name: str):
+        self.directory = Path(directory)
+        self.name = name
+        self._last: dict[int, tuple[int, int]] = {}
+        self._checked: set[str] = set()
+        self._lock = threading.Lock()
+
+    # ---- paths ----
+    def bin_path(self, day: str) -> Path:
+        return self.directory / f"{self.name}_{day}.bin"
+
+    def idx_path(self, day: str) -> Path:
+        return self.directory / f"{self.name}_{day}.idx"
+
+    def days(self) -> list[str]:
+        """Days that have a ``.bin`` file, oldest first."""
+        if not self.directory.is_dir():
+            return []
+        prefix = f"{self.name}_"
+        return sorted(p.stem[len(prefix):] for p in self.directory.glob(f"{prefix}[0-9]*.bin")
+                      if p.stem[len(prefix):].isdigit())
+
+    # ---- consistency ----
+    def _recover(self, day: str) -> int:
+        """Make ``.bin`` and ``.idx`` agree (after a crash); returns the number of rows."""
+        bin_path, idx_path = self.bin_path(day), self.idx_path(day)
+        size = bin_path.stat().st_size if bin_path.exists() else 0
+        rows = size // ITEMSIZE
+        if size % ITEMSIZE:
+            logger.warning("%s: dropping %d trailing bytes of a partial record", bin_path, size % ITEMSIZE)
+            with bin_path.open("r+b") as stream:
+                stream.truncate(rows * ITEMSIZE)
+        idx_size = idx_path.stat().st_size if idx_path.exists() else 0
+        idx_rows = idx_size // IDX_DTYPE.itemsize
+        if idx_size % IDX_DTYPE.itemsize or idx_rows > rows:
+            keep = min(idx_rows, rows)
+            logger.warning("%s: truncating the index to %d rows", idx_path, keep)
+            with idx_path.open("r+b") as stream:
+                stream.truncate(keep * IDX_DTYPE.itemsize)
+            idx_rows = keep
+        if idx_rows < rows:
+            logger.warning("%s: rebuilding %d missing index rows from the .bin file", idx_path, rows - idx_rows)
+            data = np.memmap(bin_path, dtype=DTYPE, mode="r")
+            with idx_path.open("ab") as stream:
+                stream.write(np.ascontiguousarray(data["code"][idx_rows:rows]).astype(IDX_DTYPE).tobytes())
+            del data
+        return rows
+
+    def load_state(self) -> int:
+        """Rebuild each stock's last ``(dura, amt)`` from the newest non-empty day; returns stocks known."""
+        with self._lock:
+            self._last = {}
+            for day in reversed(self.days()):
+                rows = self._recover(day)
+                self._checked.add(day)
+                if rows == 0:
+                    continue
+                codes = np.fromfile(self.idx_path(day), dtype=IDX_DTYPE)
+                _, first_in_reversed = np.unique(codes[::-1], return_index=True)
+                last_rows = len(codes) - 1 - first_in_reversed
+                data = np.memmap(self.bin_path(day), dtype=DTYPE, mode="r")
+                latest = np.array(data[np.sort(last_rows)])
+                del data
+                self._last = {int(c): (int(d), int(a))
+                              for c, d, a in zip(latest["code"], latest["dura"], latest["amt"])}
+                break
+            return len(self._last)
+
+    # ---- writing ----
+    def append(self, day: str, rows: np.ndarray) -> dict[str, int]:
+        """Store the rows of one cycle that changed since the stock's last stored record."""
+        with self._lock:
+            if len(rows) == 0:
+                return {"written": 0, "unchanged": 0}
+            rows = rows[np.argsort(rows["code"], kind="stable")]
+            pending: dict[int, tuple[int, int]] = {}
+            keep = []
+            for i, (code, dura, amt) in enumerate(zip(rows["code"].tolist(), rows["dura"].tolist(),
+                                                      rows["amt"].tolist())):
+                state = (dura, amt)
+                if pending.get(code, self._last.get(code)) == state:
+                    continue
+                pending[code] = state
+                keep.append(i)
+            unchanged = len(rows) - len(keep)
+            if not keep:
+                return {"written": 0, "unchanged": unchanged}
+            selected = rows[keep]
+            self.directory.mkdir(parents=True, exist_ok=True)
+            if day not in self._checked:
+                self._recover(day)
+                self._checked.add(day)
+            with self.bin_path(day).open("ab") as stream:
+                stream.write(selected.tobytes())
+            with self.idx_path(day).open("ab") as stream:
+                stream.write(selected["code"].astype(IDX_DTYPE).tobytes())
+            self._last.update(pending)
+            return {"written": len(keep), "unchanged": unchanged}
+
+    # ---- reading ----
+    def rows_for(self, day: str, code: int) -> np.ndarray:
+        """Row numbers (in file order) of all stored records of *code* on *day*."""
+        idx_path = self.idx_path(day)
+        if not idx_path.exists() or idx_path.stat().st_size < IDX_DTYPE.itemsize:
+            return np.empty(0, dtype=np.int64)
+        codes = np.memmap(idx_path, dtype=IDX_DTYPE, mode="r")
+        rows = np.flatnonzero(codes == code)
+        del codes
+        return rows
+
+    def read_stock(self, day: str, code: int) -> np.ndarray:
+        """All stored records of *code* on *day*, in time order."""
+        rows = self.rows_for(day, code)
+        bin_path = self.bin_path(day)
+        if len(rows) == 0 or not bin_path.exists() or bin_path.stat().st_size < ITEMSIZE:
+            return np.empty(0, dtype=DTYPE)
+        data = np.memmap(bin_path, dtype=DTYPE, mode="r")
+        rows = rows[rows < len(data)]
+        result = np.array(data[rows])
+        del data
+        return result
+
+=== mod_data/tasks/sina_stock/task.py ===
+"""sina_stock: fetch every A-share quote page each cycle and publish what was fetched.
+
+A cycle fetches all URLs of ``source.toml`` (59: 22 Shanghai pages + 37 Shenzhen pages). A page
+that still fails after its retries is dropped; the pages that succeeded are merged and published.
+The merged raw records are kept as received and written, gzip-compressed, to
+``<data dir>/raw/YYYYMMDDHHMMSS.json.gz``; the ``/realtime`` resource returns and pushes the *URI* of
+that file (clients download it over HTTP). The same cycle is also written as
+``<data dir>/raw/YYYYMMDDHHMMSS.csv.gz`` (``csvfmt``, values unconverted) and announced by the
+``/realtime/csv`` resource. ``pages_total``/``pages_failed`` tell clients whether a
+cycle is partial. If no page succeeded, nothing is published and the previous data stays.
+
+With ``trading_windows`` in ``task.toml`` (the shipped file has the two trading sessions) the task
+only fetches inside them, starting ``window_early`` seconds before a session opens and stopping
+``window_late`` seconds after it closes; outside the windows it stays online but idle.
+
+Without ``persist`` only the newest ``raw_keep`` raw files are kept. With ``persist = true`` in
+``task.toml`` they are all kept, and every published cycle is also encoded (``binfmt``) and the
+records of stocks that were updated since their last stored record are appended to the day's ``.bin``
+file in the data directory (``binstore``).
+"""
+from __future__ import annotations
+
+import asyncio
+import gzip
+import json
+import logging
+import time
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from mod_data.config_loader import load_source
+from mod_data.datafiles import prune_oldest, write_atomic
+from mod_data.fetcher import fetch_pages
+from mod_data.timewindows import TradingWindows
+
+from . import binfmt
+from .binstore import BinStore
+from .csvfmt import pack_csv
+
+logger = logging.getLogger(__name__)
+
+REALTIME = "/realtime"
+REALTIME_CSV = "/realtime/csv"
+RAW_DIR = "raw"
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    timestamp: str       # local time at the start of the cycle, YYYYMMDDHHMMSS
+    fetched_at: float    # Unix time when the cycle completed
+    count: int           # number of raw records
+    pages_total: int     # URLs fetched in the cycle
+    pages_failed: int    # URLs dropped after retries (their records are missing)
+    raw_uri: str         # URI of the gzip-compressed JSON array of raw records
+    csv_uri: str         # URI of the gzip-compressed CSV of the same cycle
+    csv_count: int       # data rows in the CSV (records with a legal tick time)
+
+    def fields(self) -> dict[str, Any]:
+        return {"timestamp": self.timestamp, "fetched_at": self.fetched_at, "count": self.count,
+                "pages_total": self.pages_total, "pages_failed": self.pages_failed,
+                "urls": {"raw": self.raw_uri}}
+
+    def csv_fields(self) -> dict[str, Any]:
+        return {"timestamp": self.timestamp, "fetched_at": self.fetched_at, "count": self.csv_count,
+                "pages_total": self.pages_total, "pages_failed": self.pages_failed,
+                "urls": {"csv": self.csv_uri}}
+
+
+def _is_array(payload: Any) -> str | None:
+    return None if isinstance(payload, list) else "response is not a JSON array"
+
+
+def pack(records: list[Any]) -> bytes:
+    """The merged raw records as the gzip-compressed JSON array stored in ``raw/*.json.gz``."""
+    raw = json.dumps(records, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return gzip.compress(raw, compresslevel=6, mtime=0)
+
+
+class Task:
+    def __init__(self, info, services):
+        self.info = info
+        self.services = services
+        self.latest: Snapshot | None = None
+        self.failed_cycles = 0    # cycles in which no page succeeded (nothing published)
+        self.partial_cycles = 0   # cycles published with at least one page dropped
+        self.windows = TradingWindows()
+        self.now = datetime.now          # the clock used for the trading windows (replaceable in tests)
+        self.idle_poll = 60.0            # longest sleep while waiting for the next window
+        self._idle = False
+        self.data_dir: Path | None = None
+        self.persist = False
+        self.raw_keep = 10
+        self._source = None
+        self._runner: asyncio.Task | None = None
+        self.store: BinStore | None = None
+        self.last_persist: dict[str, int] | None = None   # stats of the last stored cycle
+        self._field_map: dict[str, str] = {}
+
+    def prepare(self) -> None:
+        """Validate the task settings and load the source definition (raises on bad settings)."""
+        settings = self.info.settings
+        try:
+            self.concurrency = int(settings.get("concurrency", 12))
+            self.retries = int(settings.get("retries", 2))
+            self.retry_delay = float(settings.get("retry_delay", 0.2))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"task {self.info.name}: invalid numeric setting: {exc}") from exc
+        if self.concurrency < 1 or self.retries < 0 or self.retry_delay < 0:
+            raise ValueError(f"task {self.info.name}: need concurrency >= 1, retries >= 0, retry_delay >= 0")
+        self._source = load_source(self.info.path / str(settings.get("source", "source.toml")))
+        try:
+            self.windows = TradingWindows.from_settings(settings)
+        except ValueError as exc:
+            raise ValueError(f"task {self.info.name}: {exc}") from exc
+        persist = settings.get("persist", False)
+        if not isinstance(persist, bool):
+            raise ValueError(f"task {self.info.name}: persist must be true or false")
+        try:
+            self.raw_keep = int(settings.get("raw_keep", 10))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"task {self.info.name}: invalid raw_keep: {exc}") from exc
+        if self.raw_keep < 1:
+            raise ValueError(f"task {self.info.name}: raw_keep must be >= 1")
+        if self.services.data_dir is None:
+            raise ValueError(f"task {self.info.name}: no data directory configured ([data] dir)")
+        self.data_dir = Path(self.services.data_dir)
+        self.persist = persist
+        self.store = None
+        self._field_map = {column.name: column.source for column in self._source.columns}
+        missing = [name for name in binfmt.REQUIRED_SOURCE_COLUMNS if name not in self._field_map]
+        if missing:
+            raise ValueError(f"task {self.info.name}: source.toml has no column mapping for {missing}")
+        if persist:
+            self.store = BinStore(self.data_dir, self.info.name)
+
+    async def start(self) -> None:
+        if self._runner is not None:
+            raise RuntimeError("task already started")
+        self.prepare()
+        if self.store is not None:
+            known = await asyncio.to_thread(self.store.load_state)
+            logger.info("sina_stock: saving to %s (%d stocks already stored)", self.store.directory, known)
+        self._runner = asyncio.create_task(self._loop(), name=f"collector:{self.info.name}")
+
+    async def stop(self) -> None:
+        runner, self._runner = self._runner, None
+        if runner is not None:
+            runner.cancel()
+            await asyncio.gather(runner, return_exceptions=True)
+
+    async def handle(self, request: dict[str, Any]) -> dict[str, Any]:
+        if request.get("action") == "get" and request.get("resource") in (REALTIME, REALTIME_CSV):
+            if self.latest is None:
+                return {"timestamp": None, "urls": None, "message": "no complete cycle yet"}
+            return self.latest.fields() if request["resource"] == REALTIME else self.latest.csv_fields()
+        raise ValueError(f"unsupported resource: {request.get('resource')!r}")
+
+    async def run_cycle(self) -> bool:
+        """Fetch all pages once; drop pages that failed after retries and publish the rest.
+
+        Returns False (and publishes nothing) only when no page succeeded.
+        """
+        started = datetime.now()
+        stamp = started.strftime("%Y%m%d%H%M%S")
+        results = await fetch_pages(self._source, self.services.session,
+                                    concurrency=self.concurrency, retries=self.retries,
+                                    retry_delay=self.retry_delay, validate=_is_array)
+        failed = [r for r in results if r.error is not None]
+        good = [r for r in results if r.error is None]
+        if failed:
+            logger.warning("sina_stock: cycle %s: %d of %d pages failed after retries and were dropped "
+                           "(%s)%s", stamp, len(failed), len(results),
+                           "; ".join(f"{r.url}: {r.error}" for r in failed[:3]),
+                           "" if good else "; nothing to publish, previous data kept")
+        if not good:
+            self.failed_cycles += 1
+            return False
+        if failed:
+            self.partial_cycles += 1
+        records = [item for result in good for item in result.payload]
+        snapshot = await asyncio.to_thread(self._write_raw, started, records, len(results), len(failed))
+        self.latest = snapshot
+        if self.store is not None:
+            try:
+                self.last_persist = await asyncio.to_thread(self._persist, started, records)
+                logger.debug("sina_stock: cycle %s stored %s", stamp, self.last_persist)
+            except Exception:
+                logger.exception("sina_stock: saving the cycle failed")
+        try:
+            await self.services.publish(REALTIME, snapshot.fields())
+            await self.services.publish(REALTIME_CSV, snapshot.csv_fields())
+        except Exception:
+            logger.exception("sina_stock: publishing the cycle failed")
+        return True
+
+    def _write_raw(self, started: datetime, records: list[Any], pages_total: int,
+                   pages_failed: int) -> Snapshot:
+        """Write the cycle's raw and CSV files (atomically) and drop old ones unless the data is persisted."""
+        stamp = started.strftime("%Y%m%d%H%M%S")
+        raw_name, csv_name = f"{stamp}.json.gz", f"{stamp}.csv.gz"
+        csv_bytes, csv_rows = pack_csv(records, self._field_map)
+        write_atomic(self.data_dir / RAW_DIR / raw_name, pack(records))
+        write_atomic(self.data_dir / RAW_DIR / csv_name, csv_bytes)
+        if not self.persist:
+            prune_oldest(self.data_dir / RAW_DIR, "*.json.gz", self.raw_keep)
+            prune_oldest(self.data_dir / RAW_DIR, "*.csv.gz", self.raw_keep)
+        return Snapshot(stamp, time.time(), len(records), pages_total, pages_failed,
+                        self.services.uri_for(f"{RAW_DIR}/{raw_name}"),
+                        self.services.uri_for(f"{RAW_DIR}/{csv_name}"), csv_rows)
+
+    def _persist(self, started: datetime, records: list[Any]) -> dict[str, int]:
+        rows, stats = binfmt.encode_records(records, self._field_map)
+        stored = self.store.append(started.strftime("%Y%m%d"), rows)
+        return {**stats, **stored}
+
+    async def _loop(self) -> None:
+        while True:
+            active, seconds = self.windows.status(self.now())
+            if not active:
+                if not self._idle:
+                    self._idle = True
+                    logger.info("sina_stock: outside the trading windows, next fetch in %.0f s", seconds)
+                await asyncio.sleep(min(seconds, self.idle_poll))
+                continue
+            if self._idle:
+                self._idle = False
+                logger.info("sina_stock: trading window open, fetching")
+            began = time.monotonic()
+            try:
+                await self.run_cycle()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception("sina_stock: cycle crashed; will retry next cycle")
+            await asyncio.sleep(max(0.0, self.info.interval - (time.monotonic() - began)))
+
+=== mod_data/tests/test_sina_bin.py ===
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from mod_data.tasks.sina_stock import binfmt
+from mod_data.tasks.sina_stock.binstore import BinStore
+
+FIELD_MAP = {"code": "code", "price": "trade", "zd": "pricechange", "zf": "changepercent",
+             "buy": "buy", "sell": "sell", "yest": "settlement", "open": "open", "high": "high",
+             "low": "low", "vol": "volume", "amt": "amount", "time": "ticktime", "hs": "turnoverratio"}
+
+SAMPLE = {"symbol": "sh601880", "code": "601880", "name": "辽港股份", "trade": "1.410",
+          "pricechange": -0.02, "changepercent": -1.399, "buy": "1.410", "sell": "1.420",
+          "settlement": "1.430", "open": "1.430", "high": "1.440", "low": "1.410",
+          "volume": 73754492, "amount": 104783637, "ticktime": "13:25:24", "per": 25.73,
+          "pb": 0.81, "mktcap": 3323619.177033, "nmc": 2596240.221174, "turnoverratio": 0.40056}
+
+
+def record(code="600570", ticktime="10:00:00", amount=1000, **extra):
+    item = dict(SAMPLE, code=code, ticktime=ticktime, amount=amount)
+    item.update(extra)
+    return item
+
+
+def encode(*records):
+    rows, stats = binfmt.encode_records(records, FIELD_MAP)
+    return rows
+
+
+class FixedPointTests(unittest.TestCase):
+    def test_round_half_up_not_banker_or_binary_float(self):
+        fixed = lambda v: binfmt.to_fixed(v, 0.01, np.uint32)
+        self.assertEqual(fixed("12.345"), 1235)
+        self.assertEqual(fixed("12.344"), 1234)
+        self.assertEqual(fixed(1.005), 101)        # float 1.005 is below 1.005; round() gives 100
+        self.assertEqual(fixed("0.125"), 13)       # banker's rounding would give 12
+        self.assertEqual(fixed(1.41), 141)
+        self.assertEqual(binfmt.to_fixed(-1.399, 0.01, np.int32), -140)
+        self.assertEqual(binfmt.to_fixed("-0.005", 0.01, np.int32), -1)   # half away from zero
+        self.assertEqual(binfmt.to_fixed(104783637, 0.01, np.uint64), 10478363700)
+        self.assertEqual(binfmt.to_fixed("73754492", 1, np.uint32), 73754492)
+        self.assertEqual(binfmt.to_fixed(2.5, 1, np.uint32), 3)
+
+    def test_empty_invalid_and_out_of_range_values_become_zero(self):
+        for value in (None, "", "  ", "abc", "--", float("nan"), float("inf"), "-Infinity", True, [1], {}):
+            with self.subTest(value=value):
+                self.assertEqual(binfmt.to_fixed(value, 0.01, np.uint32), 0)
+        self.assertEqual(binfmt.to_fixed(-1, 0.01, np.uint32), 0)          # negative for unsigned
+        self.assertEqual(binfmt.to_fixed(10 ** 12, 0.01, np.uint32), 0)    # beyond uint32
+        self.assertEqual(binfmt.to_fixed(70000, 1, np.uint16), 0)
+        self.assertEqual(binfmt.to_fixed(10 ** 80, 0.01, np.uint64), 0)
+        self.assertEqual(binfmt.to_fixed(-2 ** 31 * 1.0, 1, np.int32), -2 ** 31)  # exact boundary is valid
+
+    def test_layout_matches_the_specification(self):
+        self.assertEqual(binfmt.ITEMSIZE, 58)
+        self.assertEqual(binfmt.NAMES, ("code", "dura", "price", "yest", "open", "high", "low", "vol",
+                                        "amt", "zd", "zf", "hs", "buy", "sell"))
+        expected = {"code": "<u4", "dura": "<u2", "price": "<u4", "yest": "<u4", "open": "<u4",
+                    "high": "<u4", "low": "<u4", "vol": "<u4", "amt": "<u8", "zd": "<i4", "zf": "<i4",
+                    "hs": "<u4", "buy": "<u4", "sell": "<u4"}
+        for name, kind in expected.items():
+            self.assertEqual(binfmt.DTYPE[name].str, kind, name)
+        scales = {name: scale for name, _, scale in binfmt.COLUMNS}
+        self.assertEqual((scales["code"], scales["dura"], scales["vol"], scales["price"], scales["amt"]),
+                         (1, 1, 1, 0.01, 0.01))
+
+
+class DuraTests(unittest.TestCase):
+    def test_trading_seconds_since_open(self):
+        cases = {"09:30:00": 0, "09:30:01": 1, "10:00:00": 1800, "11:29:59": 7199, "11:30:00": 7200,
+                 "13:00:01": 7201, "13:25:24": 8724, "14:59:59": 14399, "15:00:00": 14400,
+                 "15:00:03": 14403, "15:00:05": 14405, "9:30:05": 5}
+        for text, expected in cases.items():
+            with self.subTest(ticktime=text):
+                self.assertEqual(binfmt.dura_from_ticktime(text), expected)
+
+    def test_everything_outside_the_sessions_is_discarded(self):
+        outside = ("09:29:59", "09:25:00", "00:00:00", "08:59:59",            # before the open
+                   "11:30:01", "12:00:00", "12:59:59", "13:00:00",             # lunch break (13:00:00 too)
+                   "15:00:06", "15:01:00", "16:00:00",                         # after 15:00:05
+                   "", None, "abc", "25:00:00", "12:61:00", "12:00", "12:00:00.5", 5)   # not a time
+        for text in outside:
+            with self.subTest(ticktime=text):
+                self.assertIsNone(binfmt.dura_from_ticktime(text))
+
+    def test_time_from_dura_is_the_exact_inverse(self):
+        def clock(seconds):
+            return f"{seconds // 3600:02d}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
+        legal = list(range(9 * 3600 + 30 * 60, 11 * 3600 + 30 * 60 + 1)) + list(range(13 * 3600 + 1, 15 * 3600 + 6))
+        self.assertEqual(len(legal), 7201 + 7205)
+        for seconds in legal:
+            text = clock(seconds)
+            self.assertEqual(binfmt.time_from_dura(binfmt.dura_from_ticktime(text)), text)
+        self.assertEqual(binfmt.time_from_dura(0), "09:30:00")
+        self.assertEqual(binfmt.time_from_dura(7200), "11:30:00")
+        self.assertEqual(binfmt.time_from_dura(7201), "13:00:01")
+        self.assertEqual(binfmt.time_from_dura(8724), "13:25:24")
+        self.assertEqual(binfmt.time_from_dura(14400), "15:00:00")
+        self.assertEqual(binfmt.time_from_dura(14405), "15:00:05")
+        for bad in (-1, 14406, 70000):
+            with self.assertRaises(ValueError):
+                binfmt.time_from_dura(bad)
+
+
+class EncodeTests(unittest.TestCase):
+    def test_sample_record_round_trip(self):
+        rows, stats = binfmt.encode_records([SAMPLE], FIELD_MAP)
+        self.assertEqual(stats, {"off_session": 0, "invalid": 0})
+        row = rows[0]
+        self.assertEqual((int(row["code"]), int(row["dura"]), int(row["price"]), int(row["zd"]),
+                          int(row["zf"]), int(row["vol"]), int(row["amt"]), int(row["hs"])),
+                         (601880, 8724, 141, -2, -140, 73754492, 10478363700, 40))
+        decoded = binfmt.decode_float64(rows)[0]
+        self.assertEqual(decoded.dtype.names, binfmt.NAMES)
+        self.assertTrue(all(decoded.dtype[name] == np.float64 for name in binfmt.NAMES))
+        self.assertEqual((decoded["code"], decoded["dura"], decoded["price"], decoded["zd"],
+                          decoded["vol"], decoded["amt"]), (601880.0, 8724.0, 1.41, -0.02, 73754492.0,
+                                                            104783637.0))
+        for name, original in (("zf", -1.399), ("hs", 0.40056), ("buy", 1.41), ("sell", 1.42),
+                               ("yest", 1.43), ("low", 1.41)):
+            self.assertLessEqual(abs(decoded[name] - original), 0.005 + 1e-9, name)
+
+    def test_records_are_packed_little_endian(self):
+        rows = encode(record(code="000001"))
+        raw = rows.tobytes()
+        self.assertEqual(len(raw), 58)
+        self.assertEqual(raw[:4], (1).to_bytes(4, "little"))           # code
+        self.assertEqual(int.from_bytes(raw[4:6], "little"), rows[0]["dura"])
+        self.assertEqual(np.frombuffer(raw, dtype=binfmt.DTYPE)[0]["code"], 1)
+
+    def test_skips_off_session_and_unidentifiable_records(self):
+        items = [record(code="600001", ticktime="09:25:00"), record(code="600002"),
+                 record(code="", ticktime="10:00:00"), record(code="abc"), "garbage", None,
+                 record(code="600003", ticktime="09:29:59"), record(code="600004", ticktime="12:00:00"),
+                 record(code="600006", ticktime="15:00:06"), record(code="600007", ticktime="")]
+        rows, stats = binfmt.encode_records(items, FIELD_MAP)
+        self.assertEqual([int(c) for c in rows["code"]], [600002])
+        self.assertEqual(stats, {"off_session": 5, "invalid": 4})
+
+    def test_missing_or_bad_fields_become_zero(self):
+        item = {"code": "600005", "ticktime": "10:00:00", "trade": "n/a", "volume": None}
+        row = binfmt.encode_records([item], FIELD_MAP)[0][0]
+        self.assertEqual((int(row["code"]), int(row["dura"]), int(row["price"]), int(row["vol"]),
+                          int(row["amt"]), int(row["zd"])), (600005, 1800, 0, 0, 0, 0))
+
+    def test_empty_input(self):
+        rows, stats = binfmt.encode_records([], FIELD_MAP)
+        self.assertEqual((len(rows), rows.dtype), (0, binfmt.DTYPE))
+
+
+class BinStoreTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name) / "data"
+        self.store = BinStore(self.dir, "sina_stock")
+
+    def cycle(self, *records):
+        return encode(*records)
+
+    def idx_codes(self, day):
+        return np.fromfile(self.store.idx_path(day), dtype="<u4").tolist()
+
+    def test_first_cycle_is_stored_sorted_by_code_with_matching_index(self):
+        rows = self.cycle(record("600003"), record("000001"), record("300750"))
+        self.assertEqual(self.store.append("20261209", rows), {"written": 3, "unchanged": 0})
+        path = self.store.bin_path("20261209")
+        self.assertEqual(path.name, "sina_stock_20261209.bin")
+        self.assertEqual(path.stat().st_size, 3 * 58)
+        stored = np.fromfile(path, dtype=binfmt.DTYPE)
+        self.assertEqual(stored["code"].tolist(), [1, 300750, 600003])
+        self.assertEqual(self.idx_codes("20261209"), [1, 300750, 600003])
+
+    def test_unchanged_stocks_are_not_stored_again(self):
+        day = "20261209"
+        self.store.append(day, self.cycle(record("600001"), record("600002")))
+        again = self.store.append(day, self.cycle(record("600001"), record("600002")))
+        self.assertEqual(again, {"written": 0, "unchanged": 2})
+        self.assertEqual(self.store.bin_path(day).stat().st_size, 2 * 58)
+
+    def test_change_in_dura_or_amt_alone_triggers_a_store(self):
+        day = "20261209"
+        self.store.append(day, self.cycle(record("600001"), record("600002"), record("600003")))
+        result = self.store.append(day, self.cycle(
+            record("600001", ticktime="10:00:03"),     # only dura changed
+            record("600002", amount=2000),             # only amt changed
+            record("600003")))                         # nothing changed
+        self.assertEqual(result, {"written": 2, "unchanged": 1})
+        self.assertEqual(self.idx_codes(day), [600001, 600002, 600003, 600001, 600002])
+
+    def test_other_fields_changing_does_not_count_as_an_update(self):
+        day = "20261209"
+        self.store.append(day, self.cycle(record("600001")))
+        result = self.store.append(day, self.cycle(record("600001", trade="9.99", buy="9.98")))
+        self.assertEqual(result["written"], 0)
+
+    def test_new_stock_is_stored(self):
+        day = "20261209"
+        self.store.append(day, self.cycle(record("600001")))
+        self.assertEqual(self.store.append(day, self.cycle(record("600001"), record("600009")))["written"], 1)
+
+    def test_duplicate_code_inside_one_cycle_is_deduplicated(self):
+        rows = self.cycle(record("600001"), record("600001"))
+        self.assertEqual(self.store.append("20261209", rows), {"written": 1, "unchanged": 1})
+
+    def test_empty_cycle_writes_nothing(self):
+        self.assertEqual(self.store.append("20261209", self.cycle()), {"written": 0, "unchanged": 0})
+        self.assertFalse(self.dir.exists())
+
+    def test_read_stock_uses_the_index(self):
+        day = "20261209"
+        for tick, amount in (("10:00:00", 100), ("10:00:03", 200), ("10:00:06", 300)):
+            self.store.append(day, self.cycle(record("600570", tick, amount), record("000001", tick, amount)))
+        self.assertEqual(self.store.rows_for(day, 600570).tolist(), [1, 3, 5])
+        stock = self.store.read_stock(day, 600570)
+        self.assertEqual(stock["dura"].tolist(), [1800, 1803, 1806])
+        self.assertEqual(stock["amt"].tolist(), [10000, 20000, 30000])
+        self.assertEqual(len(self.store.read_stock(day, 123456)), 0)
+        self.assertEqual(len(self.store.read_stock("20200101", 600570)), 0)
+
+    def test_state_is_rebuilt_after_restart_without_duplicates(self):
+        day = "20261209"
+        self.store.append(day, self.cycle(record("600001"), record("600002")))
+        self.store.append(day, self.cycle(record("600001", "10:00:03"), record("600002")))
+        restarted = BinStore(self.dir, "sina_stock")
+        self.assertEqual(restarted.load_state(), 2)
+        result = restarted.append(day, self.cycle(record("600001", "10:00:03"), record("600002")))
+        self.assertEqual(result, {"written": 0, "unchanged": 2})
+        result = restarted.append(day, self.cycle(record("600001", "10:00:06"), record("600002")))
+        self.assertEqual(result["written"], 1)
+
+    def test_state_carries_over_to_the_next_day_so_weekend_snapshots_are_skipped(self):
+        self.store.append("20261211", self.cycle(record("600001", "15:00:00"), record("600002", "15:00:00")))
+        restarted = BinStore(self.dir, "sina_stock")
+        restarted.load_state()
+        saturday = restarted.append("20261212", self.cycle(record("600001", "15:00:00"),
+                                                           record("600002", "15:00:00")))
+        self.assertEqual(saturday["written"], 0)
+        self.assertFalse(restarted.bin_path("20261212").exists())
+        monday = restarted.append("20261214", self.cycle(record("600001", "09:30:03")))
+        self.assertEqual(monday["written"], 1)
+        self.assertEqual(restarted.read_stock("20261214", 600001)["dura"].tolist(), [3])
+
+    def test_load_state_on_empty_or_missing_directory(self):
+        self.assertEqual(self.store.load_state(), 0)
+        self.dir.mkdir()
+        self.assertEqual(self.store.load_state(), 0)
+
+    def test_recovery_truncates_a_partial_trailing_record(self):
+        day = "20261209"
+        self.store.append(day, self.cycle(record("600001"), record("600002")))
+        with self.store.bin_path(day).open("ab") as stream:
+            stream.write(b"\x01\x02\x03")
+        restarted = BinStore(self.dir, "sina_stock")
+        restarted.load_state()
+        self.assertEqual(self.store.bin_path(day).stat().st_size, 2 * 58)
+        self.assertEqual(restarted.append(day, self.cycle(record("600003")))["written"], 1)
+        self.assertEqual(self.idx_codes(day), [600001, 600002, 600003])
+
+    def test_recovery_rebuilds_a_missing_index_tail(self):
+        day = "20261209"
+        self.store.append(day, self.cycle(record("600001"), record("600002"), record("600003")))
+        with self.store.idx_path(day).open("r+b") as stream:
+            stream.truncate(4)  # as if the process died after writing the .bin
+        restarted = BinStore(self.dir, "sina_stock")
+        self.assertEqual(restarted.load_state(), 3)
+        self.assertEqual(self.idx_codes(day), [600001, 600002, 600003])
+
+    def test_recovery_drops_index_rows_without_records(self):
+        day = "20261209"
+        self.store.append(day, self.cycle(record("600001")))
+        with self.store.idx_path(day).open("ab") as stream:
+            stream.write((999).to_bytes(4, "little"))
+        restarted = BinStore(self.dir, "sina_stock")
+        restarted.load_state()
+        self.assertEqual(self.idx_codes(day), [600001])
+
+    def test_recovery_happens_on_first_append_after_restart_even_without_load_state(self):
+        day = "20261209"
+        self.store.append(day, self.cycle(record("600001")))
+        with self.store.bin_path(day).open("ab") as stream:
+            stream.write(b"\x09")
+        other = BinStore(self.dir, "sina_stock")
+        other.append(day, self.cycle(record("600002")))
+        self.assertEqual(self.store.bin_path(day).stat().st_size, 2 * 58)
+        self.assertEqual(self.idx_codes(day), [600001, 600002])
+
+    def test_days_lists_only_matching_files(self):
+        self.store.append("20261209", self.cycle(record("600001")))
+        self.store.append("20261210", self.cycle(record("600001", "10:00:03")))
+        (self.dir / "sina_stock_notes.bin").write_bytes(b"")
+        (self.dir / "other_20261209.bin").write_bytes(b"")
+        self.assertEqual(self.store.days(), ["20261209", "20261210"])
+
+
+if __name__ == "__main__":
+    unittest.main()
+
