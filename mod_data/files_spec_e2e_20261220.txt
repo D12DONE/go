@@ -4,8 +4,8 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
-import tomllib
 from pathlib import Path
+from typing import Any
 
 import aiohttp
 
@@ -13,21 +13,14 @@ from .config_loader import config_digest, load_config
 from .dataconfig import load_data_config
 from .dataserver import DataHttpServer
 from .registry import TaskRegistry
-from .scheduler import TaskScheduler
-from .storage import DataStorage
 from .taskhost import TaskHost
 from .websocket_server import WebSocketHub
 
 logger = logging.getLogger(__name__)
 
 
-def _watched_paths(config_path: Path) -> list[Path]:
-    with config_path.open("rb") as stream:
-        raw = tomllib.load(stream)
-    return [config_path] + [
-        (config_path.parent / item["source"]).resolve()
-        for item in raw.get("tasks", [])
-    ]
+def _listen(config: dict[str, Any]) -> tuple[str, int]:
+    return str(config.get("host", "127.0.0.1")), int(config.get("port", 8765))
 
 
 async def _autostart(registry: TaskRegistry) -> None:
@@ -41,70 +34,99 @@ async def _autostart(registry: TaskRegistry) -> None:
                 logger.exception("automatic start of task %s failed", name)
 
 
-async def serve(config_path: Path):
-    global_config, tasks = load_config(config_path)
-    base_dir = config_path.parent
-    watched = _watched_paths(config_path)
-    digest = config_digest(watched)
+class Service:
+    """The server process: task registry and host, WebSocket hub and the optional data HTTP server."""
 
-    data_config = load_data_config(global_config)
-    data_config.dir.mkdir(parents=True, exist_ok=True)
-    data_server = (DataHttpServer(data_config.dir, data_config.uri, data_config.http_host,
-                                  data_config.http_port) if data_config.http_enabled else None)
+    def __init__(self, config_path: Path):
+        self.config_path = Path(config_path).resolve()
+        self.config: dict[str, Any] = {}
+        self.data_config = None
+        self.session = None
+        self.task_host = None
+        self.registry = None
+        self.hub = None
+        self.data_server = None
+        self._digest = ""
+        self._listen = ("127.0.0.1", 8765)
 
-    async with aiohttp.ClientSession() as session:
-        task_host = TaskHost(session, data_config.dir, data_config.uri)
-        registry = TaskRegistry(base_dir / "tasks", task_host.on_online, task_host.on_offline)
-        host = str(global_config.get("host", "127.0.0.1"))
-        port = int(global_config.get("port", 8765))
-        hub = WebSocketHub(tasks, host, port, registry, task_host)
-        task_host.bind_hub(hub)
-        scheduler = TaskScheduler(tasks, DataStorage(base_dir), hub.publish)
-        await hub.start()
-        if data_server is not None:
-            await data_server.start()
-        await scheduler.start(session)
-        await _autostart(registry)
+    async def start(self) -> None:
+        self.config = load_config(self.config_path)
+        self._digest = config_digest([self.config_path])
+        self.data_config = load_data_config(self.config)
+        self.data_config.dir.mkdir(parents=True, exist_ok=True)
+        self._listen = _listen(self.config)
+        self.session = aiohttp.ClientSession()
+        try:
+            self.task_host = TaskHost(self.session, self.data_config.dir, self.data_config.uri)
+            self.registry = TaskRegistry(self.config_path.parent / "tasks",
+                                         self.task_host.on_online, self.task_host.on_offline)
+            self.hub = WebSocketHub(*self._listen, self.registry, self.task_host)
+            self.task_host.bind_hub(self.hub)
+            await self.hub.start()
+            if self.data_config.http_enabled:
+                self.data_server = DataHttpServer(self.data_config.dir, self.data_config.uri,
+                                                  self.data_config.http_host, self.data_config.http_port)
+                await self.data_server.start()
+            await _autostart(self.registry)
+        except BaseException:
+            await self.stop()
+            raise
+
+    async def stop(self) -> None:
+        if self.registry is not None:
+            await self.registry.close()          # tasks stop; subscribers get their offline events
+        if self.hub is not None:
+            await self.hub.stop()
+        if self.data_server is not None:
+            await self.data_server.stop()
+        if self.session is not None:
+            await self.session.close()
+        self.registry = self.hub = self.data_server = self.session = None
+
+    async def reload(self) -> bool:
+        """Apply a changed config.toml; True if it was applied.
+
+        The new file is fully validated first. Only a changed host/port replaces the WebSocket
+        listener, and the new listener is started before the old one is closed, so a failure leaves
+        the running service untouched. A rejected file is reported once (not every interval).
+        """
+        digest = config_digest([self.config_path])
+        if digest == self._digest:
+            return False
+        self._digest = digest
+        try:
+            config = load_config(self.config_path)
+            float(config.get("reload_interval", 1.0))
+            data_config = load_data_config(config)
+            listen = _listen(config)
+            if data_config != self.data_config:
+                logger.warning("[data]/[http] changes take effect after a restart")
+            if listen != self._listen:
+                candidate = WebSocketHub(*listen, self.registry, self.task_host)
+                await candidate.start()          # raises: the old listener is still in place
+                old, self.hub = self.hub, candidate
+                self._listen = listen
+                self.task_host.bind_hub(candidate)
+                await old.stop()
+            self.config = config
+        except Exception:
+            logger.exception("configuration reload rejected; current service retained")
+            return False
+        logger.info("configuration reloaded")
+        return True
+
+    async def run(self) -> None:
+        await self.start()
         try:
             while True:
-                await asyncio.sleep(float(global_config.get("reload_interval", 1.0)))
-                try:
-                    current_paths = _watched_paths(config_path)
-                    new_digest = config_digest(current_paths)
-                    if new_digest == digest:
-                        continue
-                    new_global, new_tasks = load_config(config_path)
-                    if any(new_global.get(key) != global_config.get(key) for key in ("data", "http")):
-                        logger.warning("[data]/[http] changes take effect after a restart")
-                    new_host = str(new_global.get("host", "127.0.0.1"))
-                    new_port = int(new_global.get("port", 8765))
-                    # Validate all candidate configuration before disturbing live tasks.
-                    old_hub, old_scheduler = hub, scheduler
-                    await old_scheduler.stop()
-                    await old_hub.stop()
-                    candidate_hub = WebSocketHub(new_tasks, new_host, new_port, registry, task_host)
-                    try:
-                        await candidate_hub.start()
-                    except Exception:
-                        # Restore the old listener and collector if the new listener fails.
-                        await old_hub.start()
-                        await old_scheduler.start(session)
-                        raise
-                    hub = candidate_hub
-                    task_host.bind_hub(hub)
-                    scheduler = TaskScheduler(new_tasks, DataStorage(base_dir), hub.publish)
-                    await scheduler.start(session)
-                    global_config, tasks = new_global, new_tasks
-                    watched, digest = current_paths, new_digest
-                    logger.info("configuration reloaded")
-                except Exception:
-                    logger.exception("configuration reload rejected; current service retained where possible")
+                await asyncio.sleep(float(self.config.get("reload_interval", 1.0)))
+                await self.reload()
         finally:
-            await scheduler.stop()
-            await registry.close()
-            await hub.stop()
-            if data_server is not None:
-                await data_server.stop()
+            await self.stop()
+
+
+async def serve(config_path: Path) -> None:
+    await Service(config_path).run()
 
 
 def main():
@@ -124,17 +146,13 @@ if __name__ == "__main__":
 from __future__ import annotations
 
 import asyncio
-import base64
 import json
 import logging
 from typing import Any
 
-import numpy as np
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
-from .exporter import export_records
-from .models import TaskSnapshot, TaskDefinition
 from .registry import TaskRegistry
 from .taskhost import TaskHost
 
@@ -145,21 +163,16 @@ PROTOCOL_VERSION = 1
 
 
 class WebSocketHub:
-    def __init__(self, tasks: list[TaskDefinition], host: str, port: int,
-                 registry: TaskRegistry | None = None, task_host: TaskHost | None = None,
-                 send_timeout: float = 5.0):
-        self.tasks = {task.name: task for task in tasks}
+    def __init__(self, host: str, port: int, registry: TaskRegistry | None = None,
+                 task_host: TaskHost | None = None, send_timeout: float = 5.0):
         self.registry = registry
         self.task_host = task_host
         self.send_timeout = send_timeout
-        #: websocket -> set of (task, resource) it subscribed to with the ``resource`` protocol.
+        #: websocket -> set of (task, resource) it subscribed to.
         self.resource_subscribers: dict[Any, set[tuple[str, str]]] = {}
         self.host = host
         self.port = port
-        self.snapshots: dict[str, TaskSnapshot] = {}
-        self.subscribers: dict[Any, tuple[str, str]] = {}
         self._server = None
-        self._lock = asyncio.Lock()
 
     async def start(self):
         self._server = await serve(self._handler, self.host, self.port, max_size=2**20)
@@ -178,19 +191,6 @@ class WebSocketHub:
             self._server.close()
             await self._server.wait_closed()
             self._server = None
-
-    async def publish(self, snapshot: TaskSnapshot):
-        self.snapshots[snapshot.task] = snapshot
-        stale = []
-        for websocket, (task_name, output_format) in list(self.subscribers.items()):
-            if task_name != snapshot.task:
-                continue
-            try:
-                await websocket.send(self._encode(snapshot.records, output_format, snapshot.task))
-            except Exception:
-                stale.append(websocket)
-        for websocket in stale:
-            self.subscribers.pop(websocket, None)
 
     async def _send_event(self, websocket, text: str) -> bool:
         try:
@@ -232,17 +232,6 @@ class WebSocketHub:
             text = json.dumps({"event": "offline", "task": task, "v": PROTOCOL_VERSION})
             await asyncio.gather(*(self._send_event(ws, text) for ws in targets))
 
-    def _encode(self, records: list[dict[str, Any]], output_format: str, task_name: str) -> str:
-        columns = self.tasks[task_name].source.columns
-        value = export_records(records, output_format, columns)
-        if isinstance(value, np.ndarray):
-            buffer = __import__("io").BytesIO()
-            np.save(buffer, value, allow_pickle=False)
-            value = {"encoding": "base64", "format": "npy",
-                     "data": base64.b64encode(buffer.getvalue()).decode("ascii")}
-        return json.dumps({"format": output_format, "data": value},
-                          ensure_ascii=False, default=str)
-
     async def _handler(self, websocket):
         try:
             async for message in websocket:
@@ -268,42 +257,21 @@ class WebSocketHub:
         except ConnectionClosed:
             pass
         finally:
-            self.subscribers.pop(websocket, None)
             self.resource_subscribers.pop(websocket, None)
 
     async def _dispatch(self, websocket, request: dict[str, Any]):
         action = request.get("action")
         if action == "ping":
             return {"ok": True, "action": "pong"}
-        if action == "list":
-            return {"ok": True, "tasks": {
-                name: {"formats": list(task.formats), "updated_at":
-                       self.snapshots[name].updated_at if name in self.snapshots else None}
-                for name, task in self.tasks.items()
-            }}
         if action in {"tasks", "deploy", "undeploy", "config"}:
             return await self._dispatch_admin(action, request)
-        if action in {"get", "subscribe", "unsubscribe"} and "resource" in request:
-            return await self._dispatch_resource(websocket, action, request)
-        if action in {"get", "subscribe"}:
-            task_name = request.get("task")
-            if task_name not in self.tasks:
-                raise ValueError(f"unknown task: {task_name}")
-            output_format = str(request.get("format", "json")).lower()
-            if output_format not in self.tasks[task_name].formats:
-                raise ValueError(f"format {output_format!r} is not enabled for task {task_name}")
-            if action == "subscribe":
-                self.subscribers[websocket] = (task_name, output_format)
-            snapshot = self.snapshots.get(task_name)
-            if snapshot is None:
-                return {"ok": True, "task": task_name, "format": output_format,
-                        "data": None, "message": "no data collected yet"}
-            encoded = json.loads(self._encode(snapshot.records, output_format, task_name))
-            return {"ok": True, "task": task_name, **encoded}
-        if action == "unsubscribe":
-            self.subscribers.pop(websocket, None)
+        if action == "unsubscribe" and "resource" not in request:
             self.resource_subscribers.pop(websocket, None)
             return {"ok": True, "action": "unsubscribed"}
+        if action in {"get", "subscribe", "unsubscribe"}:
+            if "resource" not in request:
+                raise ValueError("resource is required")
+            return await self._dispatch_resource(websocket, action, request)
         raise ValueError(f"unsupported action: {action}")
 
     async def _dispatch_resource(self, websocket, action: str, request: dict[str, Any]):
@@ -343,211 +311,4 @@ class WebSocketHub:
         info, online = self.registry.config(name)
         return {"ok": True, "action": "config", "task": info.name, "online": online,
                 "config": info.to_dict()}
-
-=== mod_data/scheduler.py ===
-from __future__ import annotations
-
-import asyncio
-import logging
-import time
-from typing import Awaitable, Callable
-
-import aiohttp
-
-from .fetcher import fetch_task
-from .models import TaskDefinition, TaskSnapshot
-from .storage import DataStorage
-
-logger = logging.getLogger(__name__)
-SnapshotCallback = Callable[[TaskSnapshot], Awaitable[None]]
-
-
-class TaskScheduler:
-    def __init__(self, tasks: list[TaskDefinition], storage: DataStorage,
-                 callback: SnapshotCallback | None = None):
-        self.tasks = tasks
-        self.storage = storage
-        self.callback = callback
-        self._stop = asyncio.Event()
-        self._task_handles: list[asyncio.Task] = []
-        self._snapshots: dict[str, TaskSnapshot] = {}
-
-    @property
-    def snapshots(self) -> dict[str, TaskSnapshot]:
-        return dict(self._snapshots)
-
-    async def start(self, session: aiohttp.ClientSession) -> None:
-        self._stop.clear()
-        self._task_handles = [
-            asyncio.create_task(self._run_task(task, session), name=f"collector:{task.name}")
-            for task in self.tasks
-        ]
-
-    async def stop(self) -> None:
-        self._stop.set()
-        for handle in self._task_handles:
-            handle.cancel()
-        if self._task_handles:
-            await asyncio.gather(*self._task_handles, return_exceptions=True)
-        self._task_handles.clear()
-
-    async def _run_task(self, task: TaskDefinition, session: aiohttp.ClientSession) -> None:
-        while not self._stop.is_set():
-            started = time.monotonic()
-            try:
-                records, errors = await fetch_task(task, session)
-                snapshot = TaskSnapshot(task=task.name, updated_at=time.time(),
-                                        records=records, errors=errors)
-                self._snapshots[task.name] = snapshot
-                if task.persist:
-                    # The storage backend writes all configured representations.
-                    await self.storage.save(task.name, task.storage_dir, records, task.formats, task.source.columns)
-                if self.callback:
-                    await self.callback(snapshot)
-            except asyncio.CancelledError:
-                raise
-            except Exception:
-                logger.exception("task %s cycle failed; will retry next cycle", task.name)
-            remaining = max(0.0, task.interval - (time.monotonic() - started))
-            try:
-                await asyncio.wait_for(self._stop.wait(), timeout=remaining)
-            except asyncio.TimeoutError:
-                pass
-
-    async def run(self, session: aiohttp.ClientSession) -> None:
-        await self.start(session)
-        await asyncio.gather(*self._task_handles)
-
-=== mod_data/storage.py ===
-from __future__ import annotations
-
-import asyncio
-import json
-from datetime import datetime, timezone
-from pathlib import Path
-from typing import Any
-
-import numpy as np
-
-from .exporter import to_csv, to_numpy, to_text
-
-
-class DataStorage:
-    def __init__(self, base_dir: str | Path):
-        self.base_dir = Path(base_dir).resolve()
-        self._lock = asyncio.Lock()
-
-    async def save(self, task_name: str, storage_dir: str, records: list[dict[str, Any]],
-                   formats: tuple[str, ...] = ("csv", "text", "npy", "json"),
-                   columns=()) -> list[str]:
-        if not records:
-            return []
-        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d")
-        directory = self.base_dir / storage_dir / task_name / timestamp
-        directory.mkdir(parents=True, exist_ok=True)
-        outputs: list[str] = []
-        async with self._lock:
-            csv_path = directory / f"{task_name}.csv"
-            text_path = directory / f"{task_name}.txt"
-            npy_path = directory / f"{task_name}.npy"
-            jsonl_path = directory / f"{task_name}.jsonl"
-
-            # CSV is append-only; emit a header only for a new/empty file.
-            if "csv" in formats:
-                new_file = not csv_path.exists() or csv_path.stat().st_size == 0
-                csv_data = to_csv(records)
-                if csv_data:
-                    lines = csv_data.splitlines(keepends=True)
-                    payload = "".join(lines if new_file else lines[1:])
-                    with csv_path.open("a", encoding="utf-8", newline="") as stream:
-                        stream.write(payload)
-                    outputs.append(str(csv_path))
-
-            # Text and JSON snapshots are atomically replaced.
-            snapshot_values = []
-            if "text" in formats:
-                snapshot_values.append((text_path, to_text(records)))
-            if "json" in formats:
-                snapshot_values.append((jsonl_path, "".join(
-                    json.dumps(row, ensure_ascii=False) + "\n" for row in records)))
-            for path, content in snapshot_values:
-                temp = path.with_suffix(path.suffix + ".tmp")
-                with temp.open("w", encoding="utf-8") as stream:
-                    stream.write(content)
-                temp.replace(path)
-                outputs.append(str(path))
-
-            if "npy" in formats:
-                npy_temp = npy_path.with_suffix(".npy.tmp")
-                with npy_temp.open("wb") as stream:
-                    np.save(stream, to_numpy(records, columns), allow_pickle=False)
-                npy_temp.replace(npy_path)
-                outputs.append(str(npy_path))
-        return outputs
-
-=== mod_data/exporter.py ===
-from __future__ import annotations
-
-import csv
-import io
-from typing import Any, Iterable
-
-import numpy as np
-
-
-def to_csv(records: Iterable[dict[str, Any]]) -> str:
-    rows = list(records)
-    if not rows:
-        return ""
-    columns = list(dict.fromkeys(key for row in rows for key in row.keys()))
-    output = io.StringIO(newline="")
-    writer = csv.DictWriter(output, fieldnames=columns, extrasaction="ignore")
-    writer.writeheader()
-    writer.writerows(rows)
-    return output.getvalue()
-
-
-def to_text(records: Iterable[dict[str, Any]]) -> str:
-    rows = list(records)
-    if not rows:
-        return ""
-    columns = list(dict.fromkeys(key for row in rows for key in row.keys()))
-    lines = ["\t".join(columns)]
-    for row in rows:
-        lines.append("\t".join("" if row.get(key) is None else str(row.get(key)) for key in columns))
-    return "\n".join(lines) + "\n"
-
-
-def to_numpy(records: Iterable[dict[str, Any]], column_definitions=()) -> np.ndarray:
-    rows = list(records)
-    if not rows:
-        return np.empty((0, 0), dtype=float)
-    columns = list(dict.fromkeys(key for row in rows for key in row.keys()))
-    configured = {column.name: column.dtype for column in column_definitions}
-    dtype_map = {"str": "U256", "string": "U256", "float": "f8", "f4": "f4",
-                 "f8": "f8", "int": "i8", "i4": "i4", "i8": "i8", "bool": "?"}
-    dtype = [(name, dtype_map.get(configured.get(name, "str"), "U256"))
-             for name in columns]
-    array = np.empty(len(rows), dtype=dtype)
-    for index, row in enumerate(rows):
-        for name in columns:
-            value = row.get(name)
-            field_type = dict(dtype)[name]
-            if value is None:
-                value = "" if field_type.startswith("U") else 0
-            array[name][index] = value
-    return array
-
-
-def export_records(records: list[dict[str, Any]], output_format: str, column_definitions=()) -> Any:
-    fmt = output_format.lower()
-    if fmt == "json":
-        return records
-    if fmt == "csv":
-        return to_csv(records)
-    if fmt == "text":
-        return to_text(records)
-    if fmt == "npy":
-        return to_numpy(records, column_definitions)
-    raise ValueError(f"unsupported output format: {output_format}")
 
