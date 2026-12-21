@@ -1,0 +1,110 @@
+锚点检查通过
+写入 mod_data/client_lib.py
+写入 mod_data/client.py
+写入 mod_data/tests/test_sina_task.py
+test_concurrent_requests_get_their_own_responses (mod_data.tests.test_client_lib.ClientWithHubTests.test_concurrent_requests_get_their_own_responses) ... ok
+test_connect_failure_is_reported_not_retried (mod_data.tests.test_client_lib.ClientWithHubTests.test_connect_failure_is_reported_not_retried) ... ok
+test_connect_twice_and_close_twice (mod_data.tests.test_client_lib.ClientWithHubTests.test_connect_twice_and_close_twice) ... ok
+test_helpers_on_one_connection (mod_data.tests.test_client_lib.ClientWithHubTests.test_helpers_on_one_connection) ... ok
+test_manual_reconnect_after_server_restart (mod_data.tests.test_client_lib.ClientWithHubTests.test_manual_reconnect_after_server_restart) ... ok
+test_max_size_limits_incoming_messages (mod_data.tests.test_client_lib.ClientWithHubTests.test_max_size_limits_incoming_messages) ... ok
+test_push_larger_than_default_websockets_limit (mod_data.tests.test_client_lib.ClientWithHubTests.test_push_larger_than_default_websockets_limit) ... ok
+test_pushes_reach_callbacks_and_iterator (mod_data.tests.test_client_lib.ClientWithHubTests.test_pushes_reach_callbacks_and_iterator) ... ok
+test_unregistered_callback_stops_receiving (mod_data.tests.test_client_lib.ClientWithHubTests.test_unregistered_callback_stops_receiving) ... ok
+test_connection_loss_fails_pending_requests (mod_data.tests.test_client_lib.ClientWithRawServerTests.test_connection_loss_fails_pending_requests) ... ok
+test_late_response_is_not_delivered_as_push (mod_data.tests.test_client_lib.ClientWithRawServerTests.test_late_response_is_not_delivered_as_push) ... ok
+test_non_json_and_non_object_messages_are_pushes (mod_data.tests.test_client_lib.ClientWithRawServerTests.test_non_json_and_non_object_messages_are_pushes) ... ok
+test_timeout_keeps_connection_usable (mod_data.tests.test_client_lib.ClientWithRawServerTests.test_timeout_keeps_connection_usable) ... ok
+test_concurrency_setting_limits_parallel_requests (mod_data.tests.test_sina_task.SinaConcurrencyTests.test_concurrency_setting_limits_parallel_requests) ... ok
+test_all_pages_failing_before_any_data (mod_data.tests.test_sina_task.SinaCycleTests.test_all_pages_failing_before_any_data) ... sina_stock: cycle 20261221111015: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:55214/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:55214/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:55214/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:55214/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2'); http://127.0.0.1:55214/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:55214/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+ok
+test_before_first_cycle_get_returns_no_data (mod_data.tests.test_sina_task.SinaCycleTests.test_before_first_cycle_get_returns_no_data) ... ok
+test_complete_cycle_is_published_and_returned (mod_data.tests.test_sina_task.SinaCycleTests.test_complete_cycle_is_published_and_returned) ... ok
+test_failed_page_is_dropped_and_the_rest_is_published (mod_data.tests.test_sina_task.SinaCycleTests.test_failed_page_is_dropped_and_the_rest_is_published) ... sina_stock: cycle 20261221111015: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:55241/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5: ClientResponseError: 500, message='Internal Server Error', url=URL('http://127.0.0.1:55241/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5'))
+ok
+test_invalid_settings_are_rejected (mod_data.tests.test_sina_task.SinaCycleTests.test_invalid_settings_are_rejected) ... ok
+test_missing_source_file_is_reported (mod_data.tests.test_sina_task.SinaCycleTests.test_missing_source_file_is_reported) ... ok
+test_non_array_page_is_dropped (mod_data.tests.test_sina_task.SinaCycleTests.test_non_array_page_is_dropped) ... sina_stock: cycle 20261221111015: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:55256/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: response is not a JSON array)
+ok
+test_nothing_is_published_when_every_page_fails (mod_data.tests.test_sina_task.SinaCycleTests.test_nothing_is_published_when_every_page_fails) ... sina_stock: cycle 20261221111016: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:55269/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:55269/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:55269/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:55269/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2'); http://127.0.0.1:55269/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:55269/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+ok
+test_old_raw_files_are_pruned_without_persist (mod_data.tests.test_sina_task.SinaCycleTests.test_old_raw_files_are_pruned_without_persist) ... ok
+test_raw_keep_and_data_directory_are_validated (mod_data.tests.test_sina_task.SinaCycleTests.test_raw_keep_and_data_directory_are_validated) ... ok
+test_transient_failure_is_retried (mod_data.tests.test_sina_task.SinaCycleTests.test_transient_failure_is_retried) ... ok
+test_unknown_resource_is_rejected (mod_data.tests.test_sina_task.SinaCycleTests.test_unknown_resource_is_rejected) ... ok
+test_deploy_get_subscribe_download_and_undeploy (mod_data.tests.test_sina_task.SinaEndToEndTests.test_deploy_get_subscribe_download_and_undeploy) ... ok
+test_only_the_raw_file_is_written_by_default (mod_data.tests.test_sina_task.SinaPersistOffTests.test_only_the_raw_file_is_written_by_default) ... ok
+test_cycles_are_appended_with_change_detection (mod_data.tests.test_sina_task.SinaPersistTests.test_cycles_are_appended_with_change_detection) ... ok
+test_persist_needs_column_mapping_in_source (mod_data.tests.test_sina_task.SinaPersistTests.test_persist_needs_column_mapping_in_source) ... ok
+test_persist_setting_must_be_boolean (mod_data.tests.test_sina_task.SinaPersistTests.test_persist_setting_must_be_boolean) ... ok
+test_raw_files_are_all_kept_with_persist (mod_data.tests.test_sina_task.SinaPersistTests.test_raw_files_are_all_kept_with_persist) ... ok
+test_restart_does_not_store_duplicates (mod_data.tests.test_sina_task.SinaPersistTests.test_restart_does_not_store_duplicates) ... ok
+test_saving_failure_does_not_stop_publishing (mod_data.tests.test_sina_task.SinaPersistTests.test_saving_failure_does_not_stop_publishing) ... /var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpjkktjnbo/data/sina_stock_20261221.bin: dropping 6 trailing bytes of a partial record
+sina_stock: saving the cycle failed
+Traceback (most recent call last):
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 212, in run_cycle
+    self.last_persist = await asyncio.to_thread(self._persist, started, records)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 240, in _persist
+    stored = self.store.append(started.strftime("%Y%m%d"), rows)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 122, in append
+    self._recover(day)
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 62, in _recover
+    with bin_path.open("r+b") as stream:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IsADirectoryError: [Errno 21] Is a directory: '/var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmpjkktjnbo/data/sina_stock_20261221.bin'
+ok
+test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistTests.test_start_loads_state_and_stop_ends_collection) ... ok
+test_ticks_before_the_open_are_not_stored (mod_data.tests.test_sina_task.SinaPersistTests.test_ticks_before_the_open_are_not_stored) ... ok
+test_invalid_window_settings_are_rejected (mod_data.tests.test_sina_task.SinaScheduleTests.test_invalid_window_settings_are_rejected) ... ok
+test_task_only_fetches_inside_the_windows (mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows) ... ok
+test_trading_windows_are_read_from_task_toml (mod_data.tests.test_sina_task.SinaScheduleTests.test_trading_windows_are_read_from_task_toml) ... ok
+test_csv_files_are_all_kept_with_persist (mod_data.tests.test_sina_csv.SinaCsvPersistTests.test_csv_files_are_all_kept_with_persist) ... ok
+test_client_can_download_the_csv_over_http (mod_data.tests.test_sina_csv.SinaCsvTests.test_client_can_download_the_csv_over_http) ... ok
+test_csv_before_the_first_cycle (mod_data.tests.test_sina_csv.SinaCsvTests.test_csv_before_the_first_cycle) ... ok
+test_cycle_writes_csv_and_announces_it (mod_data.tests.test_sina_csv.SinaCsvTests.test_cycle_writes_csv_and_announces_it) ... ok
+test_old_csv_files_are_pruned_without_persist (mod_data.tests.test_sina_csv.SinaCsvTests.test_old_csv_files_are_pruned_without_persist) ... ok
+test_rows_outside_the_sessions_are_left_out (mod_data.tests.test_sina_csv.SinaCsvTests.test_rows_outside_the_sessions_are_left_out) ... ok
+test_bad_requests (mod_data.tests.test_stock_resource.StockResourceTests.test_bad_requests) ... ok
+test_csv_resource_restores_time_from_dura (mod_data.tests.test_stock_resource.StockResourceTests.test_csv_resource_restores_time_from_dura) ... ok
+test_needs_persist (mod_data.tests.test_stock_resource.StockResourceTests.test_needs_persist) ... ok
+test_npy_resource_extracts_one_stock (mod_data.tests.test_stock_resource.StockResourceTests.test_npy_resource_extracts_one_stock) ... ok
+test_past_day_file_is_returned_as_it_is (mod_data.tests.test_stock_resource.StockResourceTests.test_past_day_file_is_returned_as_it_is) ... ok
+test_todays_file_is_regenerated_on_every_request (mod_data.tests.test_stock_resource.StockResourceTests.test_todays_file_is_regenerated_on_every_request) ... ok
+test_access_log_line_does_not_contain_the_user_agent (mod_data.tests.test_webclient.AccessLogTests.test_access_log_line_does_not_contain_the_user_agent) ... ok
+test_format_has_no_user_agent_or_referer (mod_data.tests.test_webclient.AccessLogTests.test_format_has_no_user_agent_or_referer) ... ok
+test_refresh_must_be_positive (mod_data.tests.test_webclient.WebClientConfigTests.test_refresh_must_be_positive) ... ok
+test_browse_deploy_undeploy (mod_data.tests.test_webclient.WebClientTests.test_browse_deploy_undeploy) ... ok
+test_connect_failure_gives_502_and_no_auto_retry (mod_data.tests.test_webclient.WebClientTests.test_connect_failure_gives_502_and_no_auto_retry) ... ok
+test_connection_loss_then_manual_reconnect (mod_data.tests.test_webclient.WebClientTests.test_connection_loss_then_manual_reconnect) ... ok
+test_index_page_is_served (mod_data.tests.test_webclient.WebClientTests.test_index_page_is_served) ... ok
+test_not_connected_gives_503 (mod_data.tests.test_webclient.WebClientTests.test_not_connected_gives_503) ... ok
+test_ping_reports_latency (mod_data.tests.test_webclient.WebClientTests.test_ping_reports_latency) ... ok
+test_post_requires_header_and_same_origin (mod_data.tests.test_webclient.WebClientTests.test_post_requires_header_and_same_origin) ... ok
+test_server_side_errors_are_passed_through (mod_data.tests.test_webclient.WebClientTests.test_server_side_errors_are_passed_through) ... ok
+test_status_before_and_after_connect (mod_data.tests.test_webclient.WebClientTests.test_status_before_and_after_connect) ... ok
+test_unknown_path_is_404 (mod_data.tests.test_webclient.WebClientTests.test_unknown_path_is_404) ... ok
+
+----------------------------------------------------------------------
+Ran 64 tests in 6.735s
+
+OK
+
+测试通过: ---------------------------------------------------------------------- Ran 64 tests in 6.735s OK
+导入检查: 通过
+写入 mod_data/patch/spec_clientlib_20261220.md
+写入 mod_data/patch/spec_taskedit_20261221.md
+写入 mod_data/patch/refresh_index.py
+写入 mod_data/design_rules.md
+更新 mod_data/patch/spec_clientlib_20261220.md
+刷新索引: /opt/quote/src/mod_data/design_rules.md: 更新 14 行
