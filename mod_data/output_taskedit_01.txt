@@ -1,0 +1,117 @@
+锚点检查通过
+写入 mod_data/taskconfig.py
+写入 mod_data/tests/test_taskconfig.py
+修改 mod_data/registry.py
+修改 mod_data/registry.py
+修改 mod_data/websocket_server.py
+修改 mod_data/websocket_server.py
+修改 mod_data/websocket_server.py
+修改 mod_data/client_lib.py
+test_bad_values_are_rejected (mod_data.tests.test_taskconfig.ApplyTests.test_bad_values_are_rejected) ... ok
+test_changes_only_the_target_lines_and_keeps_comments (mod_data.tests.test_taskconfig.ApplyTests.test_changes_only_the_target_lines_and_keeps_comments) ... ok
+test_crlf_line_ends_are_preserved (mod_data.tests.test_taskconfig.ApplyTests.test_crlf_line_ends_are_preserved) ... ok
+test_the_shipped_sina_task_file_is_editable_and_round_trips (mod_data.tests.test_taskconfig.ApplyTests.test_the_shipped_sina_task_file_is_editable_and_round_trips) ... ok
+test_unchanged_values_are_not_rewritten (mod_data.tests.test_taskconfig.ApplyTests.test_unchanged_values_are_not_rewritten) ... ok
+test_name_and_tables_are_read_only (mod_data.tests.test_taskconfig.ParseTests.test_name_and_tables_are_read_only) ... ok
+test_types_and_editable_flags (mod_data.tests.test_taskconfig.ParseTests.test_types_and_editable_flags) ... ok
+test_settings_over_the_websocket (mod_data.tests.test_taskconfig.ProtocolTests.test_settings_over_the_websocket) ... ok
+test_listing (mod_data.tests.test_taskconfig.RegistryLevelTests.test_listing) ... ok
+test_no_change_writes_nothing (mod_data.tests.test_taskconfig.RegistryLevelTests.test_no_change_writes_nothing) ... ok
+test_online_task_needs_a_restart (mod_data.tests.test_taskconfig.RegistryLevelTests.test_online_task_needs_a_restart) ... ok
+test_result_that_fails_validation_leaves_the_file_alone (mod_data.tests.test_taskconfig.RegistryLevelTests.test_result_that_fails_validation_leaves_the_file_alone) ... ok
+test_save_writes_a_backup_and_returns_the_new_version (mod_data.tests.test_taskconfig.RegistryLevelTests.test_save_writes_a_backup_and_returns_the_new_version) ... ok
+test_stale_version_is_rejected (mod_data.tests.test_taskconfig.RegistryLevelTests.test_stale_version_is_rejected) ... ok
+test_unknown_or_invalid_task_names (mod_data.tests.test_taskconfig.RegistryLevelTests.test_unknown_or_invalid_task_names) ... ok
+test_autostart_and_settings (mod_data.tests.test_registry.RegistryTests.test_autostart_and_settings) ... ok
+test_autostart_must_be_boolean (mod_data.tests.test_registry.RegistryTests.test_autostart_must_be_boolean) ... ok
+test_available_lists_only_task_directories (mod_data.tests.test_registry.RegistryTests.test_available_lists_only_task_directories) ... ok
+test_available_with_missing_root (mod_data.tests.test_registry.RegistryTests.test_available_with_missing_root) ... ok
+test_bad_deploy_does_not_disturb_online_task (mod_data.tests.test_registry.RegistryTests.test_bad_deploy_does_not_disturb_online_task) ... ok
+test_close_undeploys_everything (mod_data.tests.test_registry.RegistryTests.test_close_undeploys_everything) ... ok
+test_defaults_when_task_section_empty (mod_data.tests.test_registry.RegistryTests.test_defaults_when_task_section_empty) ... ok
+test_deploy_returns_basic_config (mod_data.tests.test_registry.RegistryTests.test_deploy_returns_basic_config) ... ok
+test_deploy_twice_rejected (mod_data.tests.test_registry.RegistryTests.test_deploy_twice_rejected) ... ok
+test_invalid_names_rejected (mod_data.tests.test_registry.RegistryTests.test_invalid_names_rejected) ... ok
+test_missing_or_broken_definitions (mod_data.tests.test_registry.RegistryTests.test_missing_or_broken_definitions) ... ok
+test_offline_hook_failure_still_removes_task (mod_data.tests.test_registry.RegistryTests.test_offline_hook_failure_still_removes_task) ... ok
+test_online_hook_failure_leaves_task_offline (mod_data.tests.test_registry.RegistryTests.test_online_hook_failure_leaves_task_offline) ... ok
+test_redeploy_after_undeploy (mod_data.tests.test_registry.RegistryTests.test_redeploy_after_undeploy) ... ok
+test_undeploy_and_config_state (mod_data.tests.test_registry.RegistryTests.test_undeploy_and_config_state) ... ok
+test_hub_without_registry_reports_disabled (mod_data.tests.test_admin_protocol.AdminDisabledTests.test_hub_without_registry_reports_disabled) ... ok
+test_errors_keep_connection_usable (mod_data.tests.test_admin_protocol.AdminProtocolTests.test_errors_keep_connection_usable) ... ok
+test_full_lifecycle_on_one_connection (mod_data.tests.test_admin_protocol.AdminProtocolTests.test_full_lifecycle_on_one_connection) ... ok
+test_non_object_request_rejected (mod_data.tests.test_admin_protocol.AdminProtocolTests.test_non_object_request_rejected) ... ok
+test_online_state_is_shared_between_connections (mod_data.tests.test_admin_protocol.AdminProtocolTests.test_online_state_is_shared_between_connections) ... ok
+test_request_id_is_echoed (mod_data.tests.test_admin_protocol.AdminProtocolTests.test_request_id_is_echoed) ... ok
+test_concurrent_requests_get_their_own_responses (mod_data.tests.test_client_lib.ClientWithHubTests.test_concurrent_requests_get_their_own_responses) ... ok
+test_connect_failure_is_reported_not_retried (mod_data.tests.test_client_lib.ClientWithHubTests.test_connect_failure_is_reported_not_retried) ... ok
+test_connect_twice_and_close_twice (mod_data.tests.test_client_lib.ClientWithHubTests.test_connect_twice_and_close_twice) ... ok
+test_helpers_on_one_connection (mod_data.tests.test_client_lib.ClientWithHubTests.test_helpers_on_one_connection) ... ok
+test_manual_reconnect_after_server_restart (mod_data.tests.test_client_lib.ClientWithHubTests.test_manual_reconnect_after_server_restart) ... ok
+test_max_size_limits_incoming_messages (mod_data.tests.test_client_lib.ClientWithHubTests.test_max_size_limits_incoming_messages) ... ok
+test_push_larger_than_default_websockets_limit (mod_data.tests.test_client_lib.ClientWithHubTests.test_push_larger_than_default_websockets_limit) ... ok
+test_pushes_reach_callbacks_and_iterator (mod_data.tests.test_client_lib.ClientWithHubTests.test_pushes_reach_callbacks_and_iterator) ... ok
+test_unregistered_callback_stops_receiving (mod_data.tests.test_client_lib.ClientWithHubTests.test_unregistered_callback_stops_receiving) ... ok
+test_connection_loss_fails_pending_requests (mod_data.tests.test_client_lib.ClientWithRawServerTests.test_connection_loss_fails_pending_requests) ... ok
+test_late_response_is_not_delivered_as_push (mod_data.tests.test_client_lib.ClientWithRawServerTests.test_late_response_is_not_delivered_as_push) ... ok
+test_non_json_and_non_object_messages_are_pushes (mod_data.tests.test_client_lib.ClientWithRawServerTests.test_non_json_and_non_object_messages_are_pushes) ... ok
+test_timeout_keeps_connection_usable (mod_data.tests.test_client_lib.ClientWithRawServerTests.test_timeout_keeps_connection_usable) ... ok
+test_client_library_helpers (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_client_library_helpers) ... ok
+test_closed_connection_is_forgotten (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_closed_connection_is_forgotten) ... ok
+test_every_subscriber_receives_the_push (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_every_subscriber_receives_the_push) ... ok
+test_failed_subscribe_registers_nothing (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_failed_subscribe_registers_nothing) ... ok
+test_get_errors (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_get_errors) ... ok
+test_get_resource (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_get_resource) ... ok
+test_request_without_resource_is_rejected (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_request_without_resource_is_rejected) ... ok
+test_resource_requests_need_a_task_host (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_resource_requests_need_a_task_host) ... ok
+test_subscribe_then_receive_pushes (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_subscribe_then_receive_pushes) ... ok
+test_undeploy_notifies_subscribers_and_drops_subscriptions (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_undeploy_notifies_subscribers_and_drops_subscriptions) ... ok
+test_unsubscribe_one_resource_and_all (mod_data.tests.test_resource_protocol.ResourceProtocolTests.test_unsubscribe_one_resource_and_all) ... ok
+test_busy_new_port_keeps_the_old_listener (mod_data.tests.test_service.ServiceTests.test_busy_new_port_keeps_the_old_listener) ... ok
+test_data_directory_change_needs_a_restart (mod_data.tests.test_service.ServiceTests.test_data_directory_change_needs_a_restart) ... ok
+test_failed_start_releases_everything (mod_data.tests.test_service.ServiceTests.test_failed_start_releases_everything) ... ok
+test_http_settings_from_config_are_applied (mod_data.tests.test_service.ServiceTests.test_http_settings_from_config_are_applied) ... ok
+test_invalid_config_is_rejected_once_and_recovers (mod_data.tests.test_service.ServiceTests.test_invalid_config_is_rejected_once_and_recovers) ... ok
+test_reload_moves_the_listener_to_a_new_port (mod_data.tests.test_service.ServiceTests.test_reload_moves_the_listener_to_a_new_port) ... ok
+test_reload_of_an_unchanged_file_does_nothing (mod_data.tests.test_service.ServiceTests.test_reload_of_an_unchanged_file_does_nothing) ... ok
+test_reload_without_listener_change_keeps_connections (mod_data.tests.test_service.ServiceTests.test_reload_without_listener_change_keeps_connections) ... ok
+test_run_loop_applies_a_changed_config (mod_data.tests.test_service.ServiceTests.test_run_loop_applies_a_changed_config) ... ok
+test_start_autostarts_tasks_and_serves (mod_data.tests.test_service.ServiceTests.test_start_autostarts_tasks_and_serves) ... ok
+test_stop_notifies_subscribers (mod_data.tests.test_service.ServiceTests.test_stop_notifies_subscribers) ... ok
+test_close_stops_all_tasks (mod_data.tests.test_taskhost.TaskHostTests.test_close_stops_all_tasks) ... ok
+test_code_less_task_is_online_but_has_no_handler (mod_data.tests.test_taskhost.TaskHostTests.test_code_less_task_is_online_but_has_no_handler) ... ok
+test_package_init_is_executed (mod_data.tests.test_taskhost.TaskHostTests.test_package_init_is_executed) ... ok
+test_publish_is_forwarded_to_hub_with_task_name (mod_data.tests.test_taskhost.TaskHostTests.test_publish_is_forwarded_to_hub_with_task_name) ... ok
+test_redeploy_picks_up_edited_code (mod_data.tests.test_taskhost.TaskHostTests.test_redeploy_picks_up_edited_code) ... ok
+test_start_failure_keeps_task_offline_and_unloads_code (mod_data.tests.test_taskhost.TaskHostTests.test_start_failure_keeps_task_offline_and_unloads_code) ... ok
+test_syntax_error_in_task_code_is_reported (mod_data.tests.test_taskhost.TaskHostTests.test_syntax_error_in_task_code_is_reported) ... ok
+test_task_gets_the_data_directory_and_builds_uris (mod_data.tests.test_taskhost.TaskHostTests.test_task_gets_the_data_directory_and_builds_uris) ... ok
+test_task_with_code_is_started_and_answers (mod_data.tests.test_taskhost.TaskHostTests.test_task_with_code_is_started_and_answers) ... ok
+test_task_without_task_class_is_rejected (mod_data.tests.test_taskhost.TaskHostTests.test_task_without_task_class_is_rejected) ... ok
+test_undeploy_stops_task_unloads_code_and_notifies_hub (mod_data.tests.test_taskhost.TaskHostTests.test_undeploy_stops_task_unloads_code_and_notifies_hub) ... ok
+test_unknown_or_invalid_task_name (mod_data.tests.test_taskhost.TaskHostTests.test_unknown_or_invalid_task_name) ... ok
+test_access_log_line_does_not_contain_the_user_agent (mod_data.tests.test_webclient.AccessLogTests.test_access_log_line_does_not_contain_the_user_agent) ... ok
+test_format_has_no_user_agent_or_referer (mod_data.tests.test_webclient.AccessLogTests.test_format_has_no_user_agent_or_referer) ... ok
+test_refresh_must_be_positive (mod_data.tests.test_webclient.WebClientConfigTests.test_refresh_must_be_positive) ... ok
+test_browse_deploy_undeploy (mod_data.tests.test_webclient.WebClientTests.test_browse_deploy_undeploy) ... ok
+test_connect_failure_gives_502_and_no_auto_retry (mod_data.tests.test_webclient.WebClientTests.test_connect_failure_gives_502_and_no_auto_retry) ... ok
+test_connection_loss_then_manual_reconnect (mod_data.tests.test_webclient.WebClientTests.test_connection_loss_then_manual_reconnect) ... ok
+test_index_page_is_served (mod_data.tests.test_webclient.WebClientTests.test_index_page_is_served) ... ok
+test_not_connected_gives_503 (mod_data.tests.test_webclient.WebClientTests.test_not_connected_gives_503) ... ok
+test_ping_reports_latency (mod_data.tests.test_webclient.WebClientTests.test_ping_reports_latency) ... ok
+test_post_requires_header_and_same_origin (mod_data.tests.test_webclient.WebClientTests.test_post_requires_header_and_same_origin) ... ok
+test_server_side_errors_are_passed_through (mod_data.tests.test_webclient.WebClientTests.test_server_side_errors_are_passed_through) ... ok
+test_status_before_and_after_connect (mod_data.tests.test_webclient.WebClientTests.test_status_before_and_after_connect) ... ok
+test_unknown_path_is_404 (mod_data.tests.test_webclient.WebClientTests.test_unknown_path_is_404) ... ok
+
+----------------------------------------------------------------------
+Ran 96 tests in 3.353s
+
+OK
+
+测试通过: ---------------------------------------------------------------------- Ran 96 tests in 3.353s OK
+写入 mod_data/patch/spec_websocket_20261220.md
+修改 mod_data/design_rules.md
+更新 mod_data/patch/spec_taskedit_20261221.md
+写入 mod_data/patch/spec_taskedit_20261221.md
+刷新索引: /opt/quote/src/mod_data/design_rules.md: 更新 1 行
