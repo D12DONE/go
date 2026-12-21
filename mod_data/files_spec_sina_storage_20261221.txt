@@ -1,0 +1,1455 @@
+=== mod_data/tasks/sina_stock/task.py ===
+"""sina_stock: fetch every A-share quote page each cycle and publish what was fetched.
+
+A cycle fetches all URLs of ``source.toml`` (59: 22 Shanghai pages + 37 Shenzhen pages). A page
+that still fails after its retries is dropped; the pages that succeeded are merged and published.
+The merged raw records are kept as received and written, gzip-compressed, to
+``<data dir>/raw/YYYYMMDDHHMMSS.json.gz``; the ``/realtime`` resource returns and pushes the *URI* of
+that file (clients download it over HTTP). The same cycle is also written as
+``<data dir>/raw/YYYYMMDDHHMMSS.csv.gz`` (``csvfmt``, values unconverted) and announced by the
+``/realtime/csv`` resource. ``pages_total``/``pages_failed`` tell clients whether a
+cycle is partial. If no page succeeded, nothing is published and the previous data stays.
+
+With ``trading_windows`` in ``task.toml`` (the shipped file has the two trading sessions) the task
+only fetches inside them, starting ``window_early`` seconds before a session opens and stopping
+``window_late`` seconds after it closes; outside the windows it stays online but idle.
+
+Without ``persist`` only the newest ``raw_keep`` raw files are kept. With ``persist = true`` in
+``task.toml`` they are all kept, and every published cycle is also encoded (``binfmt``) and the
+records of stocks that were updated since their last stored record are appended to the day's ``.bin``
+file in the data directory (``binstore``).
+"""
+from __future__ import annotations
+
+import asyncio
+import gzip
+import json
+import logging
+import re
+import time
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from mod_data.config_loader import load_source
+from mod_data.datafiles import prune_oldest, write_atomic
+from mod_data.fetcher import fetch_pages
+from mod_data.timewindows import TradingWindows
+
+from . import binfmt
+from .binstore import BinStore
+from .csvfmt import pack_csv
+from .stockdata import ensure_stock_files
+
+logger = logging.getLogger(__name__)
+
+REALTIME = "/realtime"
+REALTIME_CSV = "/realtime/csv"
+RAW_DIR = "raw"
+NPY_DIR = "npy"
+STOCK_RESOURCE = re.compile(r"^/(\d{1,6})/(\d{8})(/csv)?$")
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    timestamp: str       # local time at the start of the cycle, YYYYMMDDHHMMSS
+    fetched_at: float    # Unix time when the cycle completed
+    count: int           # number of raw records
+    pages_total: int     # URLs fetched in the cycle
+    pages_failed: int    # URLs dropped after retries (their records are missing)
+    raw_uri: str         # URI of the gzip-compressed JSON array of raw records
+    csv_uri: str         # URI of the gzip-compressed CSV of the same cycle
+    csv_count: int       # data rows in the CSV (records with a legal tick time)
+
+    def fields(self) -> dict[str, Any]:
+        return {"timestamp": self.timestamp, "fetched_at": self.fetched_at, "count": self.count,
+                "pages_total": self.pages_total, "pages_failed": self.pages_failed,
+                "urls": {"raw": self.raw_uri}}
+
+    def csv_fields(self) -> dict[str, Any]:
+        return {"timestamp": self.timestamp, "fetched_at": self.fetched_at, "count": self.csv_count,
+                "pages_total": self.pages_total, "pages_failed": self.pages_failed,
+                "urls": {"csv": self.csv_uri}}
+
+
+def _is_array(payload: Any) -> str | None:
+    return None if isinstance(payload, list) else "response is not a JSON array"
+
+
+def pack(records: list[Any]) -> bytes:
+    """The merged raw records as the gzip-compressed JSON array stored in ``raw/*.json.gz``."""
+    raw = json.dumps(records, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return gzip.compress(raw, compresslevel=6, mtime=0)
+
+
+class Task:
+    def __init__(self, info, services):
+        self.info = info
+        self.services = services
+        self.latest: Snapshot | None = None
+        self.failed_cycles = 0    # cycles in which no page succeeded (nothing published)
+        self.partial_cycles = 0   # cycles published with at least one page dropped
+        self.windows = TradingWindows()
+        self.now = datetime.now          # the clock used for the trading windows (replaceable in tests)
+        self.idle_poll = 60.0            # longest sleep while waiting for the next window
+        self._idle = False
+        self.data_dir: Path | None = None
+        self.persist = False
+        self.raw_keep = 10
+        self._source = None
+        self._runner: asyncio.Task | None = None
+        self.store: BinStore | None = None
+        self.last_persist: dict[str, int] | None = None   # stats of the last stored cycle
+        self._field_map: dict[str, str] = {}
+
+    def prepare(self) -> None:
+        """Validate the task settings and load the source definition (raises on bad settings)."""
+        settings = self.info.settings
+        try:
+            self.concurrency = int(settings.get("concurrency", 12))
+            self.retries = int(settings.get("retries", 2))
+            self.retry_delay = float(settings.get("retry_delay", 0.2))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"task {self.info.name}: invalid numeric setting: {exc}") from exc
+        if self.concurrency < 1 or self.retries < 0 or self.retry_delay < 0:
+            raise ValueError(f"task {self.info.name}: need concurrency >= 1, retries >= 0, retry_delay >= 0")
+        self._source = load_source(self.info.path / str(settings.get("source", "source.toml")))
+        try:
+            self.windows = TradingWindows.from_settings(settings)
+        except ValueError as exc:
+            raise ValueError(f"task {self.info.name}: {exc}") from exc
+        persist = settings.get("persist", False)
+        if not isinstance(persist, bool):
+            raise ValueError(f"task {self.info.name}: persist must be true or false")
+        try:
+            self.raw_keep = int(settings.get("raw_keep", 10))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"task {self.info.name}: invalid raw_keep: {exc}") from exc
+        if self.raw_keep < 1:
+            raise ValueError(f"task {self.info.name}: raw_keep must be >= 1")
+        if self.services.data_dir is None:
+            raise ValueError(f"task {self.info.name}: no data directory configured ([data] dir)")
+        self.data_dir = Path(self.services.data_dir)
+        self.persist = persist
+        self.store = None
+        self._field_map = {column.name: column.source for column in self._source.columns}
+        missing = [name for name in binfmt.REQUIRED_SOURCE_COLUMNS if name not in self._field_map]
+        if missing:
+            raise ValueError(f"task {self.info.name}: source.toml has no column mapping for {missing}")
+        if persist:
+            self.store = BinStore(self.data_dir, self.info.name)
+
+    async def start(self) -> None:
+        if self._runner is not None:
+            raise RuntimeError("task already started")
+        self.prepare()
+        if self.store is not None:
+            known = await asyncio.to_thread(self.store.load_state)
+            logger.info("sina_stock: saving to %s (%d stocks already stored)", self.store.directory, known)
+        self._runner = asyncio.create_task(self._loop(), name=f"collector:{self.info.name}")
+
+    async def stop(self) -> None:
+        runner, self._runner = self._runner, None
+        if runner is not None:
+            runner.cancel()
+            await asyncio.gather(runner, return_exceptions=True)
+
+    async def handle(self, request: dict[str, Any]) -> dict[str, Any]:
+        if request.get("action") == "get" and request.get("resource") in (REALTIME, REALTIME_CSV):
+            if self.latest is None:
+                return {"timestamp": None, "urls": None, "message": "no complete cycle yet"}
+            return self.latest.fields() if request["resource"] == REALTIME else self.latest.csv_fields()
+        match = STOCK_RESOURCE.match(str(request.get("resource")))
+        if request.get("action") == "get" and match:
+            return await self._stock_resource(match)
+        raise ValueError(f"unsupported resource: {request.get('resource')!r}")
+
+    async def _stock_resource(self, match) -> dict[str, Any]:
+        """``/<code>/<date>`` (NPY) and ``/<code>/<date>/csv``: one stock's day, extracted from the BIN."""
+        if self.store is None:
+            raise ValueError("persist is disabled: per-stock resources need persist = true")
+        code, day, kind = int(match.group(1)), match.group(2), "csv" if match.group(3) else "npy"
+        if code == 0:
+            raise ValueError(f"invalid stock code: {match.group(1)!r}")
+        try:
+            datetime.strptime(day, "%Y%m%d")
+        except ValueError:
+            raise ValueError(f"invalid date: {day!r}") from None
+        force = day == self.now().strftime("%Y%m%d")   # today's file is still growing
+        npy, csv_file, count = await asyncio.to_thread(
+            ensure_stock_files, self.store, self.data_dir / NPY_DIR, code, day, force)
+        path = csv_file if kind == "csv" else npy
+        uri = self.services.uri_for(path.relative_to(self.data_dir).as_posix())
+        return {"code": f"{code:06d}", "date": day, "count": count, "urls": {kind: uri}}
+
+    async def run_cycle(self) -> bool:
+        """Fetch all pages once; drop pages that failed after retries and publish the rest.
+
+        Returns False (and publishes nothing) only when no page succeeded.
+        """
+        started = datetime.now()
+        stamp = started.strftime("%Y%m%d%H%M%S")
+        results = await fetch_pages(self._source, self.services.session,
+                                    concurrency=self.concurrency, retries=self.retries,
+                                    retry_delay=self.retry_delay, validate=_is_array)
+        failed = [r for r in results if r.error is not None]
+        good = [r for r in results if r.error is None]
+        if failed:
+            logger.warning("sina_stock: cycle %s: %d of %d pages failed after retries and were dropped "
+                           "(%s)%s", stamp, len(failed), len(results),
+                           "; ".join(f"{r.url}: {r.error}" for r in failed[:3]),
+                           "" if good else "; nothing to publish, previous data kept")
+        if not good:
+            self.failed_cycles += 1
+            return False
+        if failed:
+            self.partial_cycles += 1
+        records = [item for result in good for item in result.payload]
+        snapshot = await asyncio.to_thread(self._write_raw, started, records, len(results), len(failed))
+        self.latest = snapshot
+        if self.store is not None:
+            try:
+                self.last_persist = await asyncio.to_thread(self._persist, started, records)
+                logger.debug("sina_stock: cycle %s stored %s", stamp, self.last_persist)
+            except Exception:
+                logger.exception("sina_stock: saving the cycle failed")
+        try:
+            await self.services.publish(REALTIME, snapshot.fields())
+            await self.services.publish(REALTIME_CSV, snapshot.csv_fields())
+        except Exception:
+            logger.exception("sina_stock: publishing the cycle failed")
+        return True
+
+    def _write_raw(self, started: datetime, records: list[Any], pages_total: int,
+                   pages_failed: int) -> Snapshot:
+        """Write the cycle's raw and CSV files (atomically) and drop old ones unless the data is persisted."""
+        stamp = started.strftime("%Y%m%d%H%M%S")
+        raw_name, csv_name = f"{stamp}.json.gz", f"{stamp}.csv.gz"
+        csv_bytes, csv_rows = pack_csv(records, self._field_map)
+        write_atomic(self.data_dir / RAW_DIR / raw_name, pack(records))
+        write_atomic(self.data_dir / RAW_DIR / csv_name, csv_bytes)
+        if not self.persist:
+            prune_oldest(self.data_dir / RAW_DIR, "*.json.gz", self.raw_keep)
+            prune_oldest(self.data_dir / RAW_DIR, "*.csv.gz", self.raw_keep)
+        return Snapshot(stamp, time.time(), len(records), pages_total, pages_failed,
+                        self.services.uri_for(f"{RAW_DIR}/{raw_name}"),
+                        self.services.uri_for(f"{RAW_DIR}/{csv_name}"), csv_rows)
+
+    def _persist(self, started: datetime, records: list[Any]) -> dict[str, int]:
+        rows, stats = binfmt.encode_records(records, self._field_map)
+        stored = self.store.append(started.strftime("%Y%m%d"), rows)
+        return {**stats, **stored}
+
+    async def _loop(self) -> None:
+        while True:
+            active, seconds = self.windows.status(self.now())
+            if not active:
+                if not self._idle:
+                    self._idle = True
+                    logger.info("sina_stock: outside the trading windows, next fetch in %.0f s", seconds)
+                await asyncio.sleep(min(seconds, self.idle_poll))
+                continue
+            if self._idle:
+                self._idle = False
+                logger.info("sina_stock: trading window open, fetching")
+            began = time.monotonic()
+            try:
+                await self.run_cycle()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception("sina_stock: cycle crashed; will retry next cycle")
+            await asyncio.sleep(max(0.0, self.info.interval - (time.monotonic() - began)))
+
+=== mod_data/tasks/sina_stock/task.toml ===
+[task]
+description = "新浪 A 股行情列表（沪深 A 股全市场）"
+interval = 3.0
+autostart = true
+source = "source.toml"
+concurrency = 12
+retries = 1
+retry_delay = 0.2
+persist = true
+raw_keep = 10
+
+# Fetch only inside the trading sessions (server local time), starting a little early and stopping
+# a little late so that the ticks on the boundaries are caught. Use trading_windows = [] to fetch
+# around the clock (e.g. for testing in the evening).
+trading_windows = ["09:30-11:30", "13:00-15:00"]
+window_early = 30
+window_late = 30
+weekdays_only = true
+
+=== mod_data/tasks/sina_stock/csvfmt.py ===
+"""CSV rendering of one cycle: the raw JSON records as received, without any conversion.
+
+Columns ``code,dura,price,yest,open,high,low,vol,amt,zd,zf,hs,buy,sell,time``. Values are the raw
+fields exactly as parsed from the JSON (only BIN converts to fixed-point integers); ``dura`` is
+computed from the tick time and ``time`` is the tick time as received. Records whose tick time is
+outside the trading sessions (no valid ``dura``) and records without a stock code are left out.
+"""
+from __future__ import annotations
+
+import csv
+import gzip
+import io
+from typing import Any, Iterable
+
+from .binfmt import NAMES, TIME_COLUMN, dura_from_ticktime
+
+CSV_COLUMNS = NAMES + (TIME_COLUMN,)
+
+
+def build_csv(records: Iterable[Any], field_map: dict[str, str]) -> tuple[str, int]:
+    """Return ``(csv text, number of data rows)``; *field_map* maps standard column names to raw fields."""
+    output = io.StringIO(newline="")
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(CSV_COLUMNS)
+    rows = 0
+    for item in records:
+        if not isinstance(item, dict):
+            continue
+        dura = dura_from_ticktime(item.get(field_map[TIME_COLUMN]))
+        if dura is None:
+            continue
+        code = item.get(field_map["code"])
+        if code is None or str(code).strip() == "":
+            continue
+        writer.writerow([dura if name == "dura" else _cell(item.get(field_map[name])) for name in CSV_COLUMNS])
+        rows += 1
+    return output.getvalue(), rows
+
+
+def _cell(value: Any) -> Any:
+    return "" if value is None else value
+
+
+def pack_csv(records: Iterable[Any], field_map: dict[str, str]) -> tuple[bytes, int]:
+    """The cycle's CSV as the gzip-compressed bytes stored in ``raw/*.csv.gz`` and its row count."""
+    text, rows = build_csv(records, field_map)
+    return gzip.compress(text.encode("utf-8"), compresslevel=6, mtime=0), rows
+
+=== mod_data/tasks/sina_stock/stockdata.py ===
+"""On-demand per-stock files below ``<data dir>/npy``: NPY (float64, from the BIN) and CSV.
+
+``<code>/<code>-YYYYMMDD.npy`` is the same file ``bin2npy`` writes. The CSV next to it has the
+columns of ``/realtime/csv`` (``time`` is restored from ``dura``; exact because ticks outside the
+trading sessions were never stored). Numbers: ``code``, ``dura``, ``vol`` as integers, all others
+with two decimals (the BIN resolution).
+"""
+from __future__ import annotations
+
+import csv
+import io
+import threading
+from pathlib import Path
+
+import numpy as np
+
+from mod_data.datafiles import write_atomic
+
+from . import binfmt
+from .bin2npy import npy_path
+
+CSV_COLUMNS = binfmt.NAMES + ("time",)
+_GENERATE = threading.Lock()   # one writer at a time: temp file names are shared
+
+
+def npy_bytes(values: np.ndarray) -> bytes:
+    buffer = io.BytesIO()
+    np.save(buffer, values, allow_pickle=False)
+    return buffer.getvalue()
+
+
+def csv_bytes(values: np.ndarray) -> bytes:
+    """CSV (header + one line per record, ``\n`` line ends) of a float64 array from ``decode_float64``."""
+    out = io.StringIO(newline="")
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(CSV_COLUMNS)
+    for record in values.tolist():
+        row = [str(int(value)) if scale == 1 else f"{value:.2f}"
+               for (_, _, scale), value in zip(binfmt.COLUMNS, record)]
+        row.append(binfmt.time_from_dura(int(record[1])))
+        writer.writerow(row)
+    return out.getvalue().encode("utf-8")
+
+
+def ensure_stock_files(store, out_dir, code: int, day: str, force: bool = False) -> tuple[Path, Path, int]:
+    """Make sure the NPY and CSV of one stock and day exist; returns (npy, csv, rows).
+
+    An existing NPY is kept unless *force* (today's file keeps growing); a missing CSV is built from
+    it. Otherwise both are extracted from the day's BIN through the ``.idx`` (``store.read_stock``).
+    Raises ValueError when the BIN has no record of the stock on that day.
+    """
+    npy = npy_path(out_dir, code, day)
+    csv_file = npy.with_suffix(".csv")
+    with _GENERATE:
+        if not force and npy.is_file():
+            if not csv_file.is_file():
+                write_atomic(csv_file, csv_bytes(np.load(npy, allow_pickle=False)))
+        else:
+            with store._lock:   # not while a cycle is being appended
+                rows = store.read_stock(day, code)
+            if len(rows) == 0:
+                raise ValueError(f"no data for {code:06d} on {day}")
+            values = binfmt.decode_float64(rows)
+            write_atomic(npy, npy_bytes(values))
+            write_atomic(csv_file, csv_bytes(values))
+        count = len(np.load(npy, mmap_mode="r"))
+    return npy, csv_file, count
+
+=== mod_data/datafiles.py ===
+"""Small helpers for files below the data directory."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+
+def write_atomic(path: Path, content: bytes) -> None:
+    """Write *content* to *path* so that readers never see a partial file (temp file + rename)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(path.name + ".tmp")
+    with temp.open("wb") as stream:
+        stream.write(content)
+    os.replace(temp, path)
+
+
+def prune_oldest(directory: Path, pattern: str, keep: int) -> list[Path]:
+    """Delete all but the newest *keep* files matching *pattern* (newest = last by name)."""
+    files = sorted(directory.glob(pattern), key=lambda p: p.name)
+    removed = files[:-keep] if keep > 0 else files
+    for path in removed:
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            pass
+    return removed
+
+=== mod_data/client.py ===
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+
+from .client_lib import decode_file, http_base_from_ws, http_get, join_url
+
+from websockets.asyncio.client import connect
+
+
+async def request(uri: str, payload: dict, timeout: float = 10.0) -> str:
+    """Send one JSON request and return the raw text response; bounded by *timeout* seconds."""
+    async def exchange() -> str:
+        async with connect(uri, open_timeout=timeout, max_size=2**26) as websocket:
+            await websocket.send(json.dumps(payload))
+            return await websocket.recv()
+
+    return await asyncio.wait_for(exchange(), timeout)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="mod_data WebSocket test client")
+    parser.add_argument("--uri", default="ws://127.0.0.1:8765")
+    parser.add_argument("--task", default="sina_stock")
+    parser.add_argument("--action", choices=["get", "ping", "tasks", "deploy", "undeploy", "config"], default="get")
+    parser.add_argument("--resource", default="/realtime", help="task resource for --action get")
+    parser.add_argument("--http-base", help="HTTP address of the data server, e.g. http://127.0.0.1:8790 "
+                        "(default: the host of --uri on port 80)")
+    parser.add_argument("--decode", action="store_true",
+                        help="download/decode the data and print a short summary")
+    parser.add_argument("--timeout", type=float, default=10.0)
+    args = parser.parse_args()
+    payload = {"action": args.action}
+    if args.action == "get" and args.resource:
+        payload.update(task=args.task, resource=args.resource)
+    elif args.action in {"deploy", "undeploy", "config"}:
+        payload["task"] = args.task
+    reply = asyncio.run(request(args.uri, payload, args.timeout))
+    if not args.decode:
+        print(reply)
+        return
+    message = json.loads(reply)
+    records = None
+    if message.get("ok") and message.get("urls"):
+        uri = message["urls"]["raw"]
+        url = join_url(args.http_base or http_base_from_ws(args.uri), uri)
+        records = decode_file(uri, http_get(url, args.timeout))
+    if isinstance(records, list):
+        print(f"timestamp={message.get('timestamp')} count={len(records)}")
+        for record in records[:3]:
+            print(json.dumps(record, ensure_ascii=False))
+    else:
+        print(reply)
+
+
+if __name__ == "__main__":
+    main()
+
+=== mod_data/client_lib.py ===
+"""Asyncio client library for third-party programs.
+
+Usage::
+
+    async with ModDataClient("ws://127.0.0.1:8765") as client:
+        print(await client.deploy("demo"))
+        remove = client.on_message(lambda message: print("push:", message))
+        async for message in client.messages():
+            ...
+
+One WebSocket connection is opened once and reused for every request. Requests
+carry an ``id`` that the server echoes, so responses are matched to their
+request; any other message from the server is a *push* and is delivered to the
+registered callbacks and to ``messages()`` iterators.
+
+There is deliberately no automatic reconnect: when the connection is lost,
+pending requests fail with ``ConnectionError`` and the caller decides whether to
+call ``connect()`` again.
+"""
+from __future__ import annotations
+
+import asyncio
+import gzip
+import inspect
+import itertools
+import json
+import logging
+import urllib.request
+from typing import Any, AsyncIterator, Awaitable, Callable
+from urllib.parse import urlsplit
+
+from websockets.asyncio.client import connect as ws_connect
+from websockets.exceptions import ConnectionClosed
+
+logger = logging.getLogger(__name__)
+
+_CLOSED = object()
+# websockets rejects incoming messages above 1 MiB by default; a full-market snapshot can exceed that.
+DEFAULT_MAX_SIZE = 64 * 2**20
+Callback = Callable[[dict[str, Any]], Awaitable[None] | None]
+
+
+def http_base_from_ws(uri: str) -> str:
+    """HTTP address of the data server on the same host as the WebSocket server: ``ws://h:8765`` ->
+    ``http://h`` (port 80, i.e. nginx); use ``http_base`` to name another port."""
+    parts = urlsplit(uri)
+    host = parts.hostname or "127.0.0.1"
+    if ":" in host:
+        host = f"[{host}]"
+    return f"{'https' if parts.scheme == 'wss' else 'http'}://{host}"
+
+
+def join_url(http_base: str, uri: str) -> str:
+    """Full URL of a data URI such as ``/data/raw/x.json.gz``; full URLs are returned unchanged."""
+    if uri.startswith(("http://", "https://")):
+        return uri
+    return http_base.rstrip("/") + (uri if uri.startswith("/") else "/" + uri)
+
+
+def http_get(url: str, timeout: float = 30.0) -> bytes:
+    """Blocking HTTP GET of *url* (standard library only); raises ``OSError`` subclasses on failure."""
+    request = urllib.request.Request(url, headers={"Accept-Encoding": "identity"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def decode_file(name: str, content: bytes) -> Any:
+    """Parse a downloaded JSON file; names ending in ``.gz`` are gunzipped first."""
+    if name.endswith(".gz"):
+        content = gzip.decompress(content)
+    return json.loads(content.decode("utf-8"))
+
+
+def decode_text(name: str, content: bytes) -> str:
+    """Decode a downloaded text file (e.g. CSV); names ending in ``.gz`` are gunzipped first."""
+    if name.endswith(".gz"):
+        content = gzip.decompress(content)
+    return content.decode("utf-8")
+
+
+class ModDataClient:
+    def __init__(self, uri: str = "ws://127.0.0.1:8765", *, request_timeout: float = 10.0,
+                 connect_timeout: float = 10.0, queue_size: int = 1000,
+                 max_size: int | None = DEFAULT_MAX_SIZE, http_base: str | None = None,
+                 download_timeout: float = 30.0, connector=None):
+        self.uri = uri
+        #: Address of the data server; messages only carry URIs, see ``url_for``.
+        self.http_base = (http_base or http_base_from_ws(uri)).rstrip("/")
+        self.download_timeout = download_timeout
+        self.request_timeout = request_timeout
+        self.connect_timeout = connect_timeout
+        self.queue_size = queue_size
+        self.max_size = max_size
+        self._connector = connector or ws_connect
+        self._ws = None
+        self._reader: asyncio.Task | None = None
+        self._dispatcher: asyncio.Task | None = None
+        self._inbox: asyncio.Queue | None = None
+        self._pending: dict[int, asyncio.Future] = {}
+        self._abandoned: set[int] = set()
+        self._ids = itertools.count(1)
+        self._callbacks: list[Callback] = []
+        self._queues: set[asyncio.Queue] = set()
+        #: Push messages discarded because a consumer fell behind (oldest are dropped first).
+        self.dropped = 0
+        #: Why the last connection ended; None while connected or never connected.
+        self.close_reason: str | None = None
+
+    # ---- lifecycle -------------------------------------------------------
+    @property
+    def connected(self) -> bool:
+        return self._ws is not None and self._reader is not None and not self._reader.done()
+
+    async def connect(self) -> "ModDataClient":
+        if self.connected:
+            raise RuntimeError("already connected")
+        await self._finish_tasks()
+        self._ws = await self._connector(self.uri, open_timeout=self.connect_timeout,
+                                         max_size=self.max_size)
+        self.close_reason = None
+        self._abandoned.clear()
+        self._inbox = asyncio.Queue(self.queue_size)
+        self._reader = asyncio.create_task(self._read_loop(self._ws, self._inbox),
+                                           name="mod_data-client-reader")
+        self._dispatcher = asyncio.create_task(self._dispatch_loop(self._inbox),
+                                               name="mod_data-client-dispatcher")
+        return self
+
+    async def close(self) -> None:
+        if self._ws is not None:
+            try:
+                await self._ws.close()
+            except Exception:
+                logger.debug("error while closing connection", exc_info=True)
+        await self._finish_tasks()
+
+    async def _finish_tasks(self) -> None:
+        if self._reader is not None:
+            await asyncio.gather(self._reader, return_exceptions=True)
+        if self._dispatcher is not None:
+            done, _ = await asyncio.wait({self._dispatcher}, timeout=5.0)
+            if not done:
+                self._dispatcher.cancel()
+                await asyncio.gather(self._dispatcher, return_exceptions=True)
+        self._reader = self._dispatcher = None
+        self._ws = None
+
+    async def __aenter__(self) -> "ModDataClient":
+        return await self.connect()
+
+    async def __aexit__(self, *exc_info) -> None:
+        await self.close()
+
+    # ---- requests --------------------------------------------------------
+    async def request(self, action: str, *, timeout: float | None = None, **fields: Any) -> dict[str, Any]:
+        """Send one request and return the server's response dict (``ok`` may be False).
+
+        Raises ``ConnectionError`` if not connected or the connection is lost before the
+        response arrives, and ``TimeoutError`` if no response arrives in time.
+        """
+        if not self.connected:
+            raise ConnectionError(self.close_reason or "not connected")
+        request_id = next(self._ids)
+        future = asyncio.get_running_loop().create_future()
+        self._pending[request_id] = future
+        try:
+            await self._ws.send(json.dumps({**fields, "action": action, "id": request_id}))
+            return await asyncio.wait_for(
+                future, self.request_timeout if timeout is None else timeout)
+        except asyncio.TimeoutError:
+            # A late reply must not be mistaken for a server push.
+            if len(self._abandoned) > 1000:
+                self._abandoned.clear()
+            self._abandoned.add(request_id)
+            raise
+        except ConnectionClosed as exc:
+            raise ConnectionError(str(exc)) from exc
+        finally:
+            self._pending.pop(request_id, None)
+
+    async def ping(self) -> dict[str, Any]:
+        return await self.request("ping")
+
+    async def tasks(self) -> dict[str, Any]:
+        return await self.request("tasks")
+
+    async def deploy(self, task: str) -> dict[str, Any]:
+        return await self.request("deploy", task=task)
+
+    async def undeploy(self, task: str) -> dict[str, Any]:
+        return await self.request("undeploy", task=task)
+
+    async def config(self, task: str) -> dict[str, Any]:
+        return await self.request("config", task=task)
+
+    async def task_settings(self, task: str) -> dict[str, Any]:
+        """The editable ``[task]`` settings of a task's task.toml (with the ``version`` to save against)."""
+        return await self.request("task_settings", task=task)
+
+    async def save_task_settings(self, task: str, version: str, values: dict[str, Any]) -> dict[str, Any]:
+        """Change settings (key -> new value); takes effect when the task is next deployed."""
+        return await self.request("save_task_settings", task=task, version=version, values=values)
+
+    # ---- bulk data over HTTP ----------------------------------------------
+    def url_for(self, uri: str) -> str:
+        """Full URL of a data URI taken from a message (``/data/raw/x.json.gz``)."""
+        return join_url(self.http_base, uri)
+
+    async def download(self, uri: str, timeout: float | None = None) -> bytes:
+        """Download a data file announced by the server; raises ``OSError`` if it cannot be fetched."""
+        url = self.url_for(uri)
+        return await asyncio.to_thread(http_get, url, self.download_timeout if timeout is None else timeout)
+
+    async def download_json(self, uri: str, timeout: float | None = None) -> Any:
+        """Download a (gzip-compressed) JSON data file and return the parsed content."""
+        return decode_file(uri, await self.download(uri, timeout))
+
+    async def download_text(self, uri: str, timeout: float | None = None) -> str:
+        """Download a (gzip-compressed) text file such as a CSV and return its text."""
+        return decode_text(uri, await self.download(uri, timeout))
+
+    async def get(self, task: str, resource: str) -> dict[str, Any]:
+        """Fetch a task resource once, e.g. ``get("sina_stock", "/realtime")``."""
+        return await self.request("get", task=task, resource=resource)
+
+    async def subscribe(self, task: str, resource: str) -> dict[str, Any]:
+        """Subscribe to a task resource; the response carries the current data, pushes follow."""
+        return await self.request("subscribe", task=task, resource=resource)
+
+    async def unsubscribe(self, task: str | None = None, resource: str | None = None) -> dict[str, Any]:
+        """Cancel one subscription, or all of this connection's subscriptions if no resource is given."""
+        if resource is None:
+            return await self.request("unsubscribe")
+        return await self.request("unsubscribe", task=task, resource=resource)
+
+    # ---- server pushes ---------------------------------------------------
+    def on_message(self, callback: Callback) -> Callable[[], None]:
+        """Register a sync or async callback for pushes; returns a function that unregisters it.
+
+        Callbacks run one at a time, in arrival order, outside the connection's reader.
+        """
+        self._callbacks.append(callback)
+
+        def remove() -> None:
+            if callback in self._callbacks:
+                self._callbacks.remove(callback)
+
+        return remove
+
+    def messages(self) -> AsyncIterator[dict[str, Any]]:
+        """Iterate pushes as they arrive; the iteration ends when the connection closes.
+
+        The iterator starts collecting at the moment ``messages()`` is called. If the client
+        is not connected, it ends immediately. Close it (``aclose()`` or leave the ``async for``)
+        when no longer needed.
+        """
+        queue: asyncio.Queue = asyncio.Queue(self.queue_size)
+        if self.connected:
+            self._queues.add(queue)
+        else:
+            queue.put_nowait(_CLOSED)
+        return self._iterate(queue)
+
+    async def _iterate(self, queue: asyncio.Queue) -> AsyncIterator[dict[str, Any]]:
+        try:
+            while True:
+                item = await queue.get()
+                if item is _CLOSED:
+                    return
+                yield item
+        finally:
+            self._queues.discard(queue)
+
+    # ---- internals -------------------------------------------------------
+    def _put(self, queue: asyncio.Queue, item: Any) -> None:
+        if queue.full():
+            try:
+                queue.get_nowait()
+                self.dropped += 1
+            except asyncio.QueueEmpty:
+                pass
+        queue.put_nowait(item)
+
+    def _handle(self, raw: Any, inbox: asyncio.Queue) -> None:
+        try:
+            message = json.loads(raw)
+        except ValueError:
+            message = None
+        if not isinstance(message, dict):
+            message = {"raw": raw}
+        request_id = message.get("id")
+        if type(request_id) is int:
+            future = self._pending.pop(request_id, None)
+            if future is not None:
+                if not future.done():
+                    future.set_result(message)
+                return
+            if request_id in self._abandoned:
+                self._abandoned.discard(request_id)
+                return
+        self._put(inbox, message)
+
+    async def _read_loop(self, websocket, inbox: asyncio.Queue) -> None:
+        reason = "connection closed"
+        try:
+            async for raw in websocket:
+                self._handle(raw, inbox)
+        except ConnectionClosed as exc:
+            reason = str(exc)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.exception("client reader failed")
+            reason = f"reader failed: {exc}"
+        finally:
+            self.close_reason = reason
+            for future in list(self._pending.values()):
+                if not future.done():
+                    future.set_exception(ConnectionError(reason))
+            self._pending.clear()
+            self._put(inbox, _CLOSED)
+
+    async def _dispatch_loop(self, inbox: asyncio.Queue) -> None:
+        try:
+            while True:
+                item = await inbox.get()
+                if item is _CLOSED:
+                    break
+                for callback in list(self._callbacks):
+                    try:
+                        result = callback(item)
+                        if inspect.isawaitable(result):
+                            await result
+                    except Exception:
+                        logger.exception("message callback failed")
+                for queue in list(self._queues):
+                    self._put(queue, item)
+        finally:
+            for queue in list(self._queues):
+                self._put(queue, _CLOSED)
+
+=== mod_data/tests/test_sina_task.py ===
+import asyncio
+import gzip
+import json
+import re
+import shutil
+import tempfile
+import unittest
+from datetime import datetime, time
+from pathlib import Path
+
+import aiohttp
+from aiohttp import web
+from aiohttp.test_utils import TestServer
+
+from mod_data.client_lib import ModDataClient
+from mod_data.dataserver import DataHttpServer
+from mod_data.registry import TaskRegistry
+from mod_data.taskhost import TaskHost, TaskServices
+from mod_data.tasks.sina_stock.task import REALTIME, Task
+from mod_data.websocket_server import WebSocketHub
+
+REAL_DIR = Path(__file__).parents[1] / "tasks" / "sina_stock"
+API_PATH = "/quotes_service/api/json_v2.php/Market_Center.getHQNodeData"
+SINA_ENDPOINT = 'endpoint = "https://vip.stock.finance.sina.com.cn'
+
+
+class FakeSina:
+    """Serves 2 records for every page of both markets; failures can be injected per page."""
+
+    def __init__(self):
+        self.requests = []
+        self.referers = []
+        self.failures = {}   # (node, page) -> number of HTTP 500 answers still to give
+        self.bad = set()     # pages that answer with a JSON object instead of an array
+        self.fail_all = False
+        self.ticktime = "10:00:00"
+        self.amount = 1000
+        self.delay = 0.0
+        self.inflight = 0
+        self.max_inflight = 0
+
+    async def handle(self, request):
+        node, page = request.query["node"], int(request.query["page"])
+        self.requests.append((node, page))
+        self.referers.append(request.headers.get("Referer"))
+        self.inflight += 1
+        self.max_inflight = max(self.max_inflight, self.inflight)
+        try:
+            if self.delay:
+                await asyncio.sleep(self.delay)
+            if self.fail_all:
+                return web.Response(status=503, text="down")
+            if self.failures.get((node, page), 0) > 0:
+                self.failures[(node, page)] -= 1
+                return web.Response(status=500, text="boom")
+            if (node, page) in self.bad:
+                return web.json_response({"error": "nope"})
+            return web.json_response([
+                {"symbol": f"{node[:2]}{page:02d}{i}",
+                 "code": f"{'6' if node == 'sh_a' else '0'}{page:02d}{i:03d}",   # unique across both markets
+                 "name": f"stock {node} {page}-{i}", "trade": "1.410", "volume": 100 + i,
+                 "ticktime": self.ticktime, "amount": self.amount + i}
+                for i in range(2)])
+        finally:
+            self.inflight -= 1
+
+
+class SinaTaskTestCase(unittest.IsolatedAsyncioTestCase):
+    task_toml_edits: dict[str, str] = {}
+    keep_trading_windows = False   # the shipped windows would make the loop idle outside market hours
+
+    async def asyncSetUp(self):
+        self.fake = FakeSina()
+        app = web.Application()
+        app.router.add_get(API_PATH, self.fake.handle)
+        self.server = TestServer(app)
+        await self.server.start_server()
+        self.addAsyncCleanup(self.server.close)
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "mod_data" / "tasks"
+        self.dir = self.root / "sina_stock"
+        shutil.copytree(REAL_DIR, self.dir, ignore=shutil.ignore_patterns("__pycache__"))
+        source = (self.dir / "source.toml").read_text(encoding="utf-8")
+        assert SINA_ENDPOINT in source
+        (self.dir / "source.toml").write_text(
+            source.replace(SINA_ENDPOINT, f'endpoint = "http://127.0.0.1:{self.server.port}'),
+            encoding="utf-8")
+        self.data_dir = Path(tmp.name) / "data"
+        toml = (self.dir / "task.toml").read_text(encoding="utf-8").replace("retry_delay = 0.2", "retry_delay = 0.01")
+        if not self.keep_trading_windows:
+            old = 'trading_windows = ["09:30-11:30", "13:00-15:00"]'
+            assert old in toml
+            toml = toml.replace(old, "trading_windows = []")
+        for old, new in self.task_toml_edits.items():
+            assert old in toml
+            toml = toml.replace(old, new)
+        (self.dir / "task.toml").write_text(toml, encoding="utf-8")
+
+        self.session = aiohttp.ClientSession()
+        self.addAsyncCleanup(self.session.close)
+        self.published = []        # /realtime events (raw file)
+        self.published_csv = []    # /realtime/csv events
+
+        async def publish(resource, fields):
+            if resource == REALTIME:
+                self.published.append((resource, fields))
+            else:
+                self.published_csv.append((resource, fields))
+
+        self.info = TaskRegistry(self.root).load_info("sina_stock")
+        self.services = TaskServices(self.session, publish, self.data_dir, "/data")
+        self.task = Task(self.info, self.services)
+        self.task.prepare()
+
+    def raw_file(self, fields):
+        """The file a published ``urls.raw`` URI points to, inside the data directory."""
+        uri = fields["urls"]["raw"]
+        self.assertTrue(uri.startswith("/data/"), uri)
+        return self.data_dir / uri[len("/data/"):]
+
+    def decode(self, fields):
+        return json.loads(gzip.decompress(self.raw_file(fields).read_bytes()).decode("utf-8"))
+
+
+class SinaCycleTests(SinaTaskTestCase):
+    async def test_complete_cycle_is_published_and_returned(self):
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual(len(self.fake.requests), 59)
+        self.assertEqual(sum(1 for node, _ in self.fake.requests if node == "sh_a"), 22)
+        self.assertEqual(sum(1 for node, _ in self.fake.requests if node == "sz_a"), 37)
+        self.assertEqual(set(self.fake.referers), {"https://vip.stock.finance.sina.com.cn/mkt/"})
+
+        self.assertEqual(len(self.published), 1)
+        resource, fields = self.published[0]
+        self.assertEqual(resource, REALTIME)
+        self.assertRegex(fields["urls"]["raw"], r"^/data/raw/\d{14}\.json\.gz$")
+        self.assertNotIn("data", fields)                  # the content is downloaded over HTTP
+        self.assertEqual((fields["count"], fields["pages_total"], fields["pages_failed"]), (118, 59, 0))
+        self.assertRegex(fields["timestamp"], r"^\d{14}$")
+        records = self.decode(fields)
+        self.assertEqual(len(records), 118)
+        self.assertEqual(records[0]["symbol"], "sh010")      # Shanghai page 1 first
+        self.assertEqual(records[-1]["symbol"], "sz371")     # Shenzhen page 37 last
+        self.assertEqual(records[0]["name"], "stock sh_a 1-0")  # raw fields kept as received
+
+        reply = await self.task.handle({"action": "get", "resource": REALTIME})
+        self.assertEqual(reply, fields)
+
+    async def test_before_first_cycle_get_returns_no_data(self):
+        reply = await self.task.handle({"action": "get", "resource": REALTIME})
+        self.assertIsNone(reply["urls"])
+        self.assertIsNone(reply["timestamp"])
+        self.assertEqual(reply["message"], "no complete cycle yet")
+
+    async def test_unknown_resource_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unsupported resource"):
+            await self.task.handle({"action": "get", "resource": "/other"})
+
+    async def test_failed_page_is_dropped_and_the_rest_is_published(self):
+        self.assertTrue(await self.task.run_cycle())
+        first = self.published[0][1]
+        self.fake.requests.clear()
+        self.fake.failures[("sz_a", 5)] = 10  # more failures than attempts (1 + 2 retries)
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual(self.fake.requests.count(("sz_a", 5)), 3)
+        self.assertEqual((self.task.partial_cycles, self.task.failed_cycles), (1, 0))
+        self.assertEqual(len(self.published), 2)
+        fields = self.published[1][1]
+        self.assertEqual((fields["count"], fields["pages_total"], fields["pages_failed"]), (116, 59, 1))
+        symbols = [r["symbol"] for r in self.decode(fields)]
+        self.assertEqual(len(symbols), 116)
+        self.assertFalse([s for s in symbols if s.startswith("sz05")])   # the dropped page
+        self.assertIn("sz040", symbols)                                   # neighbours are kept
+        self.assertEqual((first["count"], first["pages_failed"]), (118, 0))
+        self.assertEqual(await self.task.handle({"action": "get", "resource": REALTIME}), fields)
+
+    async def test_transient_failure_is_retried(self):
+        self.fake.failures[("sh_a", 3)] = 2
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual(self.fake.requests.count(("sh_a", 3)), 3)
+        self.assertEqual((self.published[0][1]["count"], self.published[0][1]["pages_failed"]), (118, 0))
+        self.assertEqual(self.task.partial_cycles, 0)
+
+    async def test_non_array_page_is_dropped(self):
+        self.fake.bad.add(("sh_a", 1))
+        self.assertTrue(await self.task.run_cycle())
+        fields = self.published[0][1]
+        self.assertEqual((fields["count"], fields["pages_failed"]), (116, 1))
+        self.assertFalse([r for r in self.decode(fields) if r["symbol"].startswith("sh01")])
+
+    async def test_nothing_is_published_when_every_page_fails(self):
+        self.assertTrue(await self.task.run_cycle())
+        self.fake.fail_all = True
+        self.assertFalse(await self.task.run_cycle())
+        self.assertEqual(self.task.failed_cycles, 1)
+        self.assertEqual(len(self.published), 1)          # still only the first cycle
+        reply = await self.task.handle({"action": "get", "resource": REALTIME})
+        self.assertEqual(reply["count"], 118)             # previous data kept
+
+    async def test_all_pages_failing_before_any_data(self):
+        self.fake.fail_all = True
+        self.assertFalse(await self.task.run_cycle())
+        reply = await self.task.handle({"action": "get", "resource": REALTIME})
+        self.assertIsNone(reply["urls"])
+
+    async def test_invalid_settings_are_rejected(self):
+        for settings in ({"concurrency": 0}, {"retries": -1}, {"retry_delay": -0.5},
+                         {"concurrency": "many"}):
+            with self.subTest(settings=settings):
+                task = Task(type(self.info)(name="x", directory="d", path=self.dir, settings=settings),
+                            self.task.services)
+                with self.assertRaises(ValueError):
+                    task.prepare()
+
+    async def test_raw_keep_and_data_directory_are_validated(self):
+        for settings in ({"raw_keep": 0}, {"raw_keep": "many"}):
+            with self.subTest(settings=settings):
+                task = Task(type(self.info)(name="x", directory="d", path=self.dir, settings=settings),
+                            self.task.services)
+                with self.assertRaises(ValueError):
+                    task.prepare()
+        no_dir = TaskServices(self.session, self.task.services.publish)
+        with self.assertRaisesRegex(ValueError, "no data directory"):
+            Task(self.info, no_dir).prepare()
+
+    async def test_old_raw_files_are_pruned_without_persist(self):
+        raw = self.data_dir / "raw"
+        raw.mkdir(parents=True)
+        for stamp in ("20200101000000", "20200101000003", "20200101000006"):
+            (raw / f"{stamp}.json.gz").write_bytes(b"old")
+        self.task.raw_keep = 2
+        self.assertTrue(await self.task.run_cycle())
+        names = sorted(p.name for p in raw.glob("*.json.gz"))
+        self.assertEqual(len(names), 2)
+        self.assertEqual(names[0], "20200101000006.json.gz")               # newest old file stays
+        self.assertEqual(names[1], self.raw_file(self.published[0][1]).name)  # plus the new one
+
+    async def test_missing_source_file_is_reported(self):
+        info = type(self.info)(name="x", directory="d", path=self.dir, settings={"source": "nope.toml"})
+        with self.assertRaises(OSError):
+            Task(info, self.task.services).prepare()
+
+
+class SinaPersistTests(SinaTaskTestCase):
+    task_toml_edits = {"persist = false": "persist = true"}
+
+    async def test_cycles_are_appended_with_change_detection(self):
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual(self.task.last_persist,
+                         {"off_session": 0, "invalid": 0, "written": 118, "unchanged": 0})
+        (day,) = self.task.store.days()
+        bin_path = self.task.store.bin_path(day)
+        self.assertEqual(bin_path.name, f"sina_stock_{day}.bin")
+        self.assertEqual(bin_path.stat().st_size, 118 * 58)
+        self.assertEqual(self.task.store.idx_path(day).stat().st_size, 118 * 4)
+
+        self.assertTrue(await self.task.run_cycle())          # same ticktime and amount
+        self.assertEqual((self.task.last_persist["written"], self.task.last_persist["unchanged"]), (0, 118))
+        self.assertEqual(bin_path.stat().st_size, 118 * 58)
+
+        self.fake.amount = 2000                               # every stock traded since
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual(self.task.last_persist["written"], 118)
+        self.assertEqual(bin_path.stat().st_size, 236 * 58)
+
+        stock = self.task.store.read_stock(day, 1000)         # code "001000": Shenzhen page 1, first record
+        self.assertEqual(stock["amt"].tolist(), [100000, 200000])
+        self.assertEqual(stock["dura"].tolist(), [1800, 1800])
+
+    async def test_ticks_before_the_open_are_not_stored(self):
+        self.fake.ticktime = "09:25:00"
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual(self.task.last_persist["off_session"], 118)
+        self.assertEqual(self.task.last_persist["written"], 0)
+        self.assertEqual(self.task.store.days(), [])
+        self.assertEqual(self.published[0][1]["count"], 118)  # still published to clients
+
+    async def test_restart_does_not_store_duplicates(self):
+        self.assertTrue(await self.task.run_cycle())
+        restarted = Task(self.info, self.services)
+        restarted.prepare()
+        self.assertEqual(await asyncio.to_thread(restarted.store.load_state), 118)
+        self.assertTrue(await restarted.run_cycle())
+        self.assertEqual(restarted.last_persist["written"], 0)
+
+    async def test_saving_failure_does_not_stop_publishing(self):
+        from datetime import datetime
+        day = datetime.now().strftime("%Y%m%d")
+        self.data_dir.mkdir(parents=True)
+        self.task.store.bin_path(day).mkdir()               # a directory where the .bin file should go
+        self.assertTrue(await self.task.run_cycle())
+        self.assertIsNone(self.task.last_persist)
+        self.assertEqual(len(self.published), 1)
+        self.assertTrue(self.raw_file(self.published[0][1]).is_file())
+
+    async def test_raw_files_are_all_kept_with_persist(self):
+        raw = self.data_dir / "raw"
+        raw.mkdir(parents=True)
+        for stamp in ("20200101000000", "20200101000003"):
+            (raw / f"{stamp}.json.gz").write_bytes(b"old")
+        self.task.raw_keep = 1
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual(len(list(raw.glob("*.json.gz"))), 3)
+
+    async def test_start_loads_state_and_stop_ends_collection(self):
+        await self.task.start()
+        for _ in range(100):
+            if self.task.last_persist is not None:
+                break
+            await asyncio.sleep(0.05)
+        await self.task.stop()
+        self.assertEqual(self.task.last_persist["written"], 118)
+
+    async def test_persist_setting_must_be_boolean(self):
+        info = type(self.info)(name="x", directory="d", path=self.dir, settings={"persist": "yes"})
+        with self.assertRaisesRegex(ValueError, "persist"):
+            Task(info, self.task.services).prepare()
+
+    async def test_persist_needs_column_mapping_in_source(self):
+        (self.dir / "nocols.toml").write_text(
+            '[source]\nname = "x"\nendpoint = "http://127.0.0.1:1/"\n', encoding="utf-8")
+        info = type(self.info)(name="x", directory="d", path=self.dir,
+                               settings={"persist": True, "source": "nocols.toml"})
+        with self.assertRaisesRegex(ValueError, "no column mapping"):
+            Task(info, self.task.services).prepare()
+
+
+class SinaPersistOffTests(SinaTaskTestCase):
+    async def test_only_the_raw_file_is_written_by_default(self):
+        self.assertTrue(await self.task.run_cycle())
+        self.assertIsNone(self.task.store)
+        self.assertEqual(list(self.data_dir.glob("*.bin")) + list(self.data_dir.glob("*.idx")), [])
+        self.assertEqual(len(list((self.data_dir / "raw").glob("*.json.gz"))), 1)
+
+
+class SinaScheduleTests(SinaTaskTestCase):
+    keep_trading_windows = True
+
+    async def test_trading_windows_are_read_from_task_toml(self):
+        self.assertEqual(self.task.windows.windows, ((time(9, 30), time(11, 30)), (time(13, 0), time(15, 0))))
+        self.assertEqual((self.task.windows.early, self.task.windows.late, self.task.windows.weekdays_only),
+                         (10.0, 10.0, True))
+
+    async def test_invalid_window_settings_are_rejected(self):
+        for settings in ({"trading_windows": ["9-11"]}, {"trading_windows": "09:30-11:30"},
+                         {"trading_windows": ["11:30-09:30"]}, {"window_early": -1}, {"window_late": "x"},
+                         {"weekdays_only": "yes"}):
+            with self.subTest(settings=settings):
+                task = Task(type(self.info)(name="x", directory="d", path=self.dir, settings=settings),
+                            self.task.services)
+                with self.assertRaisesRegex(ValueError, "task x"):
+                    task.prepare()
+
+    async def test_task_only_fetches_inside_the_windows(self):
+        self.task.idle_poll = 0.02
+        self.task.now = lambda: datetime(2026, 12, 13, 12, 0, 0)       # a Sunday at noon
+        await self.task.start()
+        self.addAsyncCleanup(self.task.stop)
+        await asyncio.sleep(0.3)
+        self.assertEqual(self.fake.requests, [])                       # idle, nothing fetched
+        self.assertEqual(self.published, [])
+        self.task.now = lambda: datetime(2026, 12, 14, 10, 0, 0)       # Monday inside the morning session
+        for _ in range(100):
+            if self.published:
+                break
+            await asyncio.sleep(0.05)
+        self.assertEqual(len(self.published), 1)
+        self.assertEqual(len(self.fake.requests), 59)
+
+
+class SinaConcurrencyTests(SinaTaskTestCase):
+    task_toml_edits = {"concurrency = 12": "concurrency = 3"}
+
+    async def test_concurrency_setting_limits_parallel_requests(self):
+        self.fake.delay = 0.02
+        self.assertTrue(await self.task.run_cycle())
+        self.assertLessEqual(self.fake.max_inflight, 3)
+        self.assertGreaterEqual(self.fake.max_inflight, 2)
+
+
+class SinaEndToEndTests(SinaTaskTestCase):
+    """Real task code loaded through the registry; messages over WebSocket, data over HTTP."""
+    task_toml_edits = {"interval = 3.0": "interval = 0.2"}
+
+    async def test_deploy_get_subscribe_download_and_undeploy(self):
+        host = TaskHost(self.session, self.data_dir, "/data")
+        registry = TaskRegistry(self.root, host.on_online, host.on_offline)
+        hub = WebSocketHub("127.0.0.1", 0, registry, host)
+        host.bind_hub(hub)
+        await hub.start()
+        self.addAsyncCleanup(hub.stop)
+        self.addAsyncCleanup(registry.close)
+        data_server = DataHttpServer(self.data_dir, "/data", "127.0.0.1", 0)
+        await data_server.start()
+        self.addAsyncCleanup(data_server.stop)
+
+        async with ModDataClient(f"ws://127.0.0.1:{hub.bound_port}",
+                                 http_base=f"http://127.0.0.1:{data_server.bound_port}") as client:
+            reply = await client.deploy("sina_stock")
+            self.assertTrue(reply["ok"])
+            self.assertTrue(reply["config"]["autostart"])
+
+            reply = None
+            for _ in range(100):  # wait for the first cycle
+                reply = await client.get("sina_stock", REALTIME)
+                if reply["urls"] is not None:
+                    break
+                await asyncio.sleep(0.05)
+            self.assertTrue(reply["ok"])
+            self.assertEqual(len(await client.download_json(reply["urls"]["raw"])), 118)
+
+            iterator = client.messages()  # collects from now on, before anything can be pushed
+            subscribed = await client.subscribe("sina_stock", REALTIME)
+            self.assertTrue(subscribed["ok"])
+            push = await asyncio.wait_for(anext(iterator), 5)
+            self.assertEqual((push["event"], push["task"], push["resource"]), ("data", "sina_stock", REALTIME))
+            self.assertNotIn("data", push)
+            self.assertEqual(len(await client.download_json(push["urls"]["raw"])), 118)
+
+            self.assertTrue((await client.undeploy("sina_stock"))["ok"])
+            while True:  # data pushes may still be queued ahead of the offline notice
+                event = await asyncio.wait_for(anext(iterator), 5)
+                if event["event"] == "offline":
+                    break
+            self.assertEqual(event["task"], "sina_stock")
+            await iterator.aclose()
+            count = len(self.fake.requests)
+            await asyncio.sleep(0.5)
+            self.assertEqual(len(self.fake.requests), count)  # collector really stopped
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+=== mod_data/tests/test_sina_csv.py ===
+import gzip
+import unittest
+
+from mod_data.client_lib import ModDataClient
+from mod_data.dataserver import DataHttpServer
+from mod_data.tasks.sina_stock.task import REALTIME_CSV
+from mod_data.tests.test_sina_task import SinaTaskTestCase
+
+HEADER = "code,dura,price,yest,open,high,low,vol,amt,zd,zf,hs,buy,sell,time"
+
+
+class SinaCsvTests(SinaTaskTestCase):
+    def csv_file(self, fields):
+        uri = fields["urls"]["csv"]
+        self.assertTrue(uri.startswith("/data/"), uri)
+        return self.data_dir / uri[len("/data/"):]
+
+    def csv_lines(self, fields):
+        return gzip.decompress(self.csv_file(fields).read_bytes()).decode("utf-8").splitlines()
+
+    async def test_cycle_writes_csv_and_announces_it(self):
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual(len(self.published), 1)            # the /realtime event is unchanged
+        ((resource, fields),) = self.published_csv
+        self.assertEqual(resource, REALTIME_CSV)
+        self.assertRegex(fields["urls"]["csv"], r"^/data/raw/\d{14}\.csv\.gz$")
+        self.assertEqual((fields["count"], fields["pages_total"], fields["pages_failed"]), (118, 59, 0))
+        lines = self.csv_lines(fields)
+        self.assertEqual(lines[0], HEADER)
+        self.assertEqual(len(lines), 119)
+        self.assertEqual(lines[1], "601000,1800,1.410,,,,,100,1000,,,,,,10:00:00")
+        self.assertEqual(await self.task.handle({"action": "get", "resource": REALTIME_CSV}), fields)
+
+    async def test_csv_before_the_first_cycle(self):
+        reply = await self.task.handle({"action": "get", "resource": REALTIME_CSV})
+        self.assertIsNone(reply["urls"])
+        self.assertIsNone(reply["timestamp"])
+
+    async def test_rows_outside_the_sessions_are_left_out(self):
+        self.fake.ticktime = "09:25:00"
+        self.assertTrue(await self.task.run_cycle())
+        ((_, fields),) = self.published_csv
+        self.assertEqual(fields["count"], 0)
+        self.assertEqual(self.csv_lines(fields), [HEADER])
+        self.assertEqual(self.published[0][1]["count"], 118)   # the raw data still has every record
+
+    async def test_old_csv_files_are_pruned_without_persist(self):
+        raw = self.data_dir / "raw"
+        raw.mkdir(parents=True)
+        for stamp in ("20200101000000", "20200101000003", "20200101000006"):
+            (raw / f"{stamp}.csv.gz").write_bytes(b"old")
+        self.task.raw_keep = 2
+        self.assertTrue(await self.task.run_cycle())
+        names = sorted(p.name for p in raw.glob("*.csv.gz"))
+        self.assertEqual(len(names), 2)
+        self.assertEqual(names[0], "20200101000006.csv.gz")
+        self.assertEqual(names[1], self.csv_file(self.published_csv[0][1]).name)
+
+    async def test_client_can_download_the_csv_over_http(self):
+        self.assertTrue(await self.task.run_cycle())
+        server = DataHttpServer(self.data_dir, "/data", "127.0.0.1", 0)
+        await server.start()
+        self.addAsyncCleanup(server.stop)
+        client = ModDataClient("ws://127.0.0.1:1", http_base=f"http://127.0.0.1:{server.bound_port}")
+        text = await client.download_text(self.published_csv[0][1]["urls"]["csv"])
+        lines = text.splitlines()
+        self.assertEqual(lines[0], HEADER)
+        self.assertEqual(len(lines), 119)
+
+
+class SinaCsvPersistTests(SinaTaskTestCase):
+    task_toml_edits = {"persist = false": "persist = true"}
+
+    async def test_csv_files_are_all_kept_with_persist(self):
+        raw = self.data_dir / "raw"
+        raw.mkdir(parents=True)
+        for stamp in ("20200101000000", "20200101000003"):
+            (raw / f"{stamp}.csv.gz").write_bytes(b"old")
+        self.task.raw_keep = 1
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual(len(list(raw.glob("*.csv.gz"))), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+=== mod_data/tests/test_stock_resource.py ===
+import unittest
+from datetime import datetime
+
+import numpy as np
+
+from mod_data.tasks.sina_stock import binfmt
+from mod_data.tasks.sina_stock.task import Task
+from mod_data.tests.test_sina_task import SinaTaskTestCase
+
+HEADER = "code,dura,price,yest,open,high,low,vol,amt,zd,zf,hs,buy,sell,time"
+
+
+def record(code, ticktime, amount):
+    return {"code": code, "ticktime": ticktime, "trade": "1.41", "volume": 100, "amount": amount}
+
+
+class StockResourceTests(SinaTaskTestCase):
+    """/<code>/<date> and /<code>/<date>/csv (stage 10B). Fake code 601000 = Shanghai page 1, record 0."""
+    task_toml_edits = {"persist = false": "persist = true"}
+
+    def today(self):
+        return datetime.now().strftime("%Y%m%d")
+
+    async def get(self, resource):
+        return await self.task.handle({"action": "get", "resource": resource})
+
+    def stock_dir(self, code="601000"):
+        return self.data_dir / "npy" / code
+
+    async def two_cycles(self):
+        self.assertTrue(await self.task.run_cycle())
+        self.fake.amount = 2000
+        self.assertTrue(await self.task.run_cycle())
+
+    async def test_npy_resource_extracts_one_stock(self):
+        await self.two_cycles()
+        day = self.today()
+        reply = await self.get(f"/601000/{day}")
+        self.assertEqual((reply["code"], reply["date"], reply["count"]), ("601000", day, 2))
+        self.assertEqual(reply["urls"], {"npy": f"/data/npy/601000/601000-{day}.npy"})
+        array = np.load(self.stock_dir() / f"601000-{day}.npy", allow_pickle=False)
+        self.assertEqual(array.dtype.names, binfmt.NAMES)
+        self.assertEqual(array["dura"].tolist(), [1800.0, 1800.0])
+        self.assertEqual(array["amt"].tolist(), [1000.0, 2000.0])
+
+    async def test_csv_resource_restores_time_from_dura(self):
+        await self.two_cycles()
+        day = self.today()
+        reply = await self.get(f"/601000/{day}/csv")
+        self.assertEqual(reply["urls"], {"csv": f"/data/npy/601000/601000-{day}.csv"})
+        self.assertEqual(reply["count"], 2)
+        lines = (self.stock_dir() / f"601000-{day}.csv").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(lines[0], HEADER)
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(lines[1], "601000,1800,1.41,0.00,0.00,0.00,0.00,100,1000.00,0.00,0.00,0.00,0.00,0.00,10:00:00")
+        self.assertIn(",2000.00,", lines[2])
+
+    async def test_todays_file_is_regenerated_on_every_request(self):
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual((await self.get(f"/601000/{self.today()}"))["count"], 1)
+        self.fake.amount = 2000
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual((await self.get(f"/601000/{self.today()}"))["count"], 2)
+
+    async def test_past_day_file_is_returned_as_it_is(self):
+        field_map = self.task._field_map
+        store = self.task.store
+        store.append("20200102", binfmt.encode_records([record("600570", "10:00:00", 100)], field_map)[0])
+        first = await self.get("/600570/20200102")
+        self.assertEqual(first["count"], 1)
+        store.append("20200102", binfmt.encode_records([record("600570", "10:00:03", 200)], field_map)[0])
+        self.assertEqual((await self.get("/600570/20200102"))["count"], 1)       # not regenerated
+        csv_reply = await self.get("/600570/20200102/csv")                        # CSV built from the NPY
+        self.assertEqual(csv_reply["count"], 1)
+        text = (self.data_dir / "npy" / "600570" / "600570-20200102.csv").read_text(encoding="utf-8")
+        self.assertEqual(len(text.splitlines()), 2)
+
+    async def test_bad_requests(self):
+        await self.two_cycles()
+        cases = ((f"/000000/{self.today()}", "invalid stock code"), ("/601000/20261340", "invalid date"),
+                 ("/601000/20200101", "no data for 601000"), ("/601000", "unsupported resource"))
+        for resource, text in cases:
+            with self.subTest(resource=resource):
+                with self.assertRaisesRegex(ValueError, text):
+                    await self.get(resource)
+
+    async def test_needs_persist(self):
+        info = type(self.info)(name="x", directory="d", path=self.dir,
+                               settings={**self.info.settings, "persist": False})
+        task = Task(info, self.services)
+        task.prepare()
+        with self.assertRaisesRegex(ValueError, "persist is disabled"):
+            await task.handle({"action": "get", "resource": f"/601000/{self.today()}"})
+
+
+if __name__ == "__main__":
+    unittest.main()
+
