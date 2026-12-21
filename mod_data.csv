@@ -9,3 +9,4 @@ mod_data/output_csv_realtime_01.txt,175,https://raw.githubusercontent.com/D12DON
 mod_data/output_e2e_01.txt,4446,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_e2e_01.txt
 mod_data/output_legacy_cleanup_01.txt,33047,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_legacy_cleanup_01.txt
 mod_data/output_npy_resource_01.txt,17480,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_npy_resource_01.txt
+mod_data/output_taskedit_01.txt,13562,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_taskedit_01.txt
