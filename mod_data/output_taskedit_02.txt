@@ -1,0 +1,54 @@
+锚点检查通过
+修改 mod_data/webclient.py
+修改 mod_data/webclient.py
+修改 mod_data/webclient.py
+写入 mod_data/web/index.html
+写入 mod_data/tests/test_webclient_settings.py
+test_listing (mod_data.tests.test_webclient_settings.SettingsApiTests.test_listing) ... ok
+test_malformed_bodies_give_400 (mod_data.tests.test_webclient_settings.SettingsApiTests.test_malformed_bodies_give_400) ... ok
+test_not_connected_gives_503 (mod_data.tests.test_webclient_settings.SettingsApiTests.test_not_connected_gives_503) ... ok
+test_page_has_the_settings_editor (mod_data.tests.test_webclient_settings.SettingsApiTests.test_page_has_the_settings_editor) ... ok
+test_post_needs_the_csrf_header (mod_data.tests.test_webclient_settings.SettingsApiTests.test_post_needs_the_csrf_header) ... ok
+test_save_changes_the_file_and_the_next_listing (mod_data.tests.test_webclient_settings.SettingsApiTests.test_save_changes_the_file_and_the_next_listing) ... ok
+test_stale_version_and_bad_values_are_reported_as_errors (mod_data.tests.test_webclient_settings.SettingsApiTests.test_stale_version_and_bad_values_are_reported_as_errors) ... ok
+test_unknown_task_is_an_error (mod_data.tests.test_webclient_settings.SettingsApiTests.test_unknown_task_is_an_error) ... ok
+test_access_log_line_does_not_contain_the_user_agent (mod_data.tests.test_webclient.AccessLogTests.test_access_log_line_does_not_contain_the_user_agent) ... ok
+test_format_has_no_user_agent_or_referer (mod_data.tests.test_webclient.AccessLogTests.test_format_has_no_user_agent_or_referer) ... ok
+test_refresh_must_be_positive (mod_data.tests.test_webclient.WebClientConfigTests.test_refresh_must_be_positive) ... ok
+test_browse_deploy_undeploy (mod_data.tests.test_webclient.WebClientTests.test_browse_deploy_undeploy) ... ok
+test_connect_failure_gives_502_and_no_auto_retry (mod_data.tests.test_webclient.WebClientTests.test_connect_failure_gives_502_and_no_auto_retry) ... ok
+test_connection_loss_then_manual_reconnect (mod_data.tests.test_webclient.WebClientTests.test_connection_loss_then_manual_reconnect) ... ok
+test_index_page_is_served (mod_data.tests.test_webclient.WebClientTests.test_index_page_is_served) ... ok
+test_not_connected_gives_503 (mod_data.tests.test_webclient.WebClientTests.test_not_connected_gives_503) ... ok
+test_ping_reports_latency (mod_data.tests.test_webclient.WebClientTests.test_ping_reports_latency) ... ok
+test_post_requires_header_and_same_origin (mod_data.tests.test_webclient.WebClientTests.test_post_requires_header_and_same_origin) ... ok
+test_server_side_errors_are_passed_through (mod_data.tests.test_webclient.WebClientTests.test_server_side_errors_are_passed_through) ... ok
+test_status_before_and_after_connect (mod_data.tests.test_webclient.WebClientTests.test_status_before_and_after_connect) ... ok
+test_unknown_path_is_404 (mod_data.tests.test_webclient.WebClientTests.test_unknown_path_is_404) ... ok
+test_bad_values_are_rejected (mod_data.tests.test_taskconfig.ApplyTests.test_bad_values_are_rejected) ... ok
+test_changes_only_the_target_lines_and_keeps_comments (mod_data.tests.test_taskconfig.ApplyTests.test_changes_only_the_target_lines_and_keeps_comments) ... ok
+test_crlf_line_ends_are_preserved (mod_data.tests.test_taskconfig.ApplyTests.test_crlf_line_ends_are_preserved) ... ok
+test_the_shipped_sina_task_file_is_editable_and_round_trips (mod_data.tests.test_taskconfig.ApplyTests.test_the_shipped_sina_task_file_is_editable_and_round_trips) ... ok
+test_unchanged_values_are_not_rewritten (mod_data.tests.test_taskconfig.ApplyTests.test_unchanged_values_are_not_rewritten) ... ok
+test_name_and_tables_are_read_only (mod_data.tests.test_taskconfig.ParseTests.test_name_and_tables_are_read_only) ... ok
+test_types_and_editable_flags (mod_data.tests.test_taskconfig.ParseTests.test_types_and_editable_flags) ... ok
+test_settings_over_the_websocket (mod_data.tests.test_taskconfig.ProtocolTests.test_settings_over_the_websocket) ... ok
+test_listing (mod_data.tests.test_taskconfig.RegistryLevelTests.test_listing) ... ok
+test_no_change_writes_nothing (mod_data.tests.test_taskconfig.RegistryLevelTests.test_no_change_writes_nothing) ... ok
+test_online_task_needs_a_restart (mod_data.tests.test_taskconfig.RegistryLevelTests.test_online_task_needs_a_restart) ... ok
+test_result_that_fails_validation_leaves_the_file_alone (mod_data.tests.test_taskconfig.RegistryLevelTests.test_result_that_fails_validation_leaves_the_file_alone) ... ok
+test_save_writes_a_backup_and_returns_the_new_version (mod_data.tests.test_taskconfig.RegistryLevelTests.test_save_writes_a_backup_and_returns_the_new_version) ... ok
+test_stale_version_is_rejected (mod_data.tests.test_taskconfig.RegistryLevelTests.test_stale_version_is_rejected) ... ok
+test_unknown_or_invalid_task_names (mod_data.tests.test_taskconfig.RegistryLevelTests.test_unknown_or_invalid_task_names) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 0.253s
+
+OK
+
+测试通过: ---------------------------------------------------------------------- Ran 36 tests in 0.253s OK
+修改 mod_data/design_rules.md
+写入 mod_data/patch/spec_webclient_20261220.md
+更新 mod_data/patch/spec_taskedit_20261221.md
+写入 mod_data/patch/spec_taskedit_20261221.md
+刷新索引: /opt/quote/src/mod_data/design_rules.md: 更新 1 行
