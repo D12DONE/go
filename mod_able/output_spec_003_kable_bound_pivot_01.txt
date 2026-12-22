@@ -1,0 +1,16 @@
+NEW    mod_able/tests/test_able04_structures.py
+EDIT   mod_able/patch/spec_003_kable_bound_pivot.md
+EDIT   mod_able/patch/spec_003_kable_bound_pivot.md
+ok 3 / fail 0
+tests passed: test_find_pivot (mod_able.tests.test_able04_structures.StructureTests.test_find_pivot) ... ok Ran 3 tests in 0.789s OK
+updated spec_003_kable_bound_pivot.md
+index updated (mod_able)
+
+test_each_module_can_be_imported_first (mod_able.tests.test_able04_structures.ImportOrderTests.test_each_module_can_be_imported_first) ... ok
+test_find_bound (mod_able.tests.test_able04_structures.StructureTests.test_find_bound) ... ok
+test_find_pivot (mod_able.tests.test_able04_structures.StructureTests.test_find_pivot) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.789s
+
+OK

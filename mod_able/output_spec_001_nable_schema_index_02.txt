@@ -1,0 +1,21 @@
+EDIT   mod_able/nable.py
+NEW    mod_able/tests/test_nable.py
+EDIT   mod_able/patch/spec_001_nable_schema_index.md
+ok 3 / fail 0
+tests passed: test_remove_and_rename (mod_able.tests.test_nable.SchemaTests.test_remove_and_rename) ... ok Ran 8 tests in 0.027s OK
+updated spec_001_nable_schema_index.md
+index updated (mod_able)
+
+test_add_column_refreshes_indexes (mod_able.tests.test_nable.NableTests.test_add_column_refreshes_indexes) ... ok
+test_append_grows (mod_able.tests.test_nable.NableTests.test_append_grows) ... ok
+test_column_indexes (mod_able.tests.test_nable.NableTests.test_column_indexes) ... ok
+test_delayed_index (mod_able.tests.test_nable.NableTests.test_delayed_index) ... ok
+test_find_and_cache_refresh (mod_able.tests.test_nable.NableTests.test_find_and_cache_refresh) ... ok
+test_key_follows_changes (mod_able.tests.test_nable.NableTests.test_key_follows_changes) ... ok
+test_subtable_keeps_dtype (mod_able.tests.test_nable.NableTests.test_subtable_keeps_dtype) ... ok
+test_remove_and_rename (mod_able.tests.test_nable.SchemaTests.test_remove_and_rename) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.027s
+
+OK

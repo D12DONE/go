@@ -1,0 +1,191 @@
+
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_001_nable_schema_index_01.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_001_nable_schema_index_01.patch
+EDIT   spec.py
+APPEND mod_able/tests/__init__.py
+EDIT   mod_able/tests/test_wave04_second_swing_points.py
+DELETE mod_able/tests/test_wave05_third_swing_points.py
+APPEND mod_able/tests/test_wave01_time_access.py
+EDIT   mod_able/patch/spec_001_nable_schema_index.md
+ok 6 / fail 0
+tests passed: Ran 37 tests in 0.032s OK WAVE-01 time access tests: PASS
+updated spec_001_nable_schema_index.md
+index unchanged (mod_able)
+log: /var/tmp/git/oh.go/mod_able/output_spec_001_nable_schema_index_01.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ export GIT_DIR=/var/tmp/git/od.go
+han@m1:/opt/quote/src$ mv /var/tmp/git/{oh,od}.go/mod_able/output_spec_001_nable_schema_index_01.txt
+mv: rename /var/tmp/git/oh.go/mod_able/output_spec_001_nable_schema_index_01.txt to /var/tmp/git/od.go/mod_able/output_spec_001_nable_schema_index_01.txt: No su
+ch file or directory
+han@m1:/opt/quote/src$ mkdir /var/tmp/git/od.go/mod_able
+han@m1:/opt/quote/src$ mv /var/tmp/git/{oh,od}.go/mod_able/output_spec_001_nable_schema_index_01.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_001_nable_schema_index_02.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_001_nable_schema_index_02.patch
+EDIT   mod_able/nable.py
+NEW    mod_able/tests/test_nable.py
+EDIT   mod_able/patch/spec_001_nable_schema_index.md
+ok 3 / fail 0
+tests passed: test_remove_and_rename (mod_able.tests.test_nable.SchemaTests.test_remove_and_rename) ... ok Ran 8 tests in 0.027s OK
+updated spec_001_nable_schema_index.md
+index updated (mod_able)
+log: /var/tmp/git/oh.go/mod_able/output_spec_001_nable_schema_index_02.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ echo $GIT_DIR
+/var/tmp/git/oh.go
+han@m1:/opt/quote/src$ export GIT_DIR=/var/tmp/git/od.go
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ mv /var/tmp/git/{oh,od}.go/mod_able/output_spec_001_nable_schema_index_02.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_003_kable_bound_pivot_01.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_003_kable_bound_pivot_01.patch
+NEW    mod_able/tests/test_able04_structures.py
+EDIT   mod_able/patch/spec_003_kable_bound_pivot.md
+EDIT   mod_able/patch/spec_003_kable_bound_pivot.md
+ok 3 / fail 0
+tests passed: test_find_pivot (mod_able.tests.test_able04_structures.StructureTests.test_find_pivot) ... ok Ran 3 tests in 0.789s OK
+updated spec_003_kable_bound_pivot.md
+index updated (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_003_kable_bound_pivot_01.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_004_wave_01.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_004_wave_01.patch
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_nonconsecutive_candidate_groups_are_not_joined
+FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_short_candidate_history_returns_empty
+FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_unavailable_or_pre_event_confirmation_is_ignored
+FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_nonfinite_and_nonpositive_points_are_ignored
+EDIT   mod_able/patch/spec_004_wave.md
+EDIT   mod_able/patch/spec_004_wave.md
+ok 8 / fail 0
+tests passed: Ran 37 tests in 0.030s OK WAVE-01 time access tests: PASS
+updated spec_004_wave.md
+index updated (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_004_wave_01.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 -m unittest discover -s mod_able/tests -t . -v
+test_each_module_can_be_imported_first (mod_able.tests.test_able04_structures.ImportOrderTests.test_each_module_can_be_imported_first) ... ok
+test_find_bound (mod_able.tests.test_able04_structures.StructureTests.test_find_bound) ... ok
+test_find_pivot (mod_able.tests.test_able04_structures.StructureTests.test_find_pivot) ... ok
+test_add_column_refreshes_indexes (mod_able.tests.test_nable.NableTests.test_add_column_refreshes_indexes) ... ok
+test_append_grows (mod_able.tests.test_nable.NableTests.test_append_grows) ... ok
+test_column_indexes (mod_able.tests.test_nable.NableTests.test_column_indexes) ... ok
+test_delayed_index (mod_able.tests.test_nable.NableTests.test_delayed_index) ... ok
+test_find_and_cache_refresh (mod_able.tests.test_nable.NableTests.test_find_and_cache_refresh) ... ok
+test_key_follows_changes (mod_able.tests.test_nable.NableTests.test_key_follows_changes) ... ok
+test_subtable_keeps_dtype (mod_able.tests.test_nable.NableTests.test_subtable_keeps_dtype) ... ok
+test_remove_and_rename (mod_able.tests.test_nable.SchemaTests.test_remove_and_rename) ... ok
+mod_able.tests.test_sample (unittest.loader._FailedTest.mod_able.tests.test_sample) ... ERROR
+test_time_access (mod_able.tests.test_wave01_time_access.Wave01TimeAccessTests.test_time_access) ... WAVE-01 time access tests: PASS
+ok
+test_default_window_is_80_and_confirmation_is_not_backdated (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_default_window_is_80_and_confirmation_
+is_not_backdated) ... ok
+test_equal_price_plateau_keeps_earliest_point (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_equal_price_plateau_keeps_earliest_point) ... ok
+test_local_high_low_and_confirmation_coordinate (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_local_high_low_and_confirmation_coordinate) ... ok
+test_minute_data_is_rejected (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_minute_data_is_rejected) ... ok
+test_noncontiguous_equal_extreme_keeps_earliest_in_window (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_noncontiguous_equal_extreme_keeps_earlie
+st_in_window) ... ok
+test_nonfinite_window_is_not_a_candidate (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_nonfinite_window_is_not_a_candidate) ... ok
+test_nonpositive_price_window_is_not_a_candidate (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_nonpositive_price_window_is_not_a_candidate) ...
+ok
+test_reverse_physical_storage_produces_same_result (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_reverse_physical_storage_produces_same_result)
+... ok
+test_same_bar_can_be_both_high_and_low (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_same_bar_can_be_both_high_and_low) ... ok
+test_short_history_returns_empty_array (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_short_history_returns_empty_array) ... ok
+test_unused_capacity_is_ignored (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_unused_capacity_is_ignored) ... ok
+test_window_sizes_must_be_positive_integers (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_window_sizes_must_be_positive_integers) ... ok
+test_builds_three_low_high_low_candidates (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_builds_three_low_high_low_candidates) ... ok
+test_capacity_rows_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_capacity_rows_are_ignored) ... ok
+test_cv_amplitude_has_priority (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_cv_amplitude_has_priority) ... ok
+test_cv_width_is_secondary_priority (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_cv_width_is_secondary_priority) ... ok
+test_latest_group_wins_when_cv_values_tie (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_latest_group_wins_when_cv_values_tie) ... ok
+test_minute_scale_raises (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_minute_scale_raises) ... ok
+test_nonfinite_and_nonpositive_points_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_nonfinite_and_nonpositive_points_are_ignore
+d) ... ok
+test_single_candidate_is_returned (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_single_candidate_is_returned) ... ok
+test_two_nonconsecutive_candidates_are_returned (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_two_nonconsecutive_candidates_are_returned) .
+.. ok
+test_unavailable_or_pre_event_confirmation_is_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_unavailable_or_pre_event_confirmation_i
+s_ignored) ... ok
+test_unknown_dati_points_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_unknown_dati_points_are_ignored) ... ok
+test_wrong_input_shape_raises (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_wrong_input_shape_raises) ... ok
+test_confirmation_stays_inside_parent_and_after_event (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_confirmation_stays_inside
+_parent_and_after_event) ... ok
+test_each_parent_is_scanned_independently (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_each_parent_is_scanned_independently)
+ ... ok
+test_invalid_parent_shape_is_rejected (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_invalid_parent_shape_is_rejected) ... ok
+test_parent_width_50_is_ignored_and_51_is_processed (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_parent_width_50_is_ignored_
+and_51_is_processed) ... ok
+test_window_max_caps_large_parent (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_window_max_caps_large_parent) ... ok
+test_window_min_must_be_at_least_five (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_window_min_must_be_at_least_five) ... ok
+test_builds_consecutive_low_high_low_waves_and_shared_boundary (mod_able.tests.test_wave05_second_waves.Wave05SecondWaveTests.test_builds_consecutive_low_high_l
+ow_waves_and_shared_boundary) ... ok
+test_does_not_join_points_across_parent_waves (mod_able.tests.test_wave05_second_waves.Wave05SecondWaveTests.test_does_not_join_points_across_parent_waves) ...
+ok
+test_does_not_skip_intermediate_swing_points (mod_able.tests.test_wave05_second_waves.Wave05SecondWaveTests.test_does_not_skip_intermediate_swing_points) ... ok
+test_find_waves_persistence_and_links (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_find_waves_persistence_and_links) ... ok
+test_schema_and_unknown_defaults (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_schema_and_unknown_defaults) ... ok
+test_third_level_removed_bound_kept (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_third_level_removed_bound_kept) ... ok
+
+======================================================================
+ERROR: mod_able.tests.test_sample (unittest.loader._FailedTest.mod_able.tests.test_sample)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: mod_able.tests.test_sample
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/loader.py", line 407, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/loader.py", line 350, in _get_module_from_na
+me
+    __import__(name)
+  File "/opt/quote/src/mod_able/tests/test_sample.py", line 3, in <module>
+    from mod_able.sample import farewell, greet
+ModuleNotFoundError: No module named 'mod_able.sample'
+
+
+----------------------------------------------------------------------
+Ran 49 tests in 0.738s
+
+FAILED (errors=1)
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ rm mod_able/patch/
+map.txt                               spec_001_nable_schema_index_02.patch  spec_003_kable_bound_pivot_01.patch   spec_005_stock_sector_market.md
+spec_001_nable_schema_index.md        spec_002_tick_daili_perd.md           spec_004_wave.md                      spec_006_sector_strength_sectick.md
+spec_001_nable_schema_index_01.patch  spec_003_kable_bound_pivot.md         spec_004_wave_01.patch
+han@m1:/opt/quote/src$ rm mod_able/tests/
+__init__.py                         test_nable.py                       test_wave02_swing_points.py         test_wave05_second_waves.py
+__pycache__/                        test_sample.py                      test_wave03_first_waves.py          test_wave06_wave_table.py
+test_able04_structures.py           test_wave01_time_access.py          test_wave04_second_swing_points.py
+han@m1:/opt/quote/src$ rm mod_able/tests/test_sample.py
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 -m unittest mod_able.tests.test_wave06_wave_table -v
+test_find_waves_persistence_and_links (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_find_waves_persistence_and_links) ... ok
+test_schema_and_unknown_defaults (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_schema_and_unknown_defaults) ... ok
+test_third_level_removed_bound_kept (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_third_level_removed_bound_kept) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+(reverse-i-search)`rm': rm mod_able/tests/test_sample.py
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_able/output_mod_data.txt
+
