@@ -1,0 +1,27 @@
+EDIT   mod_able/nable.py
+ADD    mod_able/nable.py::Nable.add_column
+ADD    mod_able/tests/test_nable.py::NableTests.test_storage_saves_only_valid_rows
+EDIT   mod_able/patch/spec_001_nable_schema_index.md
+EDIT   mod_able/patch/spec_001_nable_schema_index.md
+ok 5 / fail 0
+tests passed: test_remove_and_rename (mod_able.tests.test_nable.SchemaTests.test_remove_and_rename) ... ok Ran 12 tests in 0.026s OK
+updated spec_001_nable_schema_index.md
+index unchanged (mod_able)
+
+test_add_column_refreshes_indexes (mod_able.tests.test_nable.NableTests.test_add_column_refreshes_indexes) ... ok
+test_append_grows (mod_able.tests.test_nable.NableTests.test_append_grows) ... ok
+test_column_indexes (mod_able.tests.test_nable.NableTests.test_column_indexes) ... ok
+test_delayed_index (mod_able.tests.test_nable.NableTests.test_delayed_index) ... ok
+test_find_and_cache_refresh (mod_able.tests.test_nable.NableTests.test_find_and_cache_refresh) ... ok
+test_fixed_and_duplicate_columns_are_protected (mod_able.tests.test_nable.NableTests.test_fixed_and_duplicate_columns_are_protected) ... ok
+test_key_follows_changes (mod_able.tests.test_nable.NableTests.test_key_follows_changes) ... ok
+test_rename_and_remove_dynamic_column (mod_able.tests.test_nable.NableTests.test_rename_and_remove_dynamic_column) ... ok
+test_rename_dynamic_key_column (mod_able.tests.test_nable.NableTests.test_rename_dynamic_key_column) ... ok
+test_storage_saves_only_valid_rows (mod_able.tests.test_nable.NableTests.test_storage_saves_only_valid_rows) ... ok
+test_subtable_keeps_dtype (mod_able.tests.test_nable.NableTests.test_subtable_keeps_dtype) ... ok
+test_remove_and_rename (mod_able.tests.test_nable.SchemaTests.test_remove_and_rename) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.026s
+
+OK
