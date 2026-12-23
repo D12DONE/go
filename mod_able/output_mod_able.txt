@@ -4,62 +4,6 @@ To update your account to use zsh, please run `chsh -s /bin/zsh`.
 For more details, please visit https://support.apple.com/kb/HT208050.
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ echo $BAS_DIR
-/var/tmp/baseline
-han@m1:/opt/quote/src$ echo $BAS_DIR $GIT_DIR
-/var/tmp/baseline /var/tmp/git/od.go
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_001_nable_schema_index_03.patch
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_001_nable_schema_index_03.patch
-EDIT   mod_able/nable.py
-ADD    mod_able/tests/test_nable.py::make_rows
-ADD    mod_able/tests/test_nable.py::NableTests.test_subtable_keeps_dtype
-EDIT   mod_able/patch/spec_001_nable_schema_index.md
-ok 4 / fail 0
-tests passed: test_remove_and_rename (mod_able.tests.test_nable.SchemaTests.test_remove_and_rename) ... ok Ran 9 tests in 0.026s OK
-updated spec_001_nable_schema_index.md
-index unchanged (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_001_nable_schema_index_03.txt
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_001_nable_schema_index_04.patch
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_001_nable_schema_index_04.patch
-EDIT   mod_able/nable.py
-ADD    mod_able/nable.py::Nable.add_column
-ADD    mod_able/tests/test_nable.py::NableTests.test_storage_saves_only_valid_rows
-EDIT   mod_able/patch/spec_001_nable_schema_index.md
-EDIT   mod_able/patch/spec_001_nable_schema_index.md
-ok 5 / fail 0
-tests passed: test_remove_and_rename (mod_able.tests.test_nable.SchemaTests.test_remove_and_rename) ... ok Ran 12 tests in 0.026s OK
-updated spec_001_nable_schema_index.md
-index unchanged (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_001_nable_schema_index_04.txt
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_004_wave_02.patch
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_004_wave_02.patch
-EDIT   mod_able/kable.py
-EDIT   mod_able/kable.py
-ADD    mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_wrong_input_shape_raises
-EDIT   mod_able/patch/spec_004_wave.md
-EDIT   mod_able/patch/spec_004_wave.md
-EDIT   mod_able/patch/spec_004_wave.md
-ok 6 / fail 0
-tests passed: Ran 38 tests in 0.031s OK WAVE-01 time access tests: PASS
-updated spec_004_wave.md
-index unchanged (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_004_wave_02.txt
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ python3 -m unittest discover -s mod_able/tests -t . -v
 test_each_module_can_be_imported_first (mod_able.tests.test_able04_structures.ImportOrderTests.test_each_module_can_be_imported_first) ... ok
 test_find_bound (mod_able.tests.test_able04_structures.StructureTests.test_find_bound) ... ok
@@ -130,18 +74,51 @@ test_schema_and_unknown_defaults (mod_able.tests.test_wave06_wave_table.Wave06Te
 test_third_level_removed_bound_kept (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_third_level_removed_bound_kept) ... ok
 
 ----------------------------------------------------------------------
-Ran 53 tests in 0.733s
+Ran 53 tests in 0.770s
 
 OK
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ python3 spec.py status spec_001_nable_schema_index 已应用/已验证 --note "回归测试通过"
 updated spec_001_nable_schema_index.md
-index updated (mod_able)
+index unchanged (mod_able)
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ python3 spec.py status spec_003_kable_bound_pivot 已应用/已验证 --note "ABLE-04 测试通过"
 updated spec_003_kable_bound_pivot.md
-index updated (mod_able)
+index unchanged (mod_able)
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_able/output_mod_data.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_002_tick_daili_perd_01.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_002_tick_daili_perd_01.patch
+EDIT   mod_able/tick.py
+EDIT   mod_able/tick.py
+ADD    mod_able/tick.py::Tick.require_dati
+ADD    mod_able/perd.py::Perd.source_label
+NEW    mod_able/tests/test_tick_perd.py
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+ok 7 / fail 0
+tests passed: test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok Ran 6 tests in 0.023s OK
+updated spec_002_tick_daili_perd.md
+index unchanged (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_002_tick_daili_perd_01.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_002_tick_daili_perd_02.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_002_tick_daili_perd_02.patch
+EDIT   mod_able/tick.py
+EDIT   mod_able/tick.py
+ADD    mod_able/tests/test_tick_perd.py::TickPerdTests.test_perd_subtable_keeps_period
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+ok 4 / fail 0
+tests passed: test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok Ran 7 tests in 0.023s OK
+updated spec_002_tick_daili_perd.md
+index unchanged (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_002_tick_daili_perd_02.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_able/output_mod_able.txt
 

@@ -1,0 +1,6 @@
+NEW    mod_emotion/patch/spec_002_daily_price_volume_events.md
+ok 1 / fail 0
+no 测试命令 in the spec: tests not run
+updated spec_002_daily_price_volume_events.md
+index updated (mod_emotion)
+

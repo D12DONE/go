@@ -1,0 +1,10 @@
+NEW    mod_emotion/patch/spec_006_design_rules.md
+EDIT   mod_emotion/design_rules.md
+EDIT   mod_emotion/design_rules.md
+EDIT   mod_emotion/design_rules.md
+EDIT   mod_emotion/design_rules.md
+ok 5 / fail 0
+no 测试命令 in the spec: tests not run
+updated spec_006_design_rules.md
+index updated (mod_emotion)
+

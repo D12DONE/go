@@ -1,0 +1,23 @@
+EDIT   mod_able/tick.py
+EDIT   mod_able/tick.py
+ADD    mod_able/tick.py::Tick.require_dati
+ADD    mod_able/perd.py::Perd.source_label
+NEW    mod_able/tests/test_tick_perd.py
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+ok 7 / fail 0
+tests passed: test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok Ran 6 tests in 0.023s OK
+updated spec_002_tick_daili_perd.md
+index unchanged (mod_able)
+
+test_copy_keeps_live_state (mod_able.tests.test_tick_perd.TickPerdTests.test_copy_keeps_live_state) ... ok
+test_data_in_constructor (mod_able.tests.test_tick_perd.TickPerdTests.test_data_in_constructor) ... ok
+test_five_minute_values (mod_able.tests.test_tick_perd.TickPerdTests.test_five_minute_values) ... ok
+test_live_matches_batch (mod_able.tests.test_tick_perd.TickPerdTests.test_live_matches_batch) ... ok
+test_perd_subtable_keeps_period (mod_able.tests.test_tick_perd.TickPerdTests.test_perd_subtable_keeps_period) ... ok
+test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.023s
+
+OK

@@ -1,0 +1,20 @@
+EDIT   mod_emotion/design_rules.md
+EDIT   mod_emotion/patch/spec_001_market_opportunity.md
+EDIT   mod_emotion/patch/spec_001_market_opportunity.md
+EDIT   mod_emotion/patch/spec_001_market_opportunity.md
+EDIT   mod_emotion/patch/spec_002_daily_price_volume_events.md
+EDIT   mod_emotion/patch/spec_002_daily_price_volume_events.md
+EDIT   mod_emotion/patch/spec_002_daily_price_volume_events.md
+EDIT   mod_emotion/patch/spec_003_profit_cost_estimation.md
+EDIT   mod_emotion/patch/spec_003_profit_cost_estimation.md
+EDIT   mod_emotion/patch/spec_003_profit_cost_estimation.md
+EDIT   mod_emotion/patch/spec_004_profit_protection_response.md
+EDIT   mod_emotion/patch/spec_004_profit_protection_response.md
+EDIT   mod_emotion/patch/spec_005_prediction_validation.md
+EDIT   mod_emotion/patch/spec_006_design_rules.md
+EDIT   mod_emotion/patch/spec_006_design_rules.md
+ok 15 / fail 0
+no 测试命令 in the spec: tests not run
+updated spec_006_design_rules.md
+index unchanged (mod_emotion)
+

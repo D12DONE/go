@@ -1,0 +1,6 @@
+NEW    mod_emotion/patch/spec_004_profit_protection_response.md
+ok 1 / fail 0
+no 测试命令 in the spec: tests not run
+updated spec_004_profit_protection_response.md
+index updated (mod_emotion)
+
