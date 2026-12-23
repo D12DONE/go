@@ -4,10 +4,70 @@ To update your account to use zsh, please run `chsh -s /bin/zsh`.
 For more details, please visit https://support.apple.com/kb/HT208050.
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_002_tick_daili_perd_03.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_002_tick_daili_perd_03.patch
+EDIT   mod_able/tick.py
+EDIT   mod_able/tick.py
+FUNC   mod_able/tick.py::Tick.__init__
+FUNC   mod_able/tick.py::Tick.update
+FUNC   mod_able/tick.py::Tick._new_like
+EDIT   mod_able/tick.py
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+ok 8 / fail 0
+tests passed: test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok Ran 7 tests in 0.027s OK
+updated spec_002_tick_daili_perd.md
+index unchanged (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_002_tick_daili_perd_03.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_002_tick_daili_perd_04.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_002_tick_daili_perd_04.patch
+NEW    mod_able/commander.py
+NEW    mod_able/tests/test_commander.py
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+ok 4 / fail 0
+tests passed: test_tick_amount_method_is_removed (mod_able.tests.test_commander.CommanderTests.test_tick_amount_method_is_removed) ... ok Ran 11 tests in 0.019s
+ OK
+updated spec_002_tick_daili_perd.md
+index unchanged (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_002_tick_daili_perd_04.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_002_tick_daili_perd_05.patch
+han@m1:/opt/quote/src$ python3 mod_able/patch/spec_002_tick_daili_perd_05.patch
+  File "/opt/quote/src/mod_able/patch/spec_002_tick_daili_perd_05.patch", line 1
+    @status: 待用户验证
+           ^
+SyntaxError: invalid syntax
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_002_tick_daili_perd_05.patch
+EDIT   mod_able/daili.py
+FUNC   mod_able/daili.py::Daili.__init__
+ADD    mod_able/daili.py::Daili.__init__
+EDIT   mod_able/nable.py
+NEW    mod_able/tests/test_daili.py
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+ok 6 / fail 0
+tests passed: test_storage_roundtrip (mod_able.tests.test_daili.DailiFileTests.test_storage_roundtrip) ... ok Ran 13 tests in 0.045s OK
+updated spec_002_tick_daili_perd.md
+index updated (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_002_tick_daili_perd_05.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ python3 -m unittest discover -s mod_able/tests -t . -v
 test_each_module_can_be_imported_first (mod_able.tests.test_able04_structures.ImportOrderTests.test_each_module_can_be_imported_first) ... ok
 test_find_bound (mod_able.tests.test_able04_structures.StructureTests.test_find_bound) ... ok
 test_find_pivot (mod_able.tests.test_able04_structures.StructureTests.test_find_pivot) ... ok
+test_bad_and_suspended_rows_are_skipped (mod_able.tests.test_commander.CommanderTests.test_bad_and_suspended_rows_are_skipped) ... ok
+test_repeated_snapshot_only_updates_attributes (mod_able.tests.test_commander.CommanderTests.test_repeated_snapshot_only_updates_attributes) ... ok
+test_snapshot_is_dispatched_by_code (mod_able.tests.test_commander.CommanderTests.test_snapshot_is_dispatched_by_code) ... ok
+test_tick_amount_method_is_removed (mod_able.tests.test_commander.CommanderTests.test_tick_amount_method_is_removed) ... ok
+test_default_file (mod_able.tests.test_daili.DailiFileTests.test_default_file) ... ok
+test_storage_roundtrip (mod_able.tests.test_daili.DailiFileTests.test_storage_roundtrip) ... ok
 test_add_column_refreshes_indexes (mod_able.tests.test_nable.NableTests.test_add_column_refreshes_indexes) ... ok
 test_append_grows (mod_able.tests.test_nable.NableTests.test_append_grows) ... ok
 test_column_indexes (mod_able.tests.test_nable.NableTests.test_column_indexes) ... ok
@@ -20,6 +80,13 @@ test_rename_dynamic_key_column (mod_able.tests.test_nable.NableTests.test_rename
 test_storage_saves_only_valid_rows (mod_able.tests.test_nable.NableTests.test_storage_saves_only_valid_rows) ... ok
 test_subtable_keeps_dtype (mod_able.tests.test_nable.NableTests.test_subtable_keeps_dtype) ... ok
 test_remove_and_rename (mod_able.tests.test_nable.SchemaTests.test_remove_and_rename) ... ok
+test_closing_ticks_stay_in_same_day (mod_able.tests.test_tick_perd.TickPerdTests.test_closing_ticks_stay_in_same_day) ... ok
+test_copy_keeps_live_state (mod_able.tests.test_tick_perd.TickPerdTests.test_copy_keeps_live_state) ... ok
+test_data_in_constructor (mod_able.tests.test_tick_perd.TickPerdTests.test_data_in_constructor) ... ok
+test_five_minute_values (mod_able.tests.test_tick_perd.TickPerdTests.test_five_minute_values) ... ok
+test_live_matches_batch (mod_able.tests.test_tick_perd.TickPerdTests.test_live_matches_batch) ... ok
+test_perd_subtable_keeps_period (mod_able.tests.test_tick_perd.TickPerdTests.test_perd_subtable_keeps_period) ... ok
+test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok
 test_time_access (mod_able.tests.test_wave01_time_access.Wave01TimeAccessTests.test_time_access) ... WAVE-01 time access tests: PASS
 ok
 test_default_window_is_80_and_confirmation_is_not_backdated (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_default_window_is_80_and_confirmation_
@@ -74,51 +141,9 @@ test_schema_and_unknown_defaults (mod_able.tests.test_wave06_wave_table.Wave06Te
 test_third_level_removed_bound_kept (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_third_level_removed_bound_kept) ... ok
 
 ----------------------------------------------------------------------
-Ran 53 tests in 0.770s
+Ran 66 tests in 0.760s
 
 OK
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py status spec_001_nable_schema_index 已应用/已验证 --note "回归测试通过"
-updated spec_001_nable_schema_index.md
-index unchanged (mod_able)
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py status spec_003_kable_bound_pivot 已应用/已验证 --note "ABLE-04 测试通过"
-updated spec_003_kable_bound_pivot.md
-index unchanged (mod_able)
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_002_tick_daili_perd_01.patch
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_002_tick_daili_perd_01.patch
-EDIT   mod_able/tick.py
-EDIT   mod_able/tick.py
-ADD    mod_able/tick.py::Tick.require_dati
-ADD    mod_able/perd.py::Perd.source_label
-NEW    mod_able/tests/test_tick_perd.py
-EDIT   mod_able/patch/spec_002_tick_daili_perd.md
-EDIT   mod_able/patch/spec_002_tick_daili_perd.md
-ok 7 / fail 0
-tests passed: test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok Ran 6 tests in 0.023s OK
-updated spec_002_tick_daili_perd.md
-index unchanged (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_002_tick_daili_perd_01.txt
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_002_tick_daili_perd_02.patch
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_002_tick_daili_perd_02.patch
-EDIT   mod_able/tick.py
-EDIT   mod_able/tick.py
-ADD    mod_able/tests/test_tick_perd.py::TickPerdTests.test_perd_subtable_keeps_period
-EDIT   mod_able/patch/spec_002_tick_daili_perd.md
-ok 4 / fail 0
-tests passed: test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok Ran 7 tests in 0.023s OK
-updated spec_002_tick_daili_perd.md
-index unchanged (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_002_tick_daili_perd_02.txt
-han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_able/output_mod_able.txt
 
