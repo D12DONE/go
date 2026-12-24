@@ -1,0 +1,24 @@
+NEW    mod_able/stock_relative.py
+ADD    mod_able/daily_calc.py::update_market_sectors
+EDIT   mod_able/tests/test_daily_calc.py
+EDIT   mod_able/tests/test_daily_calc.py
+ADD    mod_able/tests/test_daily_calc.py::MarketSectorTests
+EDIT   mod_able/patch/spec_005_stock_sector_market.md
+EDIT   mod_able/patch/spec_005_stock_sector_market.md
+ok 7 / fail 0
+tests passed: test_storage_roundtrip (mod_able.tests.test_daily_calc.StockSectorTests.test_storage_roundtrip) ... ok Ran 7 tests in 0.040s OK
+updated spec_005_stock_sector_market.md
+index updated (mod_able)
+
+test_only_valid_stocks (mod_able.tests.test_daily_calc.DailyInputTests.test_only_valid_stocks) ... ok
+test_top30_statistics (mod_able.tests.test_daily_calc.MarketSectorTests.test_top30_statistics) ... ok
+test_daily_statistics_are_frozen (mod_able.tests.test_daily_calc.MarketTests.test_daily_statistics_are_frozen) ... ok
+test_equal_weight_cross_section (mod_able.tests.test_daily_calc.SectorTests.test_equal_weight_cross_section) ... ok
+test_against_market_and_each_sector (mod_able.tests.test_daily_calc.StockRelativeTests.test_against_market_and_each_sector) ... ok
+test_active_by_date (mod_able.tests.test_daily_calc.StockSectorTests.test_active_by_date) ... ok
+test_storage_roundtrip (mod_able.tests.test_daily_calc.StockSectorTests.test_storage_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.040s
+
+OK
