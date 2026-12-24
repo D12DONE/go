@@ -1,0 +1,72 @@
+EDIT   mod_able/kable.py
+ADD    mod_able/kable.py::Kable._window_swing_points
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_two_nonconsecutive_candidates_are_returned
+FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_nonfinite_and_nonpositive_points_are_ignored
+FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_latest_three_returned_without_contiguous_group
+ADD    mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_wrong_input_shape_raises
+ADD    mod_able/tests/test_wave06_wave_table.py::Wave06Tests.test_find_waves_persistence_and_links
+DELETE mod_able/wave_algorithm.md
+NEW    mod_able/wave_algorithm.md
+EDIT   mod_able/patch/spec_004_wave.md
+EDIT   mod_able/patch/spec_004_wave.md
+ok 20 / fail 0
+tests passed: Ran 41 tests in 0.033s OK WAVE-01 time access tests: PASS
+updated spec_004_wave.md
+index unchanged (mod_able)
+
+test_time_access (mod_able.tests.test_wave01_time_access.Wave01TimeAccessTests.test_time_access) ... ok
+test_builds_three_low_high_low_candidates (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_builds_three_low_high_low_candidates) ... ok
+test_capacity_rows_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_capacity_rows_are_ignored) ... ok
+test_consecutive_highs_keep_highest (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_consecutive_highs_keep_highest) ... ok
+test_consecutive_lows_keep_lowest (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_consecutive_lows_keep_lowest) ... ok
+test_cv_amplitude_has_priority (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_cv_amplitude_has_priority) ... ok
+test_cv_width_is_secondary_priority (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_cv_width_is_secondary_priority) ... ok
+test_latest_group_wins_when_cv_values_tie (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_latest_group_wins_when_cv_values_tie) ... ok
+test_latest_three_returned_without_contiguous_group (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_latest_three_returned_without_contiguous_group) ... ok
+test_minute_scale_raises (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_minute_scale_raises) ... ok
+test_nonfinite_and_nonpositive_points_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_nonfinite_and_nonpositive_points_are_ignored) ... ok
+test_same_bar_high_and_low_are_both_used (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_same_bar_high_and_low_are_both_used) ... ok
+test_single_candidate_is_returned (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_single_candidate_is_returned) ... ok
+test_unavailable_or_pre_event_confirmation_is_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_unavailable_or_pre_event_confirmation_is_ignored) ... ok
+test_unknown_dati_points_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_unknown_dati_points_are_ignored) ... ok
+test_wrong_input_shape_raises (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_wrong_input_shape_raises) ... ok
+test_builds_consecutive_low_high_low_waves_and_shared_boundary (mod_able.tests.test_wave05_second_waves.Wave05SecondWaveTests.test_builds_consecutive_low_high_low_waves_and_shared_boundary) ... ok
+test_does_not_join_points_across_parent_waves (mod_able.tests.test_wave05_second_waves.Wave05SecondWaveTests.test_does_not_join_points_across_parent_waves) ... ok
+test_does_not_skip_intermediate_swing_points (mod_able.tests.test_wave05_second_waves.Wave05SecondWaveTests.test_does_not_skip_intermediate_swing_points) ... ok
+test_confirmation_stays_inside_parent_and_after_event (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_confirmation_stays_inside_parent_and_after_event) ... ok
+test_each_parent_is_scanned_independently (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_each_parent_is_scanned_independently) ... ok
+test_invalid_parent_shape_is_rejected (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_invalid_parent_shape_is_rejected) ... ok
+test_parent_width_50_is_ignored_and_51_is_processed (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_parent_width_50_is_ignored_and_51_is_processed) ... ok
+test_window_max_caps_large_parent (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_window_max_caps_large_parent) ... ok
+test_window_min_must_be_at_least_five (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_window_min_must_be_at_least_five) ... ok
+test_child_confirm_not_before_parent (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_child_confirm_not_before_parent) ... ok
+test_find_waves_persistence_and_links (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_find_waves_persistence_and_links) ... ok
+test_schema_and_unknown_defaults (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_schema_and_unknown_defaults) ... ok
+test_third_level_removed_bound_kept (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_third_level_removed_bound_kept) ... ok
+test_default_window_is_80_and_confirmation_is_not_backdated (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_default_window_is_80_and_confirmation_is_not_backdated) ... ok
+test_equal_price_plateau_keeps_earliest_point (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_equal_price_plateau_keeps_earliest_point) ... ok
+test_local_high_low_and_confirmation_coordinate (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_local_high_low_and_confirmation_coordinate) ... ok
+test_minute_data_is_rejected (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_minute_data_is_rejected) ... ok
+test_noncontiguous_equal_extreme_keeps_earliest_in_window (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_noncontiguous_equal_extreme_keeps_earliest_in_window) ... ok
+test_nonfinite_window_is_not_a_candidate (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_nonfinite_window_is_not_a_candidate) ... ok
+test_nonpositive_price_window_is_not_a_candidate (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_nonpositive_price_window_is_not_a_candidate) ... ok
+test_reverse_physical_storage_produces_same_result (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_reverse_physical_storage_produces_same_result) ... ok
+test_same_bar_can_be_both_high_and_low (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_same_bar_can_be_both_high_and_low) ... ok
+test_short_history_returns_empty_array (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_short_history_returns_empty_array) ... ok
+test_unused_capacity_is_ignored (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_unused_capacity_is_ignored) ... ok
+test_window_sizes_must_be_positive_integers (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_window_sizes_must_be_positive_integers) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 0.033s
+
+OK
+WAVE-01 time access tests: PASS

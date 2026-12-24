@@ -3,6 +3,50 @@ The default interactive shell is now zsh.
 To update your account to use zsh, please run `chsh -s /bin/zsh`.
 For more details, please visit https://support.apple.com/kb/HT208050.
 han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_004_wave_04.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_004_wave_04.patch
+EDIT   mod_able/kable.py
+ADD    mod_able/kable.py::Kable._window_swing_points
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+EDIT   mod_able/kable.py
+FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_two_nonconsecutive_candidates_are_returned
+FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_nonfinite_and_nonpositive_points_are_ignored
+FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_latest_three_returned_without_contiguous_group
+ADD    mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_wrong_input_shape_raises
+ADD    mod_able/tests/test_wave06_wave_table.py::Wave06Tests.test_find_waves_persistence_and_links
+DELETE mod_able/wave_algorithm.md
+NEW    mod_able/wave_algorithm.md
+EDIT   mod_able/patch/spec_004_wave.md
+EDIT   mod_able/patch/spec_004_wave.md
+ok 20 / fail 0
+tests passed: Ran 41 tests in 0.033s OK WAVE-01 time access tests: PASS
+updated spec_004_wave.md
+index unchanged (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_004_wave_04.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_004_wave_05.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_004_wave_05.patch
+ADD    mod_able/kable.py::Kable.getKableData
+NEW    mod_able/tests/test_wave07_asof.py
+EDIT   mod_able/patch/spec_004_wave.md
+ok 3 / fail 0
+tests passed: Ran 42 tests in 0.035s OK WAVE-01 time access tests: PASS
+updated spec_004_wave.md
+index unchanged (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_004_wave_05.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ python3 -m unittest discover -s mod_able/tests -t . -v
 test_each_module_can_be_imported_first (mod_able.tests.test_able04_structures.ImportOrderTests.test_each_module_can_be_imported_first) ... ok
 test_find_bound (mod_able.tests.test_able04_structures.StructureTests.test_find_bound) ... ok
@@ -54,6 +98,8 @@ test_unused_capacity_is_ignored (mod_able.tests.test_wave02_swing_points.SwingPo
 test_window_sizes_must_be_positive_integers (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_window_sizes_must_be_positive_integers) ... ok
 test_builds_three_low_high_low_candidates (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_builds_three_low_high_low_candidates) ... ok
 test_capacity_rows_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_capacity_rows_are_ignored) ... ok
+test_consecutive_highs_keep_highest (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_consecutive_highs_keep_highest) ... ok
+test_consecutive_lows_keep_lowest (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_consecutive_lows_keep_lowest) ... ok
 test_cv_amplitude_has_priority (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_cv_amplitude_has_priority) ... ok
 test_cv_width_is_secondary_priority (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_cv_width_is_secondary_priority) ... ok
 test_latest_group_wins_when_cv_values_tie (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_latest_group_wins_when_cv_values_tie) ... ok
@@ -62,9 +108,8 @@ group) ... ok
 test_minute_scale_raises (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_minute_scale_raises) ... ok
 test_nonfinite_and_nonpositive_points_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_nonfinite_and_nonpositive_points_are_ignore
 d) ... ok
+test_same_bar_high_and_low_are_both_used (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_same_bar_high_and_low_are_both_used) ... ok
 test_single_candidate_is_returned (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_single_candidate_is_returned) ... ok
-test_two_nonconsecutive_candidates_are_returned (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_two_nonconsecutive_candidates_are_returned) .
-.. ok
 test_unavailable_or_pre_event_confirmation_is_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_unavailable_or_pre_event_confirmation_i
 s_ignored) ... ok
 test_unknown_dati_points_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_unknown_dati_points_are_ignored) ... ok
@@ -83,27 +128,15 @@ ow_waves_and_shared_boundary) ... ok
 test_does_not_join_points_across_parent_waves (mod_able.tests.test_wave05_second_waves.Wave05SecondWaveTests.test_does_not_join_points_across_parent_waves) ...
 ok
 test_does_not_skip_intermediate_swing_points (mod_able.tests.test_wave05_second_waves.Wave05SecondWaveTests.test_does_not_skip_intermediate_swing_points) ... ok
+test_child_confirm_not_before_parent (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_child_confirm_not_before_parent) ... ok
 test_find_waves_persistence_and_links (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_find_waves_persistence_and_links) ... ok
 test_schema_and_unknown_defaults (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_schema_and_unknown_defaults) ... ok
 test_third_level_removed_bound_kept (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_third_level_removed_bound_kept) ... ok
+test_replay_only_sees_history (mod_able.tests.test_wave07_asof.AsofTests.test_replay_only_sees_history) ... ok
 
 ----------------------------------------------------------------------
-Ran 68 tests in 0.775s
+Ran 72 tests in 0.759s
 
 OK
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_004_wave_03.patch
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_004_wave_03.patch
-NEW    mod_able/wave_algorithm.md
-EDIT   mod_able/patch/spec_004_wave.md
-EDIT   mod_able/patch/spec_004_wave.md
-ok 3 / fail 0
-tests passed: Ran 38 tests in 0.031s OK WAVE-01 time access tests: PASS
-updated spec_004_wave.md
-index unchanged (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_004_wave_03.txt
-han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_able/output_mod_able.txt
 
