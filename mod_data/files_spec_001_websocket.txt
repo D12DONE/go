@@ -1,0 +1,278 @@
+=== MAP mod_data/websocket_server.py (174 lines, too large: ask with NEED)
+mod_data/websocket_server.py::WebSocketHub L21-174
+mod_data/websocket_server.py::WebSocketHub.__init__ L22-31
+mod_data/websocket_server.py::WebSocketHub.start L33-34
+mod_data/websocket_server.py::WebSocketHub.bound_port L36-43 Actual listening port (useful when configured with port 0);
+mod_data/websocket_server.py::WebSocketHub.stop L45-49
+mod_data/websocket_server.py::WebSocketHub._send_event L51-59
+mod_data/websocket_server.py::WebSocketHub._close_quietly L61-66
+mod_data/websocket_server.py::WebSocketHub.publish_resource L68-75 Send a data event to every connection subscribed to (task, r
+mod_data/websocket_server.py::WebSocketHub.task_offline L77-89 Tell subscribers a task went offline and drop their subscrip
+mod_data/websocket_server.py::WebSocketHub._handler L91-116
+mod_data/websocket_server.py::WebSocketHub._dispatch L118-131
+mod_data/websocket_server.py::WebSocketHub._dispatch_resource L133-153
+mod_data/websocket_server.py::WebSocketHub._dispatch_admin L155-174
+
+=== mod_data/client.py (57 lines)
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+
+from .client_lib import decode_text, http_base_from_ws, http_get, join_url
+
+from websockets.asyncio.client import connect
+
+
+async def request(uri: str, payload: dict, timeout: float = 10.0) -> str:
+    """Send one JSON request and return the raw text response; bounded by *timeout* seconds."""
+    async def exchange() -> str:
+        async with connect(uri, open_timeout=timeout, max_size=2**26) as websocket:
+            await websocket.send(json.dumps(payload))
+            return await websocket.recv()
+
+    return await asyncio.wait_for(exchange(), timeout)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="mod_data WebSocket test client")
+    parser.add_argument("--uri", default="ws://127.0.0.1:8765")
+    parser.add_argument("--task", default="sina_stock")
+    parser.add_argument("--action", choices=["get", "ping", "tasks", "deploy", "undeploy", "config"], default="get")
+    parser.add_argument("--resource", default="/realtime/csv", help="task resource for --action get")
+    parser.add_argument("--http-base", help="HTTP address of the data server, e.g. http://127.0.0.1:8790 "
+                        "(default: the host of --uri on port 80)")
+    parser.add_argument("--decode", action="store_true",
+                        help="download/decode the data and print a short summary")
+    parser.add_argument("--timeout", type=float, default=10.0)
+    args = parser.parse_args()
+    payload = {"action": args.action}
+    if args.action == "get" and args.resource:
+        payload.update(task=args.task, resource=args.resource)
+    elif args.action in {"deploy", "undeploy", "config"}:
+        payload["task"] = args.task
+    reply = asyncio.run(request(args.uri, payload, args.timeout))
+    if not args.decode:
+        print(reply)
+        return
+    message = json.loads(reply)
+    urls = message.get("urls") if message.get("ok") else None
+    if urls and "csv" in urls:
+        uri = urls["csv"]
+        url = join_url(args.http_base or http_base_from_ws(args.uri), uri)
+        lines = decode_text(uri, http_get(url, args.timeout)).splitlines()
+        print(f"timestamp={message.get('timestamp')} rows={max(len(lines) - 1, 0)}")
+        for line in lines[:4]:
+            print(line)
+    else:
+        print(reply)
+
+
+if __name__ == "__main__":
+    main()
+
+=== mod_data/tests/test_websocket.py (77 lines)
+import json
+import unittest
+
+from websockets.asyncio.client import connect
+
+from mod_data.client import request
+from mod_data.websocket_server import PROTOCOL_VERSION, WebSocketHub
+
+
+class WebSocketBasicTests(unittest.IsolatedAsyncioTestCase):
+    """Stage 1: connection, ping and lifecycle of the WebSocket hub (no tasks)."""
+
+    async def asyncSetUp(self):
+        self.hub = WebSocketHub("127.0.0.1", 0)
+        await self.hub.start()
+        self.addAsyncCleanup(self.hub.stop)
+        self.uri = f"ws://127.0.0.1:{self.hub.bound_port}"
+
+    async def test_bound_port_lifecycle(self):
+        self.assertIsNone(WebSocketHub("127.0.0.1", 0).bound_port)
+        self.assertGreater(self.hub.bound_port, 0)
+
+    async def test_ping_via_client(self):
+        reply = json.loads(await request(self.uri, {"action": "ping"}, timeout=5))
+        self.assertEqual(reply, {"ok": True, "action": "pong", "v": PROTOCOL_VERSION})
+
+    async def test_bad_requests_keep_connection_usable(self):
+        async with connect(self.uri) as websocket:
+            await websocket.send("not json")
+            bad_json = json.loads(await websocket.recv())
+            self.assertFalse(bad_json["ok"])
+            self.assertEqual(bad_json["v"], PROTOCOL_VERSION)
+
+            await websocket.send(json.dumps({"action": "nope"}))
+            unknown = json.loads(await websocket.recv())
+            self.assertFalse(unknown["ok"])
+            self.assertIn("unsupported action", unknown["error"])
+
+            await websocket.send(json.dumps({"action": "get", "task": "missing"}))
+            missing = json.loads(await websocket.recv())
+            self.assertFalse(missing["ok"])
+
+            await websocket.send(json.dumps({"action": "ping"}))
+            self.assertTrue(json.loads(await websocket.recv())["ok"])
+
+    async def test_multiple_pings_on_one_connection(self):
+        async with connect(self.uri) as websocket:
+            for _ in range(3):
+                await websocket.send(json.dumps({"action": "ping"}))
+                self.assertEqual(json.loads(await websocket.recv())["action"], "pong")
+
+
+class WebSocketStopTests(unittest.IsolatedAsyncioTestCase):
+    async def test_stop_releases_listener(self):
+        hub = WebSocketHub("127.0.0.1", 0)
+        await hub.start()
+        port = hub.bound_port
+        await hub.stop()
+        self.assertIsNone(hub.bound_port)
+        with self.assertRaises(OSError):
+            await request(f"ws://127.0.0.1:{port}", {"action": "ping"}, timeout=3)
+
+        # The same port can be bound again after a clean stop.
+        again = WebSocketHub("127.0.0.1", port)
+        await again.start()
+        self.addAsyncCleanup(again.stop)
+        self.assertEqual(again.bound_port, port)
+
+    async def test_stop_is_idempotent(self):
+        hub = WebSocketHub("127.0.0.1", 0)
+        await hub.start()
+        await hub.stop()
+        await hub.stop()
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+=== mod_data/tests/test_admin_protocol.py (105 lines)
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from websockets.asyncio.client import connect
+
+from mod_data.registry import TaskRegistry
+from mod_data.websocket_server import PROTOCOL_VERSION, WebSocketHub
+
+
+async def call(websocket, **message):
+    await websocket.send(json.dumps(message))
+    return json.loads(await websocket.recv())
+
+
+class AdminProtocolTests(unittest.IsolatedAsyncioTestCase):
+    """Stage 2: task management over JSON messages on one reused connection."""
+
+    async def asyncSetUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "mod_data" / "tasks"
+        (self.root / "demo").mkdir(parents=True)
+        (self.root / "demo" / "task.toml").write_text(
+            '[task]\ndescription = "demo task"\ninterval = 2.5\n', encoding="utf-8")
+        self.hub = WebSocketHub("127.0.0.1", 0, TaskRegistry(self.root))
+        await self.hub.start()
+        self.addAsyncCleanup(self.hub.stop)
+        self.uri = f"ws://127.0.0.1:{self.hub.bound_port}"
+
+    async def test_full_lifecycle_on_one_connection(self):
+        async with connect(self.uri) as ws:
+            reply = await call(ws, action="tasks")
+            self.assertTrue(reply["ok"])
+            self.assertEqual(list(reply["tasks"]), ["demo"])
+            self.assertFalse(reply["tasks"]["demo"]["online"])
+
+            reply = await call(ws, action="deploy", task="demo")
+            self.assertTrue(reply["ok"])
+            self.assertEqual(reply["task"], "demo")
+            self.assertEqual(reply["config"]["directory"], "mod_data/tasks/demo")
+            self.assertEqual(reply["config"]["interval"], 2.5)
+            self.assertEqual(reply["v"], PROTOCOL_VERSION)
+
+            reply = await call(ws, action="config", task="demo")
+            self.assertTrue(reply["online"])
+
+            self.assertTrue((await call(ws, action="tasks"))["tasks"]["demo"]["online"])
+
+            reply = await call(ws, action="undeploy", task="demo")
+            self.assertEqual((reply["ok"], reply["task"]), (True, "demo"))
+
+            reply = await call(ws, action="config", task="demo")
+            self.assertTrue(reply["ok"])
+            self.assertFalse(reply["online"])
+
+            self.assertEqual((await call(ws, action="ping"))["action"], "pong")
+
+    async def test_errors_keep_connection_usable(self):
+        async with connect(self.uri) as ws:
+            self.assertFalse((await call(ws, action="deploy", task="ghost"))["ok"])
+            self.assertFalse((await call(ws, action="deploy", task="../etc"))["ok"])
+            self.assertFalse((await call(ws, action="deploy"))["ok"])
+            self.assertFalse((await call(ws, action="undeploy", task="demo"))["ok"])
+            self.assertTrue((await call(ws, action="deploy", task="demo"))["ok"])
+            duplicate = await call(ws, action="deploy", task="demo")
+            self.assertFalse(duplicate["ok"])
+            self.assertIn("already deployed", duplicate["error"])
+            self.assertTrue((await call(ws, action="ping"))["ok"])
+
+    async def test_online_state_is_shared_between_connections(self):
+        async with connect(self.uri) as first, connect(self.uri) as second:
+            await call(first, action="deploy", task="demo")
+            self.assertTrue((await call(second, action="config", task="demo"))["online"])
+
+    async def test_request_id_is_echoed(self):
+        async with connect(self.uri) as ws:
+            ok = await call(ws, id=7, action="ping")
+            self.assertEqual(ok["id"], 7)
+            err = await call(ws, id="abc", action="deploy", task="ghost")
+            self.assertEqual((err["ok"], err["id"]), (False, "abc"))
+
+    async def test_non_object_request_rejected(self):
+        async with connect(self.uri) as ws:
+            await ws.send("[1, 2]")
+            reply = json.loads(await ws.recv())
+            self.assertFalse(reply["ok"])
+            self.assertIn("JSON object", reply["error"])
+            self.assertTrue((await call(ws, action="ping"))["ok"])
+
+
+class AdminDisabledTests(unittest.IsolatedAsyncioTestCase):
+    async def test_hub_without_registry_reports_disabled(self):
+        hub = WebSocketHub("127.0.0.1", 0)
+        await hub.start()
+        self.addAsyncCleanup(hub.stop)
+        async with connect(f"ws://127.0.0.1:{hub.bound_port}") as ws:
+            reply = await call(ws, action="tasks")
+            self.assertFalse(reply["ok"])
+            self.assertIn("not enabled", reply["error"])
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+=== MAP mod_data/tests/test_resource_protocol.py (198 lines, too large: ask with NEED)
+mod_data/tests/test_resource_protocol.py::call L34-36
+mod_data/tests/test_resource_protocol.py::silence L39-45 Assert that nothing arrives within *timeout* seconds.
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests L48-194 Stage 5: get/subscribe/unsubscribe with ``resource`` against
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.asyncSetUp L51-68
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests._unload_modules L70-73
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.publish L75-76
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.test_get_resource L78-83
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.test_get_errors L85-102
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.test_resource_requests_need_a_task_host L104-111
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.test_request_without_resource_is_rejected L113-119
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.test_subscribe_then_receive_pushes L121-130
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.test_failed_subscribe_registers_nothing L132-137
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.test_every_subscriber_receives_the_push L139-146
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.test_unsubscribe_one_resource_and_all L148-161
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.test_undeploy_notifies_subscribers_and_drops_subscriptions L163-171
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.test_closed_connection_is_forgotten L173-182
+mod_data/tests/test_resource_protocol.py::ResourceProtocolTests.test_client_library_helpers L184-194

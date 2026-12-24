@@ -1,0 +1,266 @@
+=== mod_data/tests/test_bin2npy.py (L1-166)
+import contextlib
+import io
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from mod_data.tasks.sina_stock import bin2npy, binfmt
+from mod_data.tasks.sina_stock.binstore import BinStore
+
+FIELD_MAP = {"code": "code", "price": "trade", "zd": "pricechange", "zf": "changepercent",
+             "buy": "buy", "sell": "sell", "yest": "settlement", "open": "open", "high": "high",
+             "low": "low", "vol": "volume", "amt": "amount", "time": "ticktime", "hs": "turnoverratio"}
+
+SAMPLE = {"symbol": "sh601880", "code": "601880", "name": "辽港股份", "trade": "1.410",
+          "pricechange": -0.02, "changepercent": -1.399, "buy": "1.410", "sell": "1.420",
+          "settlement": "1.430", "open": "1.430", "high": "1.440", "low": "1.410",
+          "volume": 73754492, "amount": 104783637, "ticktime": "13:25:24", "per": 25.73,
+          "pb": 0.81, "mktcap": 3323619.177033, "nmc": 2596240.221174, "turnoverratio": 0.40056}
+
+
+def record(code, ticktime, amount, **extra):
+    item = dict(SAMPLE, code=code, ticktime=ticktime, amount=amount)
+    item.update(extra)
+    return item
+
+
+def cycle(*records):
+    rows, _ = binfmt.encode_records(records, FIELD_MAP)
+    return rows
+
+
+class Bin2NpyTests(unittest.TestCase):
+    DAY = "20261209"
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.data = self.tmp / "data"
+        self.out = self.tmp / "npy"
+        self.store = BinStore(self.data, "sina_stock")
+        for tick, amount in (("10:00:00", 100), ("10:00:03", 200), ("10:00:06", 300)):
+            self.store.append(self.DAY, cycle(record("600570", tick, amount, trade="1.41"),
+                                              record("000001", tick, amount * 2, trade="9.99"),
+                                              record("300750", tick, amount * 3)))
+        self.bin = self.store.bin_path(self.DAY)
+
+    def load(self, code, day=None):
+        return np.load(bin2npy.npy_path(self.out, code, day or self.DAY), allow_pickle=False)
+
+    def test_every_stock_gets_its_own_float64_file(self):
+        summary = bin2npy.extract(self.bin, self.out)
+        self.assertEqual((summary["rows"], summary["stocks"], summary["written"], summary["ignored_bytes"]),
+                         (9, 3, 3, 0))
+        self.assertTrue((self.out / "600570" / "600570-20261209.npy").is_file())
+        self.assertTrue((self.out / "000001" / "000001-20261209.npy").is_file())   # code padded to 6 digits
+        self.assertTrue((self.out / "300750" / "300750-20261209.npy").is_file())
+        array = self.load(600570)
+        self.assertEqual(array.dtype.names, binfmt.NAMES)
+        self.assertTrue(all(array.dtype[name] == np.float64 for name in binfmt.NAMES))
+        self.assertEqual(array["dura"].tolist(), [1800.0, 1803.0, 1806.0])        # time order kept
+        self.assertEqual(array["amt"].tolist(), [100.0, 200.0, 300.0])            # scale restored
+        self.assertEqual(array["price"].tolist(), [1.41, 1.41, 1.41])
+        self.assertEqual(self.load(1)["price"].tolist(), [9.99, 9.99, 9.99])
+
+    def test_result_equals_what_the_index_based_reader_returns(self):
+        bin2npy.extract(self.bin, self.out)
+        for code in (600570, 1, 300750):
+            expected = binfmt.decode_float64(self.store.read_stock(self.DAY, code))
+            np.testing.assert_array_equal(self.load(code), expected)
+
+    def test_only_requested_codes_are_written(self):
+        summary = bin2npy.extract(self.bin, self.out, codes=[600570, 999999])
+        self.assertEqual((summary["stocks"], summary["written"]), (1, 1))
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["600570"])
+
+    def test_date_comes_from_the_file_name_or_the_option(self):
+        self.assertEqual(bin2npy.date_from_name("/x/sina_stock_20261209.bin"), "20261209")
+        with self.assertRaises(ValueError):
+            bin2npy.date_from_name("/x/quotes.bin")
+        renamed = self.tmp / "quotes.bin"
+        renamed.write_bytes(self.bin.read_bytes())
+        with self.assertRaises(ValueError):
+            bin2npy.extract(renamed, self.out)
+        bin2npy.extract(renamed, self.out, day="20250102")
+        self.assertTrue((self.out / "600570" / "600570-20250102.npy").is_file())
+
+    def test_partial_trailing_record_is_ignored(self):
+        with self.bin.open("ab") as stream:
+            stream.write(b"\x01\x02\x03")
+        summary = bin2npy.extract(self.bin, self.out)
+        self.assertEqual((summary["rows"], summary["ignored_bytes"], summary["written"]), (9, 3, 3))
+        self.assertEqual(len(self.load(600570)), 3)
+
+    def test_empty_file_writes_nothing(self):
+        empty = self.tmp / "sina_stock_20261210.bin"
+        empty.write_bytes(b"")
+        summary = bin2npy.extract(empty, self.out)
+        self.assertEqual((summary["rows"], summary["written"]), (0, 0))
+        self.assertFalse(self.out.exists())
+
+    def test_existing_files_are_replaced_and_no_temp_files_remain(self):
+        target = bin2npy.npy_path(self.out, 600570, self.DAY)
+        target.parent.mkdir(parents=True)
+        np.save(target, np.zeros(1))
+        bin2npy.extract(self.bin, self.out)
+        self.assertEqual(len(self.load(600570)), 3)
+        self.assertEqual([p for p in self.out.rglob("*") if p.suffix == ".tmp"], [])
+
+    def test_many_rows(self):
+        store = BinStore(self.tmp / "big", "sina_stock")
+        for step in range(30):
+            store.append("20261211", cycle(*[record(f"{600000 + n}", "10:00:00", 1000 * (step + 1) + n)
+                                             for n in range(100)]))
+        summary = bin2npy.extract(store.bin_path("20261211"), self.tmp / "bignpy")
+        self.assertEqual((summary["rows"], summary["written"]), (3000, 100))
+        array = np.load(bin2npy.npy_path(self.tmp / "bignpy", 600042, "20261211"))
+        self.assertEqual(len(array), 30)
+        self.assertEqual(array["amt"][:2].tolist(), [1042.0, 2042.0])
+
+
+class Bin2NpyCommandLineTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        store = BinStore(self.tmp / "data", "sina_stock")
+        store.append("20261209", cycle(record("600570", "10:00:00", 100), record("000001", "10:00:00", 200)))
+        self.bin = store.bin_path("20261209")
+
+    def run_main(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = bin2npy.main([str(a) for a in args])
+        return code, out.getvalue(), err.getvalue()
+
+    def test_command_line_run(self):
+        code, out, err = self.run_main(self.bin, "--out", self.tmp / "npy")
+        self.assertEqual(code, 0)
+        self.assertIn("2 records scanned, 2 stocks written", out)
+        self.assertTrue((self.tmp / "npy" / "600570" / "600570-20261209.npy").is_file())
+
+    def test_codes_option(self):
+        code, out, err = self.run_main(self.bin, "--out", self.tmp / "npy", "--codes", "000001, 999999")
+        self.assertEqual(code, 0)
+        self.assertEqual(sorted(p.name for p in (self.tmp / "npy").iterdir()), ["000001"])
+
+    def test_errors_give_exit_code_2(self):
+        for args in ((self.tmp / "missing.bin",), (self.bin, "--codes", "12a"), (self.bin, "--date", "2026")):
+            with self.subTest(args=args):
+                code, out, err = self.run_main(*args, "--out", self.tmp / "npy")
+                self.assertEqual(code, 2)
+                self.assertIn("error:", err)
+
+    def test_partial_record_warning(self):
+        with self.bin.open("ab") as stream:
+            stream.write(b"\x00")
+        code, out, err = self.run_main(self.bin, "--out", self.tmp / "npy")
+        self.assertEqual(code, 0)
+        self.assertIn("ignored 1 trailing bytes", err)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+=== mod_data/tests/test_stock_resource.py (L1-97)
+import unittest
+from datetime import datetime
+
+import numpy as np
+
+from mod_data.tasks.sina_stock import binfmt
+from mod_data.tasks.sina_stock.task import Task
+from mod_data.tests.test_sina_task import SinaTaskTestCase
+
+HEADER = "code,dura,price,yest,open,high,low,vol,amt,zd,zf,hs,buy,sell,time"
+
+
+def record(code, ticktime, amount):
+    return {"code": code, "ticktime": ticktime, "trade": "1.41", "volume": 100, "amount": amount}
+
+
+class StockResourceTests(SinaTaskTestCase):
+    """/<code>/<date> and /<code>/<date>/csv (stage 10B). Fake code 601000 = Shanghai page 1, record 0."""
+    task_toml_edits = {"persist_bin = false": "persist_bin = true"}
+
+    def today(self):
+        return datetime.now().strftime("%Y%m%d")
+
+    async def get(self, resource):
+        return await self.task.handle({"action": "get", "resource": resource})
+
+    def stock_dir(self, code="601000"):
+        return self.data_dir / "npy" / code
+
+    async def two_cycles(self):
+        self.assertTrue(await self.task.run_cycle())
+        self.fake.amount = 2000
+        self.assertTrue(await self.task.run_cycle())
+
+    async def test_npy_resource_extracts_one_stock(self):
+        await self.two_cycles()
+        day = self.today()
+        reply = await self.get(f"/601000/{day}")
+        self.assertEqual((reply["code"], reply["date"], reply["count"]), ("601000", day, 2))
+        self.assertEqual(reply["urls"], {"npy": f"/data/npy/601000/601000-{day}.npy"})
+        array = np.load(self.stock_dir() / f"601000-{day}.npy", allow_pickle=False)
+        self.assertEqual(array.dtype.names, binfmt.NAMES)
+        self.assertEqual(array["dura"].tolist(), [1800.0, 1800.0])
+        self.assertEqual(array["amt"].tolist(), [1000.0, 2000.0])
+
+    async def test_csv_resource_restores_time_from_dura(self):
+        await self.two_cycles()
+        day = self.today()
+        reply = await self.get(f"/601000/{day}/csv")
+        self.assertEqual(reply["urls"], {"csv": f"/data/npy/601000/601000-{day}.csv"})
+        self.assertEqual(reply["count"], 2)
+        lines = (self.stock_dir() / f"601000-{day}.csv").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(lines[0], HEADER)
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(lines[1], "601000,1800,1.41,0.00,0.00,0.00,0.00,100,1000.00,0.00,0.00,0.00,0.00,0.00,10:00:00")
+        self.assertIn(",2000.00,", lines[2])
+
+    async def test_todays_file_is_regenerated_on_every_request(self):
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual((await self.get(f"/601000/{self.today()}"))["count"], 1)
+        self.fake.amount = 2000
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual((await self.get(f"/601000/{self.today()}"))["count"], 2)
+
+    async def test_past_day_file_is_returned_as_it_is(self):
+        field_map = self.task._field_map
+        store = self.task.store
+        store.append("20200102", binfmt.encode_records([record("600570", "10:00:00", 100)], field_map)[0])
+        first = await self.get("/600570/20200102")
+        self.assertEqual(first["count"], 1)
+        store.append("20200102", binfmt.encode_records([record("600570", "10:00:03", 200)], field_map)[0])
+        self.assertEqual((await self.get("/600570/20200102"))["count"], 1)       # not regenerated
+        csv_reply = await self.get("/600570/20200102/csv")                        # CSV built from the NPY
+        self.assertEqual(csv_reply["count"], 1)
+        text = (self.data_dir / "npy" / "600570" / "600570-20200102.csv").read_text(encoding="utf-8")
+        self.assertEqual(len(text.splitlines()), 2)
+
+    async def test_bad_requests(self):
+        await self.two_cycles()
+        cases = ((f"/000000/{self.today()}", "invalid stock code"), ("/601000/20261340", "invalid date"),
+                 ("/601000/20200101", "no data for 601000"), ("/601000", "unsupported resource"))
+        for resource, text in cases:
+            with self.subTest(resource=resource):
+                with self.assertRaisesRegex(ValueError, text):
+                    await self.get(resource)
+
+    async def test_needs_persist(self):
+        info = type(self.info)(name="x", directory="d", path=self.dir,
+                               settings={**self.info.settings, "persist_bin": False})
+        task = Task(info, self.services)
+        task.prepare()
+        with self.assertRaisesRegex(ValueError, "persist_bin is disabled"):
+            await task.handle({"action": "get", "resource": f"/601000/{self.today()}"})
+
+
+if __name__ == "__main__":
+    unittest.main()
