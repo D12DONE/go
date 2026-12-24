@@ -1,0 +1,20 @@
+NEW    mod_data/patch/spec_017_datar.md
+NEW    mod_data/datar.py
+NEW    mod_data/tests/test_datar.py
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+ok 5 / fail 0
+tests passed: test_slow_caller_gets_only_the_newest (mod_data.tests.test_datar.DataReceiverTests.test_slow_caller_gets_only_the_newest) ... ok Ran 5 tests in 0.397s OK
+updated spec_017_datar.md
+index updated (mod_data)
+
+test_current_data_then_next_push (mod_data.tests.test_datar.DataReceiverTests.test_current_data_then_next_push) ... ok
+test_offline_raises_and_the_next_call_resubscribes (mod_data.tests.test_datar.DataReceiverTests.test_offline_raises_and_the_next_call_resubscribes) ... ok
+test_remote_server_uses_http (mod_data.tests.test_datar.DataReceiverTests.test_remote_server_uses_http) ... ok
+test_server_stop_raises (mod_data.tests.test_datar.DataReceiverTests.test_server_stop_raises) ... ok
+test_slow_caller_gets_only_the_newest (mod_data.tests.test_datar.DataReceiverTests.test_slow_caller_gets_only_the_newest) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.397s
+
+OK
