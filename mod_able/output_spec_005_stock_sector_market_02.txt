@@ -1,0 +1,19 @@
+EDIT   mod_able/market.py
+EDIT   mod_able/market.py
+ADD    mod_able/daily_calc.py::daily_input
+ADD    mod_able/tests/test_daily_calc.py::DailyInputTests
+EDIT   mod_able/tests/test_daily_calc.py
+ok 5 / fail 0
+tests passed: test_storage_roundtrip (mod_able.tests.test_daily_calc.StockSectorTests.test_storage_roundtrip) ... ok Ran 4 tests in 0.028s OK
+updated spec_005_stock_sector_market.md
+index unchanged (mod_able)
+
+test_only_valid_stocks (mod_able.tests.test_daily_calc.DailyInputTests.test_only_valid_stocks) ... ok
+test_daily_statistics_are_frozen (mod_able.tests.test_daily_calc.MarketTests.test_daily_statistics_are_frozen) ... ok
+test_active_by_date (mod_able.tests.test_daily_calc.StockSectorTests.test_active_by_date) ... ok
+test_storage_roundtrip (mod_able.tests.test_daily_calc.StockSectorTests.test_storage_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.028s
+
+OK

@@ -4,47 +4,33 @@ To update your account to use zsh, please run `chsh -s /bin/zsh`.
 For more details, please visit https://support.apple.com/kb/HT208050.
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_004_wave_04.patch
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_005_stock_sector_market_01.patch
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_004_wave_04.patch
-EDIT   mod_able/kable.py
-ADD    mod_able/kable.py::Kable._window_swing_points
-EDIT   mod_able/kable.py
-EDIT   mod_able/kable.py
-EDIT   mod_able/kable.py
-EDIT   mod_able/kable.py
-EDIT   mod_able/kable.py
-EDIT   mod_able/kable.py
-EDIT   mod_able/kable.py
-EDIT   mod_able/kable.py
-EDIT   mod_able/kable.py
-FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_two_nonconsecutive_candidates_are_returned
-FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_nonfinite_and_nonpositive_points_are_ignored
-FUNC   mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_latest_three_returned_without_contiguous_group
-ADD    mod_able/tests/test_wave03_first_waves.py::Wave03FirstWavesTests.test_wrong_input_shape_raises
-ADD    mod_able/tests/test_wave06_wave_table.py::Wave06Tests.test_find_waves_persistence_and_links
-DELETE mod_able/wave_algorithm.md
-NEW    mod_able/wave_algorithm.md
-EDIT   mod_able/patch/spec_004_wave.md
-EDIT   mod_able/patch/spec_004_wave.md
-ok 20 / fail 0
-tests passed: Ran 41 tests in 0.033s OK WAVE-01 time access tests: PASS
-updated spec_004_wave.md
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_005_stock_sector_market_01.patch
+NEW    mod_able/daily_calc.py
+ADD    mod_able/sector.py::StockSector._valid_where
+NEW    mod_able/tests/test_daily_calc.py
+EDIT   mod_able/patch/spec_005_stock_sector_market.md
+EDIT   mod_able/patch/spec_005_stock_sector_market.md
+ok 5 / fail 0
+tests passed: test_storage_roundtrip (mod_able.tests.test_daily_calc.StockSectorTests.test_storage_roundtrip) ... ok Ran 3 tests in 0.037s OK
+updated spec_005_stock_sector_market.md
 index unchanged (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_004_wave_04.txt
+log: /var/tmp/git/od.go/mod_able/output_spec_005_stock_sector_market_01.txt
 han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_005_stock_sector_market_02.patch
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_004_wave_05.patch
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_004_wave_05.patch
-ADD    mod_able/kable.py::Kable.getKableData
-NEW    mod_able/tests/test_wave07_asof.py
-EDIT   mod_able/patch/spec_004_wave.md
-ok 3 / fail 0
-tests passed: Ran 42 tests in 0.035s OK WAVE-01 time access tests: PASS
-updated spec_004_wave.md
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_005_stock_sector_market_02.patch
+EDIT   mod_able/market.py
+EDIT   mod_able/market.py
+ADD    mod_able/daily_calc.py::daily_input
+ADD    mod_able/tests/test_daily_calc.py::DailyInputTests
+EDIT   mod_able/tests/test_daily_calc.py
+ok 5 / fail 0
+tests passed: test_storage_roundtrip (mod_able.tests.test_daily_calc.StockSectorTests.test_storage_roundtrip) ... ok Ran 4 tests in 0.028s OK
+updated spec_005_stock_sector_market.md
 index unchanged (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_004_wave_05.txt
+log: /var/tmp/git/od.go/mod_able/output_spec_005_stock_sector_market_02.txt
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ python3 -m unittest discover -s mod_able/tests -t . -v
@@ -58,6 +44,10 @@ test_snapshot_is_dispatched_by_code (mod_able.tests.test_commander.CommanderTest
 test_tick_amount_method_is_removed (mod_able.tests.test_commander.CommanderTests.test_tick_amount_method_is_removed) ... ok
 test_default_file (mod_able.tests.test_daili.DailiFileTests.test_default_file) ... ok
 test_storage_roundtrip (mod_able.tests.test_daili.DailiFileTests.test_storage_roundtrip) ... ok
+test_only_valid_stocks (mod_able.tests.test_daily_calc.DailyInputTests.test_only_valid_stocks) ... ok
+test_daily_statistics_are_frozen (mod_able.tests.test_daily_calc.MarketTests.test_daily_statistics_are_frozen) ... ok
+test_active_by_date (mod_able.tests.test_daily_calc.StockSectorTests.test_active_by_date) ... ok
+test_storage_roundtrip (mod_able.tests.test_daily_calc.StockSectorTests.test_storage_roundtrip) ... ok
 test_add_column_refreshes_indexes (mod_able.tests.test_nable.NableTests.test_add_column_refreshes_indexes) ... ok
 test_append_grows (mod_able.tests.test_nable.NableTests.test_append_grows) ... ok
 test_column_indexes (mod_able.tests.test_nable.NableTests.test_column_indexes) ... ok
@@ -135,8 +125,10 @@ test_third_level_removed_bound_kept (mod_able.tests.test_wave06_wave_table.Wave0
 test_replay_only_sees_history (mod_able.tests.test_wave07_asof.AsofTests.test_replay_only_sees_history) ... ok
 
 ----------------------------------------------------------------------
-Ran 72 tests in 0.759s
+Ran 76 tests in 0.765s
 
 OK
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_able/output_mod_able.txt
 
