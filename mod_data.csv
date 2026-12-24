@@ -1,4 +1,6 @@
 file_path,file_size,raw_url
+mod_data/files_spec_001_websocket.txt,12896,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/files_spec_001_websocket.txt
+mod_data/files_test_bin.txt,12570,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/files_test_bin.txt
 mod_data/output_clientlib_02.txt,14386,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_clientlib_02.txt
 mod_data/output_csv_realtime.txt,18476,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_csv_realtime.txt
 mod_data/output_csv_realtime_01.txt,175,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_csv_realtime_01.txt
