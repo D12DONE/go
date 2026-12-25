@@ -1,4 +1,5 @@
 file_path,file_size,raw_url
+mod_data/files_npy_02.txt,8423,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/files_npy_02.txt
 mod_data/files_spec_001_websocket.txt,12896,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/files_spec_001_websocket.txt
 mod_data/files_test_bin.txt,12570,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/files_test_bin.txt
 mod_data/output_clientlib_02.txt,14386,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_clientlib_02.txt
