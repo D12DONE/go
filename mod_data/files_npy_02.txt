@@ -1,0 +1,193 @@
+=== mod_data/tests/test_sina_task.py (L1-150)
+import asyncio
+import csv
+import gzip
+import io
+import json
+import re
+import shutil
+import tempfile
+import unittest
+from datetime import datetime, time
+from pathlib import Path
+
+import aiohttp
+from aiohttp import web
+from aiohttp.test_utils import TestServer
+
+from mod_data.client_lib import ModDataClient
+from mod_data.dataserver import DataHttpServer
+from mod_data.registry import TaskRegistry
+from mod_data.taskhost import TaskHost, TaskServices
+from mod_data.tasks.sina_stock.task import REALTIME_CSV, Task
+from mod_data.websocket_server import WebSocketHub
+
+REAL_DIR = Path(__file__).parents[1] / "tasks" / "sina_stock"
+API_PATH = "/quotes_service/api/json_v2.php/Market_Center.getHQNodeData"
+SINA_ENDPOINT = 'endpoint = "https://vip.stock.finance.sina.com.cn'
+#: The shipped task.toml is edited by hand; the tests pin the settings they depend on.
+BASE_SETTINGS = {"interval": "3.0", "autostart": "true", "concurrency": "12", "retries": "2",
+                 "retry_delay": "0.01", "persist_bin": "false", "persist_csv": "false",
+                 "persist_json": "false", "csv_keep": "10", "window_early": "10", "window_late": "10",
+                 "weekdays_only": "true"}
+
+
+def force_key(text: str, key: str, value: str) -> str:
+    """Set ``key = value`` in the task.toml text (replace the line, or append it)."""
+    pattern = re.compile(rf"^{re.escape(key)}\s*=.*$", re.M)
+    line = f"{key} = {value}"
+    if pattern.search(text):
+        return pattern.sub(lambda match: line, text, count=1)
+    return text.rstrip("\n") + "\n" + line + "\n"
+
+
+class FakeSina:
+    """Serves 2 records for every page of both markets; failures can be injected per page."""
+
+    def __init__(self):
+        self.requests = []
+        self.referers = []
+        self.failures = {}   # (node, page) -> number of HTTP 500 answers still to give
+        self.bad = set()     # pages that answer with a JSON object instead of an array
+        self.fail_all = False
+        self.ticktime = "10:00:00"
+        self.amount = 1000
+        self.delay = 0.0
+        self.inflight = 0
+        self.max_inflight = 0
+
+    async def handle(self, request):
+        node, page = request.query["node"], int(request.query["page"])
+        self.requests.append((node, page))
+        self.referers.append(request.headers.get("Referer"))
+        self.inflight += 1
+        self.max_inflight = max(self.max_inflight, self.inflight)
+        try:
+            if self.delay:
+                await asyncio.sleep(self.delay)
+            if self.fail_all:
+                return web.Response(status=503, text="down")
+            if self.failures.get((node, page), 0) > 0:
+                self.failures[(node, page)] -= 1
+                return web.Response(status=500, text="boom")
+            if (node, page) in self.bad:
+                return web.json_response({"error": "nope"})
+            return web.json_response([
+                {"symbol": f"{node[:2]}{page:02d}{i}",
+                 "code": f"{'6' if node == 'sh_a' else '0'}{page:02d}{i:03d}",   # unique across both markets
+                 "name": f"stock {node} {page}-{i}", "trade": "1.410", "volume": 100 + i,
+                 "ticktime": self.ticktime, "amount": self.amount + i}
+                for i in range(2)])
+        finally:
+            self.inflight -= 1
+
+
+class SinaTaskTestCase(unittest.IsolatedAsyncioTestCase):
+    task_toml_edits: dict[str, str] = {}
+    keep_trading_windows = False   # the shipped windows would make the loop idle outside market hours
+
+    async def asyncSetUp(self):
+        self.fake = FakeSina()
+        app = web.Application()
+        app.router.add_get(API_PATH, self.fake.handle)
+        self.server = TestServer(app)
+        await self.server.start_server()
+        self.addAsyncCleanup(self.server.close)
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "mod_data" / "tasks"
+        self.dir = self.root / "sina_stock"
+        shutil.copytree(REAL_DIR, self.dir, ignore=shutil.ignore_patterns("__pycache__"))
+        source = (self.dir / "source.toml").read_text(encoding="utf-8")
+        assert SINA_ENDPOINT in source
+        (self.dir / "source.toml").write_text(
+            source.replace(SINA_ENDPOINT, f'endpoint = "http://127.0.0.1:{self.server.port}'),
+            encoding="utf-8")
+        self.data_dir = Path(tmp.name) / "data"
+        toml = (self.dir / "task.toml").read_text(encoding="utf-8")
+        for key, value in BASE_SETTINGS.items():
+            toml = force_key(toml, key, value)
+        windows = '["09:30-11:30", "13:00-15:00"]' if self.keep_trading_windows else "[]"
+        toml = force_key(toml, "trading_windows", windows)
+        for old, new in self.task_toml_edits.items():
+            assert old in toml, old
+            toml = toml.replace(old, new)
+        (self.dir / "task.toml").write_text(toml, encoding="utf-8")
+
+        self.session = aiohttp.ClientSession()
+        self.addAsyncCleanup(self.session.close)
+        self.published = []        # (resource, fields) of every publish
+
+        async def publish(resource, fields):
+            self.published.append((resource, fields))
+
+        self.info = TaskRegistry(self.root).load_info("sina_stock")
+        self.services = TaskServices(self.session, publish, self.data_dir, "/data")
+        self.task = Task(self.info, self.services)
+        self.task.prepare()
+
+    def data_file(self, uri):
+        """The file a published URI points to, inside the data directory."""
+        self.assertTrue(uri.startswith("/data/"), uri)
+        return self.data_dir / uri[len("/data/"):]
+
+    def csv_text(self, fields):
+        return gzip.decompress(self.data_file(fields["urls"]["csv"]).read_bytes()).decode("utf-8")
+
+    def csv_rows(self, fields):
+        return list(csv.DictReader(io.StringIO(self.csv_text(fields))))
+
+    def json_records(self, fields):
+        return json.loads(gzip.decompress(self.data_file(fields["urls"]["json"]).read_bytes()).decode("utf-8"))
+
+
+class SinaCycleTests(SinaTaskTestCase):
+    async def test_complete_cycle_is_published_and_returned(self):
+        self.assertTrue(await self.task.run_cycle())
+        self.assertEqual(len(self.fake.requests), 59)
+        self.assertEqual(sum(1 for node, _ in self.fake.requests if node == "sh_a"), 22)
+        self.assertEqual(sum(1 for node, _ in self.fake.requests if node == "sz_a"), 37)
+        self.assertEqual(set(self.fake.referers), {"https://vip.stock.finance.sina.com.cn/mkt/"})
+
+=== mod_data/tests/test_sina_csv.py (L1-40)
+import unittest
+
+from mod_data.client_lib import ModDataClient
+from mod_data.dataserver import DataHttpServer
+from mod_data.tasks.sina_stock.task import REALTIME_CSV
+from mod_data.tests.test_sina_task import SinaTaskTestCase
+
+HEADER = "code,dura,price,yest,open,high,low,vol,amt,zd,zf,hs,buy,sell,time"
+
+
+class SinaCsvTests(SinaTaskTestCase):
+    async def test_cycle_writes_the_csv_and_announces_it(self):
+        self.assertTrue(await self.task.run_cycle())
+        ((resource, fields),) = self.published
+        self.assertEqual(resource, REALTIME_CSV)
+        self.assertRegex(fields["urls"]["csv"], r"^/data/csv/\d{14}\.csv\.gz$")
+        self.assertEqual((fields["count"], fields["pages_total"], fields["pages_failed"]), (118, 59, 0))
+        lines = self.csv_text(fields).splitlines()
+        self.assertEqual(lines[0], HEADER)
+        self.assertEqual(len(lines), 119)
+        self.assertEqual(lines[1], "601000,1800,1.410,,,,,100,1000,,,,,,10:00:00")   # values as received
+
+    async def test_rows_outside_the_sessions_are_left_out(self):
+        self.fake.ticktime = "09:25:00"
+        self.assertTrue(await self.task.run_cycle())
+        ((_, fields),) = self.published
+        self.assertEqual(fields["count"], 0)
+        self.assertEqual(self.csv_text(fields).splitlines(), [HEADER])
+
+    async def test_client_can_download_the_csv_over_http(self):
+        self.assertTrue(await self.task.run_cycle())
+        server = DataHttpServer(self.data_dir, "/data", "127.0.0.1", 0)
+        await server.start()
+        self.addAsyncCleanup(server.stop)
+        client = ModDataClient("ws://127.0.0.1:1", http_base=f"http://127.0.0.1:{server.bound_port}")
+        lines = (await client.download_text(self.published[0][1]["urls"]["csv"])).splitlines()
+        self.assertEqual(lines[0], HEADER)
+        self.assertEqual(len(lines), 119)
+
+
