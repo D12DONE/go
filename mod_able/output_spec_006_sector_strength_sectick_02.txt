@@ -1,0 +1,25 @@
+EDIT   mod_able/board.py
+EDIT   mod_able/board.py
+EDIT   mod_able/commander.py
+EDIT   mod_able/tests/test_commander.py
+NEW    mod_able/sector_board.py
+NEW    mod_able/tests/test_sector_board.py
+EDIT   mod_able/patch/spec_006_sector_strength_sectick.md
+EDIT   mod_able/patch/spec_006_sector_strength_sectick.md
+ok 8 / fail 0
+tests passed: test_limit_price_is_rounded_to_cent (mod_able.tests.test_sector_board.SectorBoardTests.test_limit_price_is_rounded_to_cent) ... ok Ran 7 tests in 0.033s OK
+updated spec_006_sector_strength_sectick.md
+index unchanged (mod_able)
+
+test_batch_with_several_rows_accumulates (mod_able.tests.test_board.BoardTests.test_batch_with_several_rows_accumulates) ... ok
+test_noon_tick_belongs_to_morning (mod_able.tests.test_board.BoardTests.test_noon_tick_belongs_to_morning) ... ok
+test_pre_open_does_not_accumulate (mod_able.tests.test_board.BoardTests.test_pre_open_does_not_accumulate) ... ok
+test_sort_keeps_code_mapping (mod_able.tests.test_board.BoardTests.test_sort_keeps_code_mapping) ... ok
+test_values_accumulate (mod_able.tests.test_board.BoardTests.test_values_accumulate) ... ok
+test_cross_section (mod_able.tests.test_sector_board.SectorBoardTests.test_cross_section) ... ok
+test_limit_price_is_rounded_to_cent (mod_able.tests.test_sector_board.SectorBoardTests.test_limit_price_is_rounded_to_cent) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.033s
+
+OK
