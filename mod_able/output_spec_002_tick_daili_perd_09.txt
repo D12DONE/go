@@ -1,0 +1,36 @@
+DELETE mod_able/commander.py
+NEW    mod_able/commander.py
+ADD    mod_able/board.py::Board.mark
+DELETE mod_able/tests/test_commander.py
+NEW    mod_able/tests/test_commander.py
+DELETE mod_able/tests/test_board.py
+NEW    mod_able/tests/test_board.py
+DELETE mod_able/bench_commander.py
+NEW    mod_able/bench_commander.py
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+ok 11 / fail 0
+tests passed: test_storage_roundtrip (mod_able.tests.test_daili.DailiFileTests.test_storage_roundtrip) ... ok Ran 15 tests in 0.048s OK
+updated spec_002_tick_daili_perd.md
+index unchanged (mod_able)
+
+test_bar_amount (mod_able.tests.test_tick_perd.TickPerdTests.test_bar_amount) ... ok
+test_closing_ticks_stay_in_same_day (mod_able.tests.test_tick_perd.TickPerdTests.test_closing_ticks_stay_in_same_day) ... ok
+test_copy_keeps_live_state (mod_able.tests.test_tick_perd.TickPerdTests.test_copy_keeps_live_state) ... ok
+test_data_in_constructor (mod_able.tests.test_tick_perd.TickPerdTests.test_data_in_constructor) ... ok
+test_five_minute_values (mod_able.tests.test_tick_perd.TickPerdTests.test_five_minute_values) ... ok
+test_live_matches_batch (mod_able.tests.test_tick_perd.TickPerdTests.test_live_matches_batch) ... ok
+test_perd_subtable_keeps_period (mod_able.tests.test_tick_perd.TickPerdTests.test_perd_subtable_keeps_period) ... ok
+test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok
+test_bad_and_suspended_rows_are_skipped (mod_able.tests.test_commander.CommanderTests.test_bad_and_suspended_rows_are_skipped) ... ok
+test_pre_open_keeps_one_row (mod_able.tests.test_commander.CommanderTests.test_pre_open_keeps_one_row) ... ok
+test_repeated_snapshot_only_updates_attributes (mod_able.tests.test_commander.CommanderTests.test_repeated_snapshot_only_updates_attributes) ... ok
+test_snapshot_is_dispatched_by_code (mod_able.tests.test_commander.CommanderTests.test_snapshot_is_dispatched_by_code) ... ok
+test_tick_amount_method_is_removed (mod_able.tests.test_commander.CommanderTests.test_tick_amount_method_is_removed) ... ok
+test_default_file (mod_able.tests.test_daili.DailiFileTests.test_default_file) ... ok
+test_storage_roundtrip (mod_able.tests.test_daili.DailiFileTests.test_storage_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.048s
+
+OK

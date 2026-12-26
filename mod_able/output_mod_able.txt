@@ -2,45 +2,36 @@
 The default interactive shell is now zsh.
 To update your account to use zsh, please run `chsh -s /bin/zsh`.
 For more details, please visit https://support.apple.com/kb/HT208050.
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_002_tick_daili_perd_08.patch
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_002_tick_daili_perd_09.patch
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_002_tick_daili_perd_08.patch
-EDIT   mod_able/commander.py
-EDIT   mod_able/tests/test_commander.py
-EDIT   mod_able/tests/test_commander.py
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_002_tick_daili_perd_09.patch
+DELETE mod_able/commander.py
+NEW    mod_able/commander.py
+ADD    mod_able/board.py::Board.mark
+DELETE mod_able/tests/test_commander.py
+NEW    mod_able/tests/test_commander.py
+DELETE mod_able/tests/test_board.py
+NEW    mod_able/tests/test_board.py
+DELETE mod_able/bench_commander.py
+NEW    mod_able/bench_commander.py
 EDIT   mod_able/patch/spec_002_tick_daili_perd.md
-ok 4 / fail 0
-tests passed: test_storage_roundtrip (mod_able.tests.test_daili.DailiFileTests.test_storage_roundtrip) ... ok Ran 15 tests in 0.049s OK
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+ok 11 / fail 0
+tests passed: test_storage_roundtrip (mod_able.tests.test_daili.DailiFileTests.test_storage_roundtrip) ... ok Ran 15 tests in 0.048s OK
 updated spec_002_tick_daili_perd.md
 index unchanged (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_002_tick_daili_perd_08.txt
+log: /var/tmp/git/od.go/mod_able/output_spec_002_tick_daili_perd_09.txt
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_006_sector_strength_sectick_01.patch
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_006_sector_strength_sectick_01.patch
-NEW    mod_able/board.py
-EDIT   mod_able/commander.py
-EDIT   mod_able/commander.py
-EDIT   mod_able/commander.py
-EDIT   mod_able/commander.py
-NEW    mod_able/bench_commander.py
-NEW    mod_able/tests/test_board.py
-EDIT   mod_able/patch/spec_006_sector_strength_sectick.md
-EDIT   mod_able/patch/spec_006_sector_strength_sectick.md
-EDIT   mod_able/patch/spec_006_sector_strength_sectick.md
-ok 10 / fail 0
-tests passed: test_values_accumulate (mod_able.tests.test_board.BoardTests.test_values_accumulate) ... ok Ran 3 tests in 0.027s OK
-updated spec_006_sector_strength_sectick.md
-index updated (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_006_sector_strength_sectick_01.txt
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ python3 -m unittest discover -s mod_able/tests -t . -v
 test_each_module_can_be_imported_first (mod_able.tests.test_able04_structures.ImportOrderTests.test_each_module_can_be_imported_first) ... ok
 test_find_bound (mod_able.tests.test_able04_structures.StructureTests.test_find_bound) ... ok
 test_find_pivot (mod_able.tests.test_able04_structures.StructureTests.test_find_pivot) ... ok
+test_batch_with_several_rows_accumulates (mod_able.tests.test_board.BoardTests.test_batch_with_several_rows_accumulates) ... ok
 test_pre_open_does_not_accumulate (mod_able.tests.test_board.BoardTests.test_pre_open_does_not_accumulate) ... ok
 test_sort_keeps_code_mapping (mod_able.tests.test_board.BoardTests.test_sort_keeps_code_mapping) ... ok
 test_values_accumulate (mod_able.tests.test_board.BoardTests.test_values_accumulate) ... ok
@@ -135,19 +126,19 @@ test_third_level_removed_bound_kept (mod_able.tests.test_wave06_wave_table.Wave0
 test_replay_only_sees_history (mod_able.tests.test_wave07_asof.AsofTests.test_replay_only_sees_history) ... ok
 
 ----------------------------------------------------------------------
-Ran 82 tests in 0.780s
+Ran 83 tests in 0.764s
 
 OK
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ python3 -m mod_able.bench_commander
-frame 1: 5000 rows, 430 ms
-frame 2: 5000 rows, 139 ms
-frame 3: 5000 rows, 135 ms
-frame 4: 5000 rows, 136 ms
-frame 5: 5000 rows, 135 ms
-frame 6: 5000 rows, 135 ms
+frame 1: 5000 rows, 414 ms
+frame 2: 5000 rows, 130 ms
+frame 3: 5000 rows, 126 ms
+frame 4: 5000 rows, 127 ms
+frame 5: 5000 rows, 127 ms
+frame 6: 5000 rows, 127 ms
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$
+(reverse-i-search)`nan': curl -s --url 'https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?page=2&num=80&sort=amou
+nt&asc=0&node=sz_a&symbol=&_s_r_a=page' -H 'referer: https://vip.stock.finance.sina.com.cn/mkt/' -H 'user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)
+ AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36' | iconv -f gbk -t utf-8
 han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_able/output_mod_able.txt
 
