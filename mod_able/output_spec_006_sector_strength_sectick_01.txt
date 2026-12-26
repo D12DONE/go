@@ -1,0 +1,23 @@
+NEW    mod_able/board.py
+EDIT   mod_able/commander.py
+EDIT   mod_able/commander.py
+EDIT   mod_able/commander.py
+EDIT   mod_able/commander.py
+NEW    mod_able/bench_commander.py
+NEW    mod_able/tests/test_board.py
+EDIT   mod_able/patch/spec_006_sector_strength_sectick.md
+EDIT   mod_able/patch/spec_006_sector_strength_sectick.md
+EDIT   mod_able/patch/spec_006_sector_strength_sectick.md
+ok 10 / fail 0
+tests passed: test_values_accumulate (mod_able.tests.test_board.BoardTests.test_values_accumulate) ... ok Ran 3 tests in 0.027s OK
+updated spec_006_sector_strength_sectick.md
+index updated (mod_able)
+
+test_pre_open_does_not_accumulate (mod_able.tests.test_board.BoardTests.test_pre_open_does_not_accumulate) ... ok
+test_sort_keeps_code_mapping (mod_able.tests.test_board.BoardTests.test_sort_keeps_code_mapping) ... ok
+test_values_accumulate (mod_able.tests.test_board.BoardTests.test_values_accumulate) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.027s
+
+OK

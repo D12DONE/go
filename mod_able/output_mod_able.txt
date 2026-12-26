@@ -2,43 +2,48 @@
 The default interactive shell is now zsh.
 To update your account to use zsh, please run `chsh -s /bin/zsh`.
 For more details, please visit https://support.apple.com/kb/HT208050.
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_002_tick_daili_perd_08.patch
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_005_stock_sector_market_04.patch
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_005_stock_sector_market_04.patch
-EDIT   mod_able/sector.py
-EDIT   mod_able/market.py
-ADD    mod_able/daily_calc.py::update_sectors
-EDIT   mod_able/tests/test_daily_calc.py
-ADD    mod_able/tests/test_daily_calc.py::SectorTests
-ok 5 / fail 0
-tests passed: test_storage_roundtrip (mod_able.tests.test_daily_calc.StockSectorTests.test_storage_roundtrip) ... ok Ran 6 tests in 0.040s OK
-updated spec_005_stock_sector_market.md
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_002_tick_daili_perd_08.patch
+EDIT   mod_able/commander.py
+EDIT   mod_able/tests/test_commander.py
+EDIT   mod_able/tests/test_commander.py
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+ok 4 / fail 0
+tests passed: test_storage_roundtrip (mod_able.tests.test_daili.DailiFileTests.test_storage_roundtrip) ... ok Ran 15 tests in 0.049s OK
+updated spec_002_tick_daili_perd.md
 index unchanged (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_005_stock_sector_market_04.txt
-han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_005_stock_sector_market_05.patch
+log: /var/tmp/git/od.go/mod_able/output_spec_002_tick_daili_perd_08.txt
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_005_stock_sector_market_05.patch
-NEW    mod_able/stock_relative.py
-ADD    mod_able/daily_calc.py::update_market_sectors
-EDIT   mod_able/tests/test_daily_calc.py
-EDIT   mod_able/tests/test_daily_calc.py
-ADD    mod_able/tests/test_daily_calc.py::MarketSectorTests
-EDIT   mod_able/patch/spec_005_stock_sector_market.md
-EDIT   mod_able/patch/spec_005_stock_sector_market.md
-ok 7 / fail 0
-tests passed: test_storage_roundtrip (mod_able.tests.test_daily_calc.StockSectorTests.test_storage_roundtrip) ... ok Ran 7 tests in 0.040s OK
-updated spec_005_stock_sector_market.md
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_006_sector_strength_sectick_01.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_006_sector_strength_sectick_01.patch
+NEW    mod_able/board.py
+EDIT   mod_able/commander.py
+EDIT   mod_able/commander.py
+EDIT   mod_able/commander.py
+EDIT   mod_able/commander.py
+NEW    mod_able/bench_commander.py
+NEW    mod_able/tests/test_board.py
+EDIT   mod_able/patch/spec_006_sector_strength_sectick.md
+EDIT   mod_able/patch/spec_006_sector_strength_sectick.md
+EDIT   mod_able/patch/spec_006_sector_strength_sectick.md
+ok 10 / fail 0
+tests passed: test_values_accumulate (mod_able.tests.test_board.BoardTests.test_values_accumulate) ... ok Ran 3 tests in 0.027s OK
+updated spec_006_sector_strength_sectick.md
 index updated (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_005_stock_sector_market_05.txt
-han@m1:/opt/quote/src$
+log: /var/tmp/git/od.go/mod_able/output_spec_006_sector_strength_sectick_01.txt
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ python3 -m unittest discover -s mod_able/tests -t . -v
 test_each_module_can_be_imported_first (mod_able.tests.test_able04_structures.ImportOrderTests.test_each_module_can_be_imported_first) ... ok
 test_find_bound (mod_able.tests.test_able04_structures.StructureTests.test_find_bound) ... ok
 test_find_pivot (mod_able.tests.test_able04_structures.StructureTests.test_find_pivot) ... ok
+test_pre_open_does_not_accumulate (mod_able.tests.test_board.BoardTests.test_pre_open_does_not_accumulate) ... ok
+test_sort_keeps_code_mapping (mod_able.tests.test_board.BoardTests.test_sort_keeps_code_mapping) ... ok
+test_values_accumulate (mod_able.tests.test_board.BoardTests.test_values_accumulate) ... ok
 test_bad_and_suspended_rows_are_skipped (mod_able.tests.test_commander.CommanderTests.test_bad_and_suspended_rows_are_skipped) ... ok
 test_pre_open_keeps_one_row (mod_able.tests.test_commander.CommanderTests.test_pre_open_keeps_one_row) ... ok
 test_repeated_snapshot_only_updates_attributes (mod_able.tests.test_commander.CommanderTests.test_repeated_snapshot_only_updates_attributes) ... ok
@@ -130,14 +135,19 @@ test_third_level_removed_bound_kept (mod_able.tests.test_wave06_wave_table.Wave0
 test_replay_only_sees_history (mod_able.tests.test_wave07_asof.AsofTests.test_replay_only_sees_history) ... ok
 
 ----------------------------------------------------------------------
-Ran 79 tests in 0.775s
+Ran 82 tests in 0.780s
 
 OK
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py status spec_005_stock_sector_market 已应用/已验证 --note "回归测试通过"
-updated spec_005_stock_sector_market.md
-index updated (mod_able)
+han@m1:/opt/quote/src$ python3 -m mod_able.bench_commander
+frame 1: 5000 rows, 430 ms
+frame 2: 5000 rows, 139 ms
+frame 3: 5000 rows, 135 ms
+frame 4: 5000 rows, 136 ms
+frame 5: 5000 rows, 135 ms
+frame 6: 5000 rows, 135 ms
+han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_able/output_mod_able.txt
 
