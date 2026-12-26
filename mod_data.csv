@@ -13,6 +13,7 @@ mod_data/output_sina_storage_02.txt,14235,https://raw.githubusercontent.com/D12D
 mod_data/output_sina_storage_03.txt,123,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_sina_storage_03.txt
 mod_data/output_spec_016_npy_float32_01.txt,16670,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_spec_016_npy_float32_01.txt
 mod_data/output_spec_017_datar_01.txt,1112,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_spec_017_datar_01.txt
+mod_data/output_spec_017_datar_02.txt,1533,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_spec_017_datar_02.txt
 mod_data/output_spec_018_realtime_npy_01.txt,28820,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_spec_018_realtime_npy_01.txt
 mod_data/output_spec_018_realtime_npy_02.txt,18035,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_spec_018_realtime_npy_02.txt
 mod_data/output_spec_019_resync_01.txt,19271,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_spec_019_resync_01.txt
