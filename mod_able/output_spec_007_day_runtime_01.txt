@@ -1,0 +1,16 @@
+NEW    mod_able/patch/spec_007_day_runtime.md
+NEW    mod_able/day_store.py
+EDIT   mod_able/day_store.py
+NEW    mod_able/tests/test_day_store.py
+EDIT   mod_able/design_rules.md
+ok 5 / fail 0
+tests passed: test_results_survive_restart (mod_able.tests.test_day_store.DayStoreTests.test_results_survive_restart) ... ok Ran 1 test in 0.029s OK
+updated spec_007_day_runtime.md
+index updated (mod_able)
+
+test_results_survive_restart (mod_able.tests.test_day_store.DayStoreTests.test_results_survive_restart) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.029s
+
+OK

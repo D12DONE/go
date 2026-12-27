@@ -1,0 +1,19 @@
+NEW    mod_able/index_minute.py
+NEW    mod_able/tests/test_index_minute.py
+EDIT   mod_able/patch/spec_007_day_runtime.md
+EDIT   mod_able/patch/spec_007_day_runtime.md
+ok 4 / fail 0
+tests passed: test_update_and_spread (mod_able.tests.test_index_minute.IndexMinuteTests.test_update_and_spread) ... ok Ran 5 tests in 0.030s OK
+updated spec_007_day_runtime.md
+index updated (mod_able)
+
+test_results_survive_restart (mod_able.tests.test_day_store.DayStoreTests.test_results_survive_restart) ... ok
+test_intraday_loop (mod_able.tests.test_runner.RunnerTests.test_intraday_loop) ... ok
+test_load_dailies (mod_able.tests.test_runner.RunnerTests.test_load_dailies) ... ok
+test_relations_from_map (mod_able.tests.test_runner.RunnerTests.test_relations_from_map) ... ok
+test_update_and_spread (mod_able.tests.test_index_minute.IndexMinuteTests.test_update_and_spread) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.030s
+
+OK

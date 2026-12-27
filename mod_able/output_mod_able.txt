@@ -4,27 +4,50 @@ To update your account to use zsh, please run `chsh -s /bin/zsh`.
 For more details, please visit https://support.apple.com/kb/HT208050.
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ touch mod_able/patch/spec_002_tick_daili_perd_09.patch
 han@m1:/opt/quote/src$
-han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_002_tick_daili_perd_09.patch
-DELETE mod_able/commander.py
-NEW    mod_able/commander.py
-ADD    mod_able/board.py::Board.mark
-DELETE mod_able/tests/test_commander.py
-NEW    mod_able/tests/test_commander.py
-DELETE mod_able/tests/test_board.py
-NEW    mod_able/tests/test_board.py
-DELETE mod_able/bench_commander.py
-NEW    mod_able/bench_commander.py
-EDIT   mod_able/patch/spec_002_tick_daili_perd.md
-EDIT   mod_able/patch/spec_002_tick_daili_perd.md
-ok 11 / fail 0
-tests passed: test_storage_roundtrip (mod_able.tests.test_daili.DailiFileTests.test_storage_roundtrip) ... ok Ran 15 tests in 0.048s OK
-updated spec_002_tick_daili_perd.md
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_007_day_runtime_01.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_007_day_runtime_01.patch
+NEW    mod_able/patch/spec_007_day_runtime.md
+NEW    mod_able/day_store.py
+EDIT   mod_able/day_store.py
+NEW    mod_able/tests/test_day_store.py
+EDIT   mod_able/design_rules.md
+ok 5 / fail 0
+tests passed: test_results_survive_restart (mod_able.tests.test_day_store.DayStoreTests.test_results_survive_restart) ... ok Ran 1 test in 0.029s OK
+updated spec_007_day_runtime.md
+index updated (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_007_day_runtime_01.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_007_day_runtime_02.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_007_day_runtime_02.patch
+NEW    mod_able/runner.py
+NEW    mod_able/tests/test_runner.py
+EDIT   mod_able/patch/spec_007_day_runtime.md
+EDIT   mod_able/patch/spec_007_day_runtime.md
+ok 4 / fail 0
+tests passed: test_relations_from_map (mod_able.tests.test_runner.RunnerTests.test_relations_from_map) ... ok Ran 4 tests in 0.031s OK
+updated spec_007_day_runtime.md
 index unchanged (mod_able)
-log: /var/tmp/git/od.go/mod_able/output_spec_002_tick_daili_perd_09.txt
+log: /var/tmp/git/od.go/mod_able/output_spec_007_day_runtime_02.txt
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_007_day_runtime_03.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_007_day_runtime_03.patch
+NEW    mod_able/index_minute.py
+NEW    mod_able/tests/test_index_minute.py
+EDIT   mod_able/patch/spec_007_day_runtime.md
+EDIT   mod_able/patch/spec_007_day_runtime.md
+ok 4 / fail 0
+tests passed: test_update_and_spread (mod_able.tests.test_index_minute.IndexMinuteTests.test_update_and_spread) ... ok Ran 5 tests in 0.030s OK
+updated spec_007_day_runtime.md
+index updated (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_007_day_runtime_03.txt
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$
 han@m1:/opt/quote/src$ python3 -m unittest discover -s mod_able/tests -t . -v
@@ -32,6 +55,7 @@ test_each_module_can_be_imported_first (mod_able.tests.test_able04_structures.Im
 test_find_bound (mod_able.tests.test_able04_structures.StructureTests.test_find_bound) ... ok
 test_find_pivot (mod_able.tests.test_able04_structures.StructureTests.test_find_pivot) ... ok
 test_batch_with_several_rows_accumulates (mod_able.tests.test_board.BoardTests.test_batch_with_several_rows_accumulates) ... ok
+test_noon_tick_belongs_to_morning (mod_able.tests.test_board.BoardTests.test_noon_tick_belongs_to_morning) ... ok
 test_pre_open_does_not_accumulate (mod_able.tests.test_board.BoardTests.test_pre_open_does_not_accumulate) ... ok
 test_sort_keeps_code_mapping (mod_able.tests.test_board.BoardTests.test_sort_keeps_code_mapping) ... ok
 test_values_accumulate (mod_able.tests.test_board.BoardTests.test_values_accumulate) ... ok
@@ -49,6 +73,8 @@ test_equal_weight_cross_section (mod_able.tests.test_daily_calc.SectorTests.test
 test_against_market_and_each_sector (mod_able.tests.test_daily_calc.StockRelativeTests.test_against_market_and_each_sector) ... ok
 test_active_by_date (mod_able.tests.test_daily_calc.StockSectorTests.test_active_by_date) ... ok
 test_storage_roundtrip (mod_able.tests.test_daily_calc.StockSectorTests.test_storage_roundtrip) ... ok
+test_results_survive_restart (mod_able.tests.test_day_store.DayStoreTests.test_results_survive_restart) ... ok
+test_update_and_spread (mod_able.tests.test_index_minute.IndexMinuteTests.test_update_and_spread) ... ok
 test_add_column_refreshes_indexes (mod_able.tests.test_nable.NableTests.test_add_column_refreshes_indexes) ... ok
 test_append_grows (mod_able.tests.test_nable.NableTests.test_append_grows) ... ok
 test_column_indexes (mod_able.tests.test_nable.NableTests.test_column_indexes) ... ok
@@ -61,12 +87,22 @@ test_rename_dynamic_key_column (mod_able.tests.test_nable.NableTests.test_rename
 test_storage_saves_only_valid_rows (mod_able.tests.test_nable.NableTests.test_storage_saves_only_valid_rows) ... ok
 test_subtable_keeps_dtype (mod_able.tests.test_nable.NableTests.test_subtable_keeps_dtype) ... ok
 test_remove_and_rename (mod_able.tests.test_nable.SchemaTests.test_remove_and_rename) ... ok
+test_intraday_loop (mod_able.tests.test_runner.RunnerTests.test_intraday_loop) ... ok
+test_load_dailies (mod_able.tests.test_runner.RunnerTests.test_load_dailies) ... ok
+test_relations_from_map (mod_able.tests.test_runner.RunnerTests.test_relations_from_map) ... ok
+test_compare_with_earlier_round (mod_able.tests.test_sectick.SectickTests.test_compare_with_earlier_round) ... ok
+test_restart_keeps_earlier_rows (mod_able.tests.test_sectick.SectickTests.test_restart_keeps_earlier_rows) ... ok
+test_cross_section (mod_able.tests.test_sector_board.SectorBoardTests.test_cross_section) ... ok
+test_limit_price_is_rounded_to_cent (mod_able.tests.test_sector_board.SectorBoardTests.test_limit_price_is_rounded_to_cent) ... ok
+test_trading_days_is_union (mod_able.tests.test_sector_strength.SectorStrengthTests.test_trading_days_is_union) ... ok
+test_windows_ranks_and_streaks (mod_able.tests.test_sector_strength.SectorStrengthTests.test_windows_ranks_and_streaks) ... ok
 test_bar_amount (mod_able.tests.test_tick_perd.TickPerdTests.test_bar_amount) ... ok
 test_closing_ticks_stay_in_same_day (mod_able.tests.test_tick_perd.TickPerdTests.test_closing_ticks_stay_in_same_day) ... ok
 test_copy_keeps_live_state (mod_able.tests.test_tick_perd.TickPerdTests.test_copy_keeps_live_state) ... ok
 test_data_in_constructor (mod_able.tests.test_tick_perd.TickPerdTests.test_data_in_constructor) ... ok
 test_five_minute_values (mod_able.tests.test_tick_perd.TickPerdTests.test_five_minute_values) ... ok
 test_live_matches_batch (mod_able.tests.test_tick_perd.TickPerdTests.test_live_matches_batch) ... ok
+test_noon_tick_stays_in_morning (mod_able.tests.test_tick_perd.TickPerdTests.test_noon_tick_stays_in_morning) ... ok
 test_perd_subtable_keeps_period (mod_able.tests.test_tick_perd.TickPerdTests.test_perd_subtable_keeps_period) ... ok
 test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok
 test_time_access (mod_able.tests.test_wave01_time_access.Wave01TimeAccessTests.test_time_access) ... WAVE-01 time access tests: PASS
@@ -126,19 +162,9 @@ test_third_level_removed_bound_kept (mod_able.tests.test_wave06_wave_table.Wave0
 test_replay_only_sees_history (mod_able.tests.test_wave07_asof.AsofTests.test_replay_only_sees_history) ... ok
 
 ----------------------------------------------------------------------
-Ran 83 tests in 0.764s
+Ran 96 tests in 0.797s
 
 OK
-han@m1:/opt/quote/src$ python3 -m mod_able.bench_commander
-frame 1: 5000 rows, 414 ms
-frame 2: 5000 rows, 130 ms
-frame 3: 5000 rows, 126 ms
-frame 4: 5000 rows, 127 ms
-frame 5: 5000 rows, 127 ms
-frame 6: 5000 rows, 127 ms
 han@m1:/opt/quote/src$
-(reverse-i-search)`nan': curl -s --url 'https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?page=2&num=80&sort=amou
-nt&asc=0&node=sz_a&symbol=&_s_r_a=page' -H 'referer: https://vip.stock.finance.sina.com.cn/mkt/' -H 'user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)
- AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36' | iconv -f gbk -t utf-8
 han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_able/output_mod_able.txt
 
