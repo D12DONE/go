@@ -1,0 +1,6 @@
+EDIT   mod_emotion/design_rules.md
+ok 1 / fail 0
+no 测试命令 in the spec: tests not run
+updated spec_006_design_rules.md
+index unchanged (mod_emotion)
+

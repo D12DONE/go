@@ -1,0 +1,6 @@
+NEW    mod_emotion/patch/spec_007_holder_batch.md
+ok 1 / fail 0
+no 测试命令 in the spec: tests not run
+updated spec_007_holder_batch.md
+index updated (mod_emotion)
+
