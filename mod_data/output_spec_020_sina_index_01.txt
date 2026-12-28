@@ -1,0 +1,15 @@
+FAIL   mod_data/patch/spec_020_sina_index.md  (number 020 is already used by spec_020_east_index.md)
+NEW    mod_data/tasks/sina_index/__init__.py
+NEW    mod_data/tasks/sina_index/columns.py
+NEW    mod_data/tasks/sina_index/task.toml
+NEW    mod_data/tasks/sina_index/task.py
+NEW    mod_data/indexr.py
+NEW    mod_data/tests/test_sina_index.py
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+FAIL   mod_data/design_rules.md  (not found (the file differs from the text you were given?))
+APPEND mod_data/client_guide.md
+ok 9 / fail 2 (nothing written)
+9 good block(s) are kept as pending. Send ONLY the corrected FAIL block(s) as spec_020_sina_index_02.patch,
+and make the first line of that patch:  @resume: 01
+

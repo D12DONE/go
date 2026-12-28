@@ -1,0 +1,41 @@
+NEW    mod_data/tasks/sina_index/__init__.py
+NEW    mod_data/tasks/sina_index/columns.py
+NEW    mod_data/tasks/sina_index/task.toml
+NEW    mod_data/tasks/sina_index/task.py
+NEW    mod_data/indexr.py
+NEW    mod_data/tests/test_sina_index.py
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+APPEND mod_data/client_guide.md
+NEW    mod_data/patch/spec_021_sina_index.md
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/tasks/sina_index/columns.py
+EDIT   mod_data/tasks/sina_index/task.py
+EDIT   mod_data/tasks/sina_index/task.py
+EDIT   mod_data/tasks/sina_index/task.py
+EDIT   mod_data/tasks/sina_index/task.py
+EDIT   mod_data/tasks/sina_index/task.py
+EDIT   mod_data/indexr.py
+EDIT   mod_data/indexr.py
+EDIT   mod_data/tests/test_sina_index.py
+EDIT   mod_data/tests/test_sina_index.py
+EDIT   mod_data/tests/test_sina_index.py
+EDIT   mod_data/client_guide.md
+EDIT   mod_data/client_guide.md
+EDIT   mod_data/client_guide.md
+ok 28 / fail 0
+tests passed: test_rows_are_merged_saved_and_restored (mod_data.tests.test_sina_index.SinaIndexTests.test_rows_are_merged_saved_and_restored) ... ok Ran 3 tests in 0.026s OK
+updated spec_021_sina_index.md
+index updated (mod_data)
+
+test_minute_of (mod_data.tests.test_sina_index.SinaIndexTests.test_minute_of) ... ok
+test_receiver_gets_history_then_increments (mod_data.tests.test_sina_index.SinaIndexTests.test_receiver_gets_history_then_increments) ... ok
+test_rows_are_merged_saved_and_restored (mod_data.tests.test_sina_index.SinaIndexTests.test_rows_are_merged_saved_and_restored) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.026s
+
+OK

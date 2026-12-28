@@ -1,0 +1,16 @@
+EDIT   mod_able/usage.md
+APPEND mod_able/usage.md
+ok 2 / fail 0
+tests passed: test_wave (mod_able.tests.test_examples.ExampleTests.test_wave) ... ok Ran 4 tests in 0.031s OK
+updated spec_008_usage_guide.md
+index updated (mod_able)
+
+test_daily (mod_able.tests.test_examples.ExampleTests.test_daily) ... ok
+test_day_results (mod_able.tests.test_examples.ExampleTests.test_day_results) ... ok
+test_intraday (mod_able.tests.test_examples.ExampleTests.test_intraday) ... ok
+test_wave (mod_able.tests.test_examples.ExampleTests.test_wave) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.031s
+
+OK

@@ -1,0 +1,22 @@
+NEW    mod_emotion/holder_batch.py
+NEW    mod_emotion/tests/test_holder_batch.py
+EDIT   mod_emotion/patch/spec_007_holder_batch.md
+EDIT   mod_emotion/patch/spec_007_holder_batch.md
+EDIT   mod_emotion/patch/spec_007_holder_batch.md
+EDIT   mod_emotion/patch/spec_007_holder_batch.md
+EDIT   mod_emotion/patch/spec_007_holder_batch.md
+ok 7 / fail 0
+tests passed: test_surge_creates_batch (mod_emotion.tests.test_holder_batch.HolderBatchTests.test_surge_creates_batch) ... ok Ran 5 tests in 0.081s OK
+updated spec_007_holder_batch.md
+index updated (mod_emotion)
+
+test_heavy_decline_is_cut (mod_emotion.tests.test_holder_batch.HolderBatchTests.test_heavy_decline_is_cut) ... ok
+test_no_future_data (mod_emotion.tests.test_holder_batch.HolderBatchTests.test_no_future_data) ... ok
+test_quiet_decline_is_hold (mod_emotion.tests.test_holder_batch.HolderBatchTests.test_quiet_decline_is_hold) ... ok
+test_sell_conserves_amount (mod_emotion.tests.test_holder_batch.HolderBatchTests.test_sell_conserves_amount) ... ok
+test_surge_creates_batch (mod_emotion.tests.test_holder_batch.HolderBatchTests.test_surge_creates_batch) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.081s
+
+OK

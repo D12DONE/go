@@ -1,0 +1,24 @@
+EDIT   mod_able/sectick.py
+ADD    mod_able/tests/test_sectick.py::SectickTests.test_restart_keeps_earlier_rows
+ok 2 / fail 0
+tests passed: test_windows_ranks_and_streaks (mod_able.tests.test_sector_strength.SectorStrengthTests.test_windows_ranks_and_streaks) ... ok Ran 12 tests in 0.031s OK
+updated spec_006_sector_strength_sectick.md
+index unchanged (mod_able)
+
+test_batch_with_several_rows_accumulates (mod_able.tests.test_board.BoardTests.test_batch_with_several_rows_accumulates) ... ok
+test_noon_tick_belongs_to_morning (mod_able.tests.test_board.BoardTests.test_noon_tick_belongs_to_morning) ... ok
+test_pre_open_does_not_accumulate (mod_able.tests.test_board.BoardTests.test_pre_open_does_not_accumulate) ... ok
+test_sort_keeps_code_mapping (mod_able.tests.test_board.BoardTests.test_sort_keeps_code_mapping) ... ok
+test_values_accumulate (mod_able.tests.test_board.BoardTests.test_values_accumulate) ... ok
+test_cross_section (mod_able.tests.test_block.BlockTests.test_cross_section) ... ok
+test_limit_price_is_rounded_to_cent (mod_able.tests.test_block.BlockTests.test_limit_price_is_rounded_to_cent) ... ok
+test_compare_with_earlier_round (mod_able.tests.test_sectick.SectickTests.test_compare_with_earlier_round) ... ok
+test_replay_after_restart_does_not_duplicate (mod_able.tests.test_sectick.SectickTests.test_replay_after_restart_does_not_duplicate) ... ok
+test_restart_keeps_earlier_rows (mod_able.tests.test_sectick.SectickTests.test_restart_keeps_earlier_rows) ... ok
+test_trading_days_is_union (mod_able.tests.test_sector_strength.SectorStrengthTests.test_trading_days_is_union) ... ok
+test_windows_ranks_and_streaks (mod_able.tests.test_sector_strength.SectorStrengthTests.test_windows_ranks_and_streaks) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.031s
+
+OK
