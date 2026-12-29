@@ -1,0 +1,221 @@
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_able/patch/spec_007_day_runtime_06.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_able/patch/spec_007_day_runtime_06.patch
+EDIT   mod_able/runner.py
+EDIT   mod_able/runner.py
+ADD    mod_able/runner.py::load_dailies
+FUNC   mod_able/runner.py::_pump
+FUNC   mod_able/runner.py::run_intraday
+FUNC   mod_able/runner.py::main
+ADD    mod_able/tests/test_runner.py::RunnerTests.test_relations_from_map
+EDIT   mod_able/tests/test_runner.py
+EDIT   mod_able/usage.md
+ok 9 / fail 0
+tests passed: 18:58:23 收到首批个股数据: 1 行, 用时 0 ms 18:58:23 批次 1 | 输入 1 写入 1 跳过 0 | 个股 1 指数新增 2 | 最慢一轮 0 ms | 峰值内存 45056 MB 18:58:23 已保存板
+块记录
+updated spec_007_day_runtime.md
+index unchanged (mod_able)
+log: /var/tmp/git/od.go/mod_able/output_spec_007_day_runtime_06.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ cat /var/tmp/git/od.go/mod_able/output_spec_007_day_runtime_06.txt
+EDIT   mod_able/runner.py
+EDIT   mod_able/runner.py
+ADD    mod_able/runner.py::load_dailies
+FUNC   mod_able/runner.py::_pump
+FUNC   mod_able/runner.py::run_intraday
+FUNC   mod_able/runner.py::main
+ADD    mod_able/tests/test_runner.py::RunnerTests.test_relations_from_map
+EDIT   mod_able/tests/test_runner.py
+EDIT   mod_able/usage.md
+ok 9 / fail 0
+tests passed: 18:58:23 收到首批个股数据: 1 行, 用时 0 ms 18:58:23 批次 1 | 输入 1 写入 1 跳过 0 | 个股 1 指数新增 2 | 最慢一轮 0 ms | 峰值内存 45056 MB 18:58:23 已保存板
+块记录
+updated spec_007_day_runtime.md
+index unchanged (mod_able)
+
+test_results_survive_restart (mod_able.tests.test_day_store.DayStoreTests.test_results_survive_restart) ... ok
+test_describe_dailies (mod_able.tests.test_runner.RunnerTests.test_describe_dailies) ... ok
+test_intraday_loop (mod_able.tests.test_runner.RunnerTests.test_intraday_loop) ... ok
+test_load_dailies (mod_able.tests.test_runner.RunnerTests.test_load_dailies) ... ok
+test_progress_counts (mod_able.tests.test_runner.RunnerTests.test_progress_counts) ... ok
+test_relations_from_map (mod_able.tests.test_runner.RunnerTests.test_relations_from_map) ... ok
+test_stock_and_index_streams (mod_able.tests.test_runner.RunnerTests.test_stock_and_index_streams) ... ok
+test_commander_splits_by_code (mod_able.tests.test_index_minute.IndexMinuteTests.test_commander_splits_by_code) ... ok
+test_update_zf_and_new_day (mod_able.tests.test_index_minute.IndexMinuteTests.test_update_zf_and_new_day) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.052s
+
+OK
+18:58:23 收到首批个股数据: 1 行, 用时 1 ms
+18:58:23 批次 2 | 输入 2 写入 2 跳过 0 | 个股 1 指数新增 0 | 最慢一轮 1 ms | 峰值内存 44288 MB
+18:58:23 已保存板块记录
+18:58:23 收到首批个股数据: 1 行, 用时 0 ms
+18:58:23 批次 1 | 输入 1 写入 1 跳过 0 | 个股 1 指数新增 2 | 最慢一轮 0 ms | 峰值内存 45056 MB
+18:58:23 已保存板块记录
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 -m unittest discover -s mod_able/tests -t . -v
+test_each_module_can_be_imported_first (mod_able.tests.test_able04_structures.ImportOrderTests.test_each_module_can_be_imported_first) ... ok
+test_find_bound (mod_able.tests.test_able04_structures.StructureTests.test_find_bound) ... ok
+test_find_pivot (mod_able.tests.test_able04_structures.StructureTests.test_find_pivot) ... ok
+test_cross_section (mod_able.tests.test_block.BlockTests.test_cross_section) ... ok
+test_limit_price_is_rounded_to_cent (mod_able.tests.test_block.BlockTests.test_limit_price_is_rounded_to_cent) ... ok
+test_batch_with_several_rows_accumulates (mod_able.tests.test_board.BoardTests.test_batch_with_several_rows_accumulates) ... ok
+test_noon_tick_belongs_to_morning (mod_able.tests.test_board.BoardTests.test_noon_tick_belongs_to_morning) ... ok
+test_pre_open_does_not_accumulate (mod_able.tests.test_board.BoardTests.test_pre_open_does_not_accumulate) ... ok
+test_sort_keeps_code_mapping (mod_able.tests.test_board.BoardTests.test_sort_keeps_code_mapping) ... ok
+test_values_accumulate (mod_able.tests.test_board.BoardTests.test_values_accumulate) ... ok
+test_bad_and_suspended_rows_are_skipped (mod_able.tests.test_commander.CommanderTests.test_bad_and_suspended_rows_are_skipped) ... ok
+test_pre_open_keeps_one_row (mod_able.tests.test_commander.CommanderTests.test_pre_open_keeps_one_row) ... ok
+test_repeated_snapshot_only_updates_attributes (mod_able.tests.test_commander.CommanderTests.test_repeated_snapshot_only_updates_attributes) ... ok
+test_snapshot_is_dispatched_by_code (mod_able.tests.test_commander.CommanderTests.test_snapshot_is_dispatched_by_code) ... ok
+test_tick_amount_method_is_removed (mod_able.tests.test_commander.CommanderTests.test_tick_amount_method_is_removed) ... ok
+test_default_file (mod_able.tests.test_daili.DailiFileTests.test_default_file) ... ok
+test_storage_roundtrip (mod_able.tests.test_daili.DailiFileTests.test_storage_roundtrip) ... ok
+test_only_valid_stocks (mod_able.tests.test_daily_calc.DailyInputTests.test_only_valid_stocks) ... ok
+test_top30_statistics (mod_able.tests.test_daily_calc.MarketSectorTests.test_top30_statistics) ... ok
+test_daily_statistics_are_frozen (mod_able.tests.test_daily_calc.MarketTests.test_daily_statistics_are_frozen) ... ok
+test_equal_weight_cross_section (mod_able.tests.test_daily_calc.SectorTests.test_equal_weight_cross_section) ... ok
+test_against_market_and_each_sector (mod_able.tests.test_daily_calc.StockRelativeTests.test_against_market_and_each_sector) ... ok
+test_active_by_date (mod_able.tests.test_daily_calc.StockSectorTests.test_active_by_date) ... ok
+test_storage_roundtrip (mod_able.tests.test_daily_calc.StockSectorTests.test_storage_roundtrip) ... ok
+test_results_survive_restart (mod_able.tests.test_day_store.DayStoreTests.test_results_survive_restart) ... ok
+test_daily (mod_able.tests.test_examples.ExampleTests.test_daily) ... ok
+test_day_results (mod_able.tests.test_examples.ExampleTests.test_day_results) ... ok
+test_intraday (mod_able.tests.test_examples.ExampleTests.test_intraday) ... ok
+test_wave (mod_able.tests.test_examples.ExampleTests.test_wave) ... ok
+test_commander_splits_by_code (mod_able.tests.test_index_minute.IndexMinuteTests.test_commander_splits_by_code) ... ok
+test_update_zf_and_new_day (mod_able.tests.test_index_minute.IndexMinuteTests.test_update_zf_and_new_day) ... ok
+test_add_column_refreshes_indexes (mod_able.tests.test_nable.NableTests.test_add_column_refreshes_indexes) ... ok
+test_append_grows (mod_able.tests.test_nable.NableTests.test_append_grows) ... ok
+test_column_indexes (mod_able.tests.test_nable.NableTests.test_column_indexes) ... ok
+test_delayed_index (mod_able.tests.test_nable.NableTests.test_delayed_index) ... ok
+test_find_and_cache_refresh (mod_able.tests.test_nable.NableTests.test_find_and_cache_refresh) ... ok
+test_fixed_and_duplicate_columns_are_protected (mod_able.tests.test_nable.NableTests.test_fixed_and_duplicate_columns_are_protected) ... ok
+test_key_follows_changes (mod_able.tests.test_nable.NableTests.test_key_follows_changes) ... ok
+test_rename_and_remove_dynamic_column (mod_able.tests.test_nable.NableTests.test_rename_and_remove_dynamic_column) ... ok
+test_rename_dynamic_key_column (mod_able.tests.test_nable.NableTests.test_rename_dynamic_key_column) ... ok
+test_storage_saves_only_valid_rows (mod_able.tests.test_nable.NableTests.test_storage_saves_only_valid_rows) ... ok
+test_subtable_keeps_dtype (mod_able.tests.test_nable.NableTests.test_subtable_keeps_dtype) ... ok
+test_remove_and_rename (mod_able.tests.test_nable.SchemaTests.test_remove_and_rename) ... ok
+test_describe_dailies (mod_able.tests.test_runner.RunnerTests.test_describe_dailies) ... ok
+test_intraday_loop (mod_able.tests.test_runner.RunnerTests.test_intraday_loop) ... 18:58:45 收到首批个股数据: 1 行, 用时 0 ms
+18:58:45 批次 2 | 输入 2 写入 2 跳过 0 | 个股 1 指数新增 0 | 最慢一轮 0 ms | 峰值内存 44800 MB
+18:58:45 已保存板块记录
+ok
+test_load_dailies (mod_able.tests.test_runner.RunnerTests.test_load_dailies) ... ok
+test_progress_counts (mod_able.tests.test_runner.RunnerTests.test_progress_counts) ... ok
+test_relations_from_map (mod_able.tests.test_runner.RunnerTests.test_relations_from_map) ... ok
+test_stock_and_index_streams (mod_able.tests.test_runner.RunnerTests.test_stock_and_index_streams) ... 18:58:45 收到首批个股数据: 1 行, 用时 0 ms
+18:58:45 批次 1 | 输入 1 写入 1 跳过 0 | 个股 1 指数新增 2 | 最慢一轮 0 ms | 峰值内存 44816 MB
+18:58:45 已保存板块记录
+ok
+test_compare_with_earlier_round (mod_able.tests.test_sectick.SectickTests.test_compare_with_earlier_round) ... ok
+test_replay_after_restart_does_not_duplicate (mod_able.tests.test_sectick.SectickTests.test_replay_after_restart_does_not_duplicate) ... ok
+test_restart_keeps_earlier_rows (mod_able.tests.test_sectick.SectickTests.test_restart_keeps_earlier_rows) ... ok
+test_trading_days_is_union (mod_able.tests.test_sector_strength.SectorStrengthTests.test_trading_days_is_union) ... ok
+test_windows_ranks_and_streaks (mod_able.tests.test_sector_strength.SectorStrengthTests.test_windows_ranks_and_streaks) ... ok
+test_bar_amount (mod_able.tests.test_tick_perd.TickPerdTests.test_bar_amount) ... ok
+test_closing_ticks_stay_in_same_day (mod_able.tests.test_tick_perd.TickPerdTests.test_closing_ticks_stay_in_same_day) ... ok
+test_copy_keeps_live_state (mod_able.tests.test_tick_perd.TickPerdTests.test_copy_keeps_live_state) ... ok
+test_data_in_constructor (mod_able.tests.test_tick_perd.TickPerdTests.test_data_in_constructor) ... ok
+test_five_minute_values (mod_able.tests.test_tick_perd.TickPerdTests.test_five_minute_values) ... ok
+test_live_matches_batch (mod_able.tests.test_tick_perd.TickPerdTests.test_live_matches_batch) ... ok
+test_noon_tick_stays_in_morning (mod_able.tests.test_tick_perd.TickPerdTests.test_noon_tick_stays_in_morning) ... ok
+test_perd_subtable_keeps_period (mod_able.tests.test_tick_perd.TickPerdTests.test_perd_subtable_keeps_period) ... ok
+test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok
+test_time_access (mod_able.tests.test_wave01_time_access.Wave01TimeAccessTests.test_time_access) ... WAVE-01 time access tests: PASS
+ok
+test_default_window_is_80_and_confirmation_is_not_backdated (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_default_window_is_80_and_confirmation_is_not_ba
+ckdated) ... ok
+test_equal_price_plateau_keeps_earliest_point (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_equal_price_plateau_keeps_earliest_point) ... ok
+test_local_high_low_and_confirmation_coordinate (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_local_high_low_and_confirmation_coordinate) ... ok
+test_minute_data_is_rejected (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_minute_data_is_rejected) ... ok
+test_noncontiguous_equal_extreme_keeps_earliest_in_window (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_noncontiguous_equal_extreme_keeps_earliest_in_win
+dow) ... ok
+test_nonfinite_window_is_not_a_candidate (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_nonfinite_window_is_not_a_candidate) ... ok
+test_nonpositive_price_window_is_not_a_candidate (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_nonpositive_price_window_is_not_a_candidate) ... ok
+test_reverse_physical_storage_produces_same_result (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_reverse_physical_storage_produces_same_result) ... ok
+test_same_bar_can_be_both_high_and_low (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_same_bar_can_be_both_high_and_low) ... ok
+test_short_history_returns_empty_array (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_short_history_returns_empty_array) ... ok
+test_unused_capacity_is_ignored (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_unused_capacity_is_ignored) ... ok
+test_window_sizes_must_be_positive_integers (mod_able.tests.test_wave02_swing_points.SwingPointTests.test_window_sizes_must_be_positive_integers) ... ok
+test_builds_three_low_high_low_candidates (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_builds_three_low_high_low_candidates) ... ok
+test_capacity_rows_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_capacity_rows_are_ignored) ... ok
+test_consecutive_highs_keep_highest (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_consecutive_highs_keep_highest) ... ok
+test_consecutive_lows_keep_lowest (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_consecutive_lows_keep_lowest) ... ok
+test_cv_amplitude_has_priority (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_cv_amplitude_has_priority) ... ok
+test_cv_width_is_secondary_priority (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_cv_width_is_secondary_priority) ... ok
+test_latest_group_wins_when_cv_values_tie (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_latest_group_wins_when_cv_values_tie) ... ok
+test_latest_three_returned_without_contiguous_group (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_latest_three_returned_without_contiguous_group) ..
+. ok
+test_minute_scale_raises (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_minute_scale_raises) ... ok
+test_nonfinite_and_nonpositive_points_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_nonfinite_and_nonpositive_points_are_ignored) ... ok
+test_same_bar_high_and_low_are_both_used (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_same_bar_high_and_low_are_both_used) ... ok
+test_single_candidate_is_returned (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_single_candidate_is_returned) ... ok
+test_unavailable_or_pre_event_confirmation_is_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_unavailable_or_pre_event_confirmation_is_ignored
+) ... ok
+test_unknown_dati_points_are_ignored (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_unknown_dati_points_are_ignored) ... ok
+test_wrong_input_shape_raises (mod_able.tests.test_wave03_first_waves.Wave03FirstWavesTests.test_wrong_input_shape_raises) ... ok
+test_confirmation_stays_inside_parent_and_after_event (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_confirmation_stays_inside_parent_a
+nd_after_event) ... ok
+test_each_parent_is_scanned_independently (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_each_parent_is_scanned_independently) ... ok
+test_invalid_parent_shape_is_rejected (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_invalid_parent_shape_is_rejected) ... ok
+test_parent_width_50_is_ignored_and_51_is_processed (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_parent_width_50_is_ignored_and_51_is
+_processed) ... ok
+test_window_max_caps_large_parent (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_window_max_caps_large_parent) ... ok
+test_window_min_must_be_at_least_five (mod_able.tests.test_wave04_second_swing_points.Wave04SecondSwingPointTests.test_window_min_must_be_at_least_five) ... ok
+test_builds_consecutive_low_high_low_waves_and_shared_boundary (mod_able.tests.test_wave05_second_waves.Wave05SecondWaveTests.test_builds_consecutive_low_high_low_waves_
+and_shared_boundary) ... ok
+test_does_not_join_points_across_parent_waves (mod_able.tests.test_wave05_second_waves.Wave05SecondWaveTests.test_does_not_join_points_across_parent_waves) ... ok
+test_does_not_skip_intermediate_swing_points (mod_able.tests.test_wave05_second_waves.Wave05SecondWaveTests.test_does_not_skip_intermediate_swing_points) ... ok
+test_child_confirm_not_before_parent (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_child_confirm_not_before_parent) ... ok
+test_find_waves_persistence_and_links (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_find_waves_persistence_and_links) ... ok
+test_schema_and_unknown_defaults (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_schema_and_unknown_defaults) ... ok
+test_third_level_removed_bound_kept (mod_able.tests.test_wave06_wave_table.Wave06Tests.test_third_level_removed_bound_kept) ... ok
+test_replay_only_sees_history (mod_able.tests.test_wave07_asof.AsofTests.test_replay_only_sees_history) ... ok
+
+----------------------------------------------------------------------
+Ran 105 tests in 0.813s
+
+OK
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 -m mod_able.runner close
+[const]  Path: /opt/quote/src ('/var/tmp/var', '/var/tmp/var/sina_tick') /opt/quote/src/robot/online.sql
+[common] Mode:Real
+INFO:redis_cluster:[redis] connected 127.0.0.1:6379
+INFO:redis_cluster:[cluster] business "tick" migrate None -> 10.10.24.189
+INFO:redis_cluster:[cluster] business "dash" migrate None -> 10.10.24.189
+INFO:redis_cluster:[cluster] business "deal" migrate None -> 10.10.24.189
+INFO:redis_cluster:[cluster] load(force=True) ver=be8d02d0cb2a46af8735e11fd0bae5de hosts={'tick': '10.10.24.189', 'dash': '10.10.24.189', 'deal': '10.10.24.189'}
+Boot.cachedb() /opt/quote/online/20261229/cache.db <sqlite3.Connection object at 0x104994f40>
+INFO:redis_cluster:[cluster] load(force=True) ver=135199b982c5466ba8cb529b9a952c78 hosts={'tick': '10.10.24.189', 'dash': '10.10.24.189', 'deal': '10.10.24.189'}
+>> common.cache._loading(0)...
+^^ common.cache._loading(x)  L_NOSST:4816 L_NLive:88 L_SSST:8
+-- common.cache._load_state() /opt/quote/online/20261229/_State_ ...
+**common.cache._load_state() /opt/quote/online/20261229/_State_ ignore
+<< common.cache._loading(1)... L_Codes:4816 L_Lives: (0, 'NONE')  L_Live8:0 M_THSBS:517 15
+18:58:53 close: 交易日 20261229 (dati=13159), 板块 517 个, 成员关系 59783 条
+18:58:53 读取日K: /opt/quote/daili
+18:58:53 日K文件 5 | 最新 dati 13155 | 当日有行 0 | 有成交 0 | 有效 0
+没有有效股票, 未写入任何结果
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ ll /opt/quote/daili/
+total 24848
+-rw-r--r--  1 han  wheel  3784832 Dec 27 20:53:23 2026 002017.npy
+-rw-r--r--  1 han  wheel   798464 Dec 27 20:53:23 2026 301288.npy
+-rw-r--r--  1 han  wheel   286656 Dec 28 19:39:07 2026 301560.npy
+-rw-r--r--  1 han  wheel  3864384 Dec 27 20:53:23 2026 600570.npy
+-rw-r--r--  1 han  wheel  3980544 Dec 27 20:53:23 2026 600571.npy
+han@m1:/opt/quote/src$
+(reverse-i-search)`nap': sudo tmutil deletelocalsnapshots
+han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_emotion/output_spec_007_day_runtime_06.txt
+

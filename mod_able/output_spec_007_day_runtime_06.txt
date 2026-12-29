@@ -1,0 +1,34 @@
+EDIT   mod_able/runner.py
+EDIT   mod_able/runner.py
+ADD    mod_able/runner.py::load_dailies
+FUNC   mod_able/runner.py::_pump
+FUNC   mod_able/runner.py::run_intraday
+FUNC   mod_able/runner.py::main
+ADD    mod_able/tests/test_runner.py::RunnerTests.test_relations_from_map
+EDIT   mod_able/tests/test_runner.py
+EDIT   mod_able/usage.md
+ok 9 / fail 0
+tests passed: 18:58:23 收到首批个股数据: 1 行, 用时 0 ms 18:58:23 批次 1 | 输入 1 写入 1 跳过 0 | 个股 1 指数新增 2 | 最慢一轮 0 ms | 峰值内存 45056 MB 18:58:23 已保存板块记录
+updated spec_007_day_runtime.md
+index unchanged (mod_able)
+
+test_results_survive_restart (mod_able.tests.test_day_store.DayStoreTests.test_results_survive_restart) ... ok
+test_describe_dailies (mod_able.tests.test_runner.RunnerTests.test_describe_dailies) ... ok
+test_intraday_loop (mod_able.tests.test_runner.RunnerTests.test_intraday_loop) ... ok
+test_load_dailies (mod_able.tests.test_runner.RunnerTests.test_load_dailies) ... ok
+test_progress_counts (mod_able.tests.test_runner.RunnerTests.test_progress_counts) ... ok
+test_relations_from_map (mod_able.tests.test_runner.RunnerTests.test_relations_from_map) ... ok
+test_stock_and_index_streams (mod_able.tests.test_runner.RunnerTests.test_stock_and_index_streams) ... ok
+test_commander_splits_by_code (mod_able.tests.test_index_minute.IndexMinuteTests.test_commander_splits_by_code) ... ok
+test_update_zf_and_new_day (mod_able.tests.test_index_minute.IndexMinuteTests.test_update_zf_and_new_day) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.052s
+
+OK
+18:58:23 收到首批个股数据: 1 行, 用时 1 ms
+18:58:23 批次 2 | 输入 2 写入 2 跳过 0 | 个股 1 指数新增 0 | 最慢一轮 1 ms | 峰值内存 44288 MB
+18:58:23 已保存板块记录
+18:58:23 收到首批个股数据: 1 行, 用时 0 ms
+18:58:23 批次 1 | 输入 1 写入 1 跳过 0 | 个股 1 指数新增 2 | 最慢一轮 0 ms | 峰值内存 45056 MB
+18:58:23 已保存板块记录
