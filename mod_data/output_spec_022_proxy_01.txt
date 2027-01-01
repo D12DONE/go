@@ -1,0 +1,108 @@
+NEW    mod_data/patch/spec_022_proxy.md
+NEW    mod_data/proxy.py
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.py
+FUNC   mod_data/tasks/sina_stock/task.py::Task.stop
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.toml
+EDIT   mod_data/tasks/sina_index/task.py
+EDIT   mod_data/tasks/sina_index/task.py
+EDIT   mod_data/tasks/sina_index/task.py
+EDIT   mod_data/tasks/sina_index/task.py
+FUNC   mod_data/tasks/sina_index/task.py::Task.stop
+EDIT   mod_data/tasks/sina_index/task.py
+EDIT   mod_data/tasks/sina_index/task.toml
+NEW    mod_data/tests/test_proxy.py
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+ok 20 / fail 0
+tests passed: test_unknown_or_invalid_task_names (mod_data.tests.test_taskconfig.RegistryLevelTests.test_unknown_or_invalid_task_names) ... ok Ran 47 tests in 4.255s OK
+updated spec_022_proxy.md
+index updated (mod_data)
+
+test_check_proxy (mod_data.tests.test_proxy.ProxyTests.test_check_proxy) ... ok
+test_socks5h_resolves_at_the_proxy (mod_data.tests.test_proxy.ProxyTests.test_socks5h_resolves_at_the_proxy) ... ok
+test_concurrency_setting_limits_parallel_requests (mod_data.tests.test_sina_task.SinaConcurrencyTests.test_concurrency_setting_limits_parallel_requests) ... ok
+test_all_pages_failing_before_any_data (mod_data.tests.test_sina_task.SinaCycleTests.test_all_pages_failing_before_any_data) ... sina_stock: cycle 20270101095700: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:49523/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:49523/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:49523/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:49523/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2'); http://127.0.0.1:49523/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:49523/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+ok
+test_before_first_cycle_get_returns_no_data (mod_data.tests.test_sina_task.SinaCycleTests.test_before_first_cycle_get_returns_no_data) ... ok
+test_complete_cycle_is_published_and_returned (mod_data.tests.test_sina_task.SinaCycleTests.test_complete_cycle_is_published_and_returned) ... ok
+test_failed_page_is_dropped_and_the_rest_is_published (mod_data.tests.test_sina_task.SinaCycleTests.test_failed_page_is_dropped_and_the_rest_is_published) ... sina_stock: cycle 20270101095701: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:49550/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5: ClientResponseError: 500, message='Internal Server Error', url=URL('http://127.0.0.1:49550/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5'))
+ok
+test_invalid_settings_are_rejected (mod_data.tests.test_sina_task.SinaCycleTests.test_invalid_settings_are_rejected) ... ok
+test_missing_source_file_is_reported (mod_data.tests.test_sina_task.SinaCycleTests.test_missing_source_file_is_reported) ... ok
+test_non_array_page_is_dropped (mod_data.tests.test_sina_task.SinaCycleTests.test_non_array_page_is_dropped) ... sina_stock: cycle 20270101095701: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:49565/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: response is not a JSON array)
+ok
+test_nothing_is_published_when_every_page_fails (mod_data.tests.test_sina_task.SinaCycleTests.test_nothing_is_published_when_every_page_fails) ... sina_stock: cycle 20270101095701: 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:49589/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:49589/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:49589/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:49589/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2'); http://127.0.0.1:49589/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:49589/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+ok
+test_old_csv_files_are_pruned_by_default (mod_data.tests.test_sina_task.SinaCycleTests.test_old_csv_files_are_pruned_by_default) ... ok
+test_storage_settings_are_validated (mod_data.tests.test_sina_task.SinaCycleTests.test_storage_settings_are_validated) ... ok
+test_transient_failure_is_retried (mod_data.tests.test_sina_task.SinaCycleTests.test_transient_failure_is_retried) ... ok
+test_unknown_resources_are_rejected (mod_data.tests.test_sina_task.SinaCycleTests.test_unknown_resources_are_rejected) ... ok
+test_only_the_csv_file_is_written_by_default (mod_data.tests.test_sina_task.SinaDefaultStorageTests.test_only_the_csv_file_is_written_by_default) ... ok
+test_deploy_get_subscribe_download_and_undeploy (mod_data.tests.test_sina_task.SinaEndToEndTests.test_deploy_get_subscribe_download_and_undeploy) ... ok
+test_csv_is_still_pruned_with_persist_bin (mod_data.tests.test_sina_task.SinaPersistBinTests.test_csv_is_still_pruned_with_persist_bin) ... ok
+test_cycles_are_appended_with_change_detection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_cycles_are_appended_with_change_detection) ... ok
+test_persist_needs_column_mapping_in_source (mod_data.tests.test_sina_task.SinaPersistBinTests.test_persist_needs_column_mapping_in_source) ... ok
+test_restart_does_not_store_duplicates (mod_data.tests.test_sina_task.SinaPersistBinTests.test_restart_does_not_store_duplicates) ... ok
+test_saving_failure_does_not_stop_publishing (mod_data.tests.test_sina_task.SinaPersistBinTests.test_saving_failure_does_not_stop_publishing) ... /var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmp5s0oc1kv/data/sina_stock_20270101.bin: dropping 6 trailing bytes of a partial record
+sina_stock: saving the cycle failed
+Traceback (most recent call last):
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 237, in run_cycle
+    snapshot = await asyncio.to_thread(self._save, started, snapshot, rows, stats)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 282, in _save
+    self.last_persist = self._persist(started, rows, stats)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 274, in _persist
+    stored = self.store.append(started.strftime("%Y%m%d"), rows)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 116, in append
+    self._recover(day)
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 64, in _recover
+    with bin_path.open("r+b") as stream:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IsADirectoryError: [Errno 21] Is a directory: '/var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmp5s0oc1kv/data/sina_stock_20270101.bin'
+ok
+test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection) ... ok
+test_ticks_before_the_open_are_not_stored (mod_data.tests.test_sina_task.SinaPersistBinTests.test_ticks_before_the_open_are_not_stored) ... ok
+test_every_csv_file_is_kept (mod_data.tests.test_sina_task.SinaPersistCsvTests.test_every_csv_file_is_kept) ... ok
+test_raw_json_is_written_announced_and_kept (mod_data.tests.test_sina_task.SinaPersistJsonTests.test_raw_json_is_written_announced_and_kept) ... ok
+test_invalid_window_settings_are_rejected (mod_data.tests.test_sina_task.SinaScheduleTests.test_invalid_window_settings_are_rejected) ... ok
+test_task_only_fetches_inside_the_windows (mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows) ... ok
+test_trading_windows_are_read_from_task_toml (mod_data.tests.test_sina_task.SinaScheduleTests.test_trading_windows_are_read_from_task_toml) ... ok
+test_minute_of (mod_data.tests.test_sina_index.SinaIndexTests.test_minute_of) ... ok
+test_receiver_gets_history_then_increments (mod_data.tests.test_sina_index.SinaIndexTests.test_receiver_gets_history_then_increments) ... ok
+test_rows_are_merged_saved_and_restored (mod_data.tests.test_sina_index.SinaIndexTests.test_rows_are_merged_saved_and_restored) ... ok
+test_bad_values_are_rejected (mod_data.tests.test_taskconfig.ApplyTests.test_bad_values_are_rejected) ... ok
+test_changes_only_the_target_lines_and_keeps_comments (mod_data.tests.test_taskconfig.ApplyTests.test_changes_only_the_target_lines_and_keeps_comments) ... ok
+test_crlf_line_ends_are_preserved (mod_data.tests.test_taskconfig.ApplyTests.test_crlf_line_ends_are_preserved) ... ok
+test_the_shipped_sina_task_file_is_editable_and_round_trips (mod_data.tests.test_taskconfig.ApplyTests.test_the_shipped_sina_task_file_is_editable_and_round_trips) ... ok
+test_unchanged_values_are_not_rewritten (mod_data.tests.test_taskconfig.ApplyTests.test_unchanged_values_are_not_rewritten) ... ok
+test_name_and_tables_are_read_only (mod_data.tests.test_taskconfig.ParseTests.test_name_and_tables_are_read_only) ... ok
+test_types_and_editable_flags (mod_data.tests.test_taskconfig.ParseTests.test_types_and_editable_flags) ... ok
+test_settings_over_the_websocket (mod_data.tests.test_taskconfig.ProtocolTests.test_settings_over_the_websocket) ... ok
+test_listing (mod_data.tests.test_taskconfig.RegistryLevelTests.test_listing) ... ok
+test_no_change_writes_nothing (mod_data.tests.test_taskconfig.RegistryLevelTests.test_no_change_writes_nothing) ... ok
+test_online_task_needs_a_restart (mod_data.tests.test_taskconfig.RegistryLevelTests.test_online_task_needs_a_restart) ... ok
+test_result_that_fails_validation_leaves_the_file_alone (mod_data.tests.test_taskconfig.RegistryLevelTests.test_result_that_fails_validation_leaves_the_file_alone) ... ok
+test_save_writes_a_backup_and_returns_the_new_version (mod_data.tests.test_taskconfig.RegistryLevelTests.test_save_writes_a_backup_and_returns_the_new_version) ... ok
+test_stale_version_is_rejected (mod_data.tests.test_taskconfig.RegistryLevelTests.test_stale_version_is_rejected) ... ok
+test_unknown_or_invalid_task_names (mod_data.tests.test_taskconfig.RegistryLevelTests.test_unknown_or_invalid_task_names) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 4.255s
+
+OK

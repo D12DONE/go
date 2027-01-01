@@ -1,0 +1,462 @@
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_data/patch/spec_023_standby_01.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_data/patch/spec_023_standby_01.patch
+NEW    mod_data/patch/spec_023_standby.md
+NEW    mod_data/tasks/sina_stock/standby.py
+FUNC   mod_data/fetcher.py::fetch_pages
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.py
+FUNC   mod_data/tasks/sina_stock/task.py::Task.stop
+FUNC   mod_data/tasks/sina_stock/task.py::Task.run_cycle
+ADD    mod_data/tasks/sina_stock/task.py::Task.run_cycle
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.toml
+NEW    mod_data/tests/test_standby.py
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+ok 15 / fail 0
+tests FAILED: AssertionError: 0 != 1 Ran 46 tests in 20.290s FAILED (failures=1, errors=2)
+Traceback (most recent call last):
+ERROR: test_deploy_get_subscribe_download_and_undeploy (mod_data.tests.test_sina_task.SinaEndToEndTests.test_deploy_get_subscribe_download_and_undeploy)
+Traceback (most recent call last):
+ERROR: test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection)
+Traceback (most recent call last):
+FAIL: test_task_only_fetches_inside_the_windows (mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows)
+Traceback (most recent call last):
+AssertionError: 0 != 1
+FAILED (failures=1, errors=2)
+updated spec_023_standby.md
+index updated (mod_data)
+log: /var/tmp/git/od.go/mod_data/output_spec_023_standby_01.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ cat /var/tmp/git/od.go/mod_data/output_spec_023_standby_01.txt
+NEW    mod_data/patch/spec_023_standby.md
+NEW    mod_data/tasks/sina_stock/standby.py
+FUNC   mod_data/fetcher.py::fetch_pages
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.py
+FUNC   mod_data/tasks/sina_stock/task.py::Task.stop
+FUNC   mod_data/tasks/sina_stock/task.py::Task.run_cycle
+ADD    mod_data/tasks/sina_stock/task.py::Task.run_cycle
+EDIT   mod_data/tasks/sina_stock/task.py
+EDIT   mod_data/tasks/sina_stock/task.toml
+NEW    mod_data/tests/test_standby.py
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+ok 15 / fail 0
+tests FAILED: AssertionError: 0 != 1 Ran 46 tests in 20.290s FAILED (failures=1, errors=2)
+Traceback (most recent call last):
+ERROR: test_deploy_get_subscribe_download_and_undeploy (mod_data.tests.test_sina_task.SinaEndToEndTests.test_deploy_get_subscribe_download_and_undeploy)
+Traceback (most recent call last):
+ERROR: test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection)
+Traceback (most recent call last):
+FAIL: test_task_only_fetches_inside_the_windows (mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows)
+Traceback (most recent call last):
+AssertionError: 0 != 1
+FAILED (failures=1, errors=2)
+updated spec_023_standby.md
+index updated (mod_data)
+
+test_fetch_stops_after_too_many_failures (mod_data.tests.test_standby.StandbyTests.test_fetch_stops_after_too_many_failures) ... ok
+test_only_stocks_are_parsed (mod_data.tests.test_standby.StandbyTests.test_only_stocks_are_parsed) ... ok
+test_pushed_name_is_read (mod_data.tests.test_standby.StandbyTests.test_pushed_name_is_read) ... standby: ignored message '../etc/passwd'
+ok
+test_task_switches_and_delivers_a_backup_batch (mod_data.tests.test_standby.StandbyTests.test_task_switches_and_delivers_a_backup_batch) ... sina_stock: cycle 20270101155245: more
+than 5 pages failed, switching to the backup source (u: HTTP 456; u: HTTP 456; u: HTTP 456)
+ok
+test_concurrency_setting_limits_parallel_requests (mod_data.tests.test_sina_task.SinaConcurrencyTests.test_concurrency_setting_limits_parallel_requests) ... ok
+test_all_pages_failing_before_any_data (mod_data.tests.test_sina_task.SinaCycleTests.test_all_pages_failing_before_any_data) ... sina_stock: cycle 20270101155245: 59 of 59 pages fa
+iled after retries and were dropped (http://127.0.0.1:56842/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1
+: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:56842/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&nod
+e=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:56842/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2:
+ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:56842/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=
+sh_a&sort=symbol&asc=1&page=2'); http://127.0.0.1:56842/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: Cl
+ientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:56842/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh
+_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+ok
+test_before_first_cycle_get_returns_no_data (mod_data.tests.test_sina_task.SinaCycleTests.test_before_first_cycle_get_returns_no_data) ... ok
+test_complete_cycle_is_published_and_returned (mod_data.tests.test_sina_task.SinaCycleTests.test_complete_cycle_is_published_and_returned) ... ok
+test_failed_page_is_dropped_and_the_rest_is_published (mod_data.tests.test_sina_task.SinaCycleTests.test_failed_page_is_dropped_and_the_rest_is_published) ... sina_stock: cycle 202
+70101155246: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:56871/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=
+sz_a&sort=amount&asc=0&page=5: ClientResponseError: 500, message='Internal Server Error', url=URL('http://127.0.0.1:56871/quotes_service/api/json_v2.php/Market_Center.getHQNodeData
+?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5'))
+ok
+test_invalid_settings_are_rejected (mod_data.tests.test_sina_task.SinaCycleTests.test_invalid_settings_are_rejected) ... ok
+test_missing_source_file_is_reported (mod_data.tests.test_sina_task.SinaCycleTests.test_missing_source_file_is_reported) ... ok
+test_non_array_page_is_dropped (mod_data.tests.test_sina_task.SinaCycleTests.test_non_array_page_is_dropped) ... sina_stock: cycle 20270101155246: 1 of 59 pages failed after retrie
+s and were dropped (http://127.0.0.1:56886/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: response is not
+ a JSON array)
+ok
+test_nothing_is_published_when_every_page_fails (mod_data.tests.test_sina_task.SinaCycleTests.test_nothing_is_published_when_every_page_fails) ... sina_stock: cycle 20270101155246:
+ 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:56899/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=s
+ymbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:56899/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbo
+l=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:56899/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=sym
+bol&asc=1&page=2: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:56899/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=
+&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2'); http://127.0.0.1:56899/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbo
+l&asc=1&page=3: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:56899/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_
+s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+ok
+test_old_csv_files_are_pruned_by_default (mod_data.tests.test_sina_task.SinaCycleTests.test_old_csv_files_are_pruned_by_default) ... ok
+test_storage_settings_are_validated (mod_data.tests.test_sina_task.SinaCycleTests.test_storage_settings_are_validated) ... ok
+test_transient_failure_is_retried (mod_data.tests.test_sina_task.SinaCycleTests.test_transient_failure_is_retried) ... ok
+test_unknown_resources_are_rejected (mod_data.tests.test_sina_task.SinaCycleTests.test_unknown_resources_are_rejected) ... ok
+test_only_the_csv_file_is_written_by_default (mod_data.tests.test_sina_task.SinaDefaultStorageTests.test_only_the_csv_file_is_written_by_default) ... ok
+test_deploy_get_subscribe_download_and_undeploy (mod_data.tests.test_sina_task.SinaEndToEndTests.test_deploy_get_subscribe_download_and_undeploy) ... ERROR
+test_csv_is_still_pruned_with_persist_bin (mod_data.tests.test_sina_task.SinaPersistBinTests.test_csv_is_still_pruned_with_persist_bin) ... ok
+test_cycles_are_appended_with_change_detection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_cycles_are_appended_with_change_detection) ... ok
+test_persist_needs_column_mapping_in_source (mod_data.tests.test_sina_task.SinaPersistBinTests.test_persist_needs_column_mapping_in_source) ... ok
+test_restart_does_not_store_duplicates (mod_data.tests.test_sina_task.SinaPersistBinTests.test_restart_does_not_store_duplicates) ... ok
+test_saving_failure_does_not_stop_publishing (mod_data.tests.test_sina_task.SinaPersistBinTests.test_saving_failure_does_not_stop_publishing) ... /var/folders/86/44g0ft_j60d7lnr7vp
+kxp31r0000gn/T/tmp9u70x85k/data/sina_stock_20270101.bin: dropping 6 trailing bytes of a partial record
+sina_stock: saving the cycle failed
+Traceback (most recent call last):
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 290, in _deliver
+    snapshot = await asyncio.to_thread(self._save, started, snapshot, rows, stats)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 334, in _save
+    self.last_persist = self._persist(started, rows, stats)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 326, in _persist
+    stored = self.store.append(started.strftime("%Y%m%d"), rows)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 116, in append
+    self._recover(day)
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 64, in _recover
+    with bin_path.open("r+b") as stream:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IsADirectoryError: [Errno 21] Is a directory: '/var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmp9u70x85k/data/sina_stock_20270101.bin'
+ok
+test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection) ... ERROR
+test_ticks_before_the_open_are_not_stored (mod_data.tests.test_sina_task.SinaPersistBinTests.test_ticks_before_the_open_are_not_stored) ... ok
+test_every_csv_file_is_kept (mod_data.tests.test_sina_task.SinaPersistCsvTests.test_every_csv_file_is_kept) ... ok
+test_raw_json_is_written_announced_and_kept (mod_data.tests.test_sina_task.SinaPersistJsonTests.test_raw_json_is_written_announced_and_kept) ... ok
+test_invalid_window_settings_are_rejected (mod_data.tests.test_sina_task.SinaScheduleTests.test_invalid_window_settings_are_rejected) ... ok
+test_task_only_fetches_inside_the_windows (mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows) ... FAIL
+test_trading_windows_are_read_from_task_toml (mod_data.tests.test_sina_task.SinaScheduleTests.test_trading_windows_are_read_from_task_toml) ... ok
+test_client_can_download_the_csv_over_http (mod_data.tests.test_sina_csv.SinaCsvTests.test_client_can_download_the_csv_over_http) ... ok
+test_cycle_also_announces_the_npy (mod_data.tests.test_sina_csv.SinaCsvTests.test_cycle_also_announces_the_npy) ... ok
+test_cycle_writes_the_csv_and_announces_it (mod_data.tests.test_sina_csv.SinaCsvTests.test_cycle_writes_the_csv_and_announces_it) ... ok
+test_rows_outside_the_sessions_are_left_out (mod_data.tests.test_sina_csv.SinaCsvTests.test_rows_outside_the_sessions_are_left_out) ... ok
+test_failed_append_leaves_the_bin_unchanged (mod_data.tests.test_sina_npy.CycleNpyTests.test_failed_append_leaves_the_bin_unchanged) ... ok
+test_only_changed_records_and_newest_files_kept (mod_data.tests.test_sina_npy.CycleNpyTests.test_only_changed_records_and_newest_files_kept) ... ok
+test_persist_bin_keeps_all_files_matching_the_bin (mod_data.tests.test_sina_npy.CycleNpyTests.test_persist_bin_keeps_all_files_matching_the_bin) ... ok
+test_bad_requests (mod_data.tests.test_stock_resource.StockResourceTests.test_bad_requests) ... ok
+test_csv_resource_restores_time_from_dura (mod_data.tests.test_stock_resource.StockResourceTests.test_csv_resource_restores_time_from_dura) ... ok
+test_needs_persist (mod_data.tests.test_stock_resource.StockResourceTests.test_needs_persist) ... ok
+test_npy_resource_extracts_one_stock (mod_data.tests.test_stock_resource.StockResourceTests.test_npy_resource_extracts_one_stock) ... ok
+test_past_day_file_is_returned_as_it_is (mod_data.tests.test_stock_resource.StockResourceTests.test_past_day_file_is_returned_as_it_is) ... ok
+test_todays_file_is_regenerated_on_every_request (mod_data.tests.test_stock_resource.StockResourceTests.test_todays_file_is_regenerated_on_every_request) ... ok
+test_check_proxy (mod_data.tests.test_proxy.ProxyTests.test_check_proxy) ... ok
+test_socks5h_resolves_at_the_proxy (mod_data.tests.test_proxy.ProxyTests.test_socks5h_resolves_at_the_proxy) ... ok
+
+======================================================================
+ERROR: test_deploy_get_subscribe_download_and_undeploy (mod_data.tests.test_sina_task.SinaEndToEndTests.test_deploy_get_subscribe_download_and_undeploy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 466, in test_deploy_get_subscribe_download_and_undeploy
+    self.assertEqual(len((await client.download_text(reply["urls"]["csv"])).splitlines()), 119)
+                                                     ~~~~~~~~~~~~~^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 346, in test_start_loads_state_and_stop_ends_collection
+    self.assertEqual(self.task.last_persist["written"], 118)
+                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+FAIL: test_task_only_fetches_inside_the_windows (mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 423, in test_task_only_fetches_inside_the_windows
+    self.assertEqual(len(self.published), 1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 46 tests in 20.290s
+
+FAILED (failures=1, errors=2)
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_data/patch/spec_023_standby_01.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ grep '=== mod_data' mod_data/patch/spec_023_standby_01.patch
+=== mod_data/patch/spec_023_standby.md
+=== mod_data/tasks/sina_stock/standby.py
+=== mod_data/fetcher.py::fetch_pages
+=== mod_data/tasks/sina_stock/task.py
+=== mod_data/tasks/sina_stock/task.py
+=== mod_data/tasks/sina_stock/task.py
+=== mod_data/tasks/sina_stock/task.py
+=== mod_data/tasks/sina_stock/task.py::Task.stop
+=== mod_data/tasks/sina_stock/task.py::Task.run_cycle
+=== mod_data/tasks/sina_stock/task.py::Task.run_cycle
+=== mod_data/tasks/sina_stock/task.py
+=== mod_data/tasks/sina_stock/task.toml
+=== mod_data/tests/test_standby.py
+=== mod_data/design_rules.md
+=== mod_data/design_rules.md
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_proxy.ProxyTests.test_socks5h_resolves_at_the_proxy
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.030s
+
+OK
+han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection
+E
+======================================================================
+ERROR: test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 346, in test_start_loads_state_and_stop_ends_collection
+    self.assertEqual(self.task.last_persist["written"], 118)
+                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 1 test in 5.228s
+
+FAILED (errors=1)
+han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows
+F
+======================================================================
+FAIL: test_task_only_fetches_inside_the_windows (mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 423, in test_task_only_fetches_inside_the_windows
+    self.assertEqual(len(self.published), 1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 5.523s
+
+FAILED (failures=1)
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection
+E
+======================================================================
+ERROR: test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 346, in test_start_loads_state_and_stop_ends_collection
+    self.assertEqual(self.task.last_persist["written"], 118)
+                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 1 test in 5.232s
+
+FAILED (errors=1)
+han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows
+F
+======================================================================
+FAIL: test_task_only_fetches_inside_the_windows (mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 423, in test_task_only_fetches_inside_the_windows
+    self.assertEqual(len(self.published), 1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 5.531s
+
+FAILED (failures=1)
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection
+standby: cannot listen on 0.0.0.0:8791
+Traceback (most recent call last):
+  File "/opt/quote/src/mod_data/tasks/sina_stock/standby.py", line 94, in start
+    self._server = await serve(self._handler, self.host, self.port, max_size=1024)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.11/site-packages/websockets/asyncio/server.py", line 831, in __await_impl__
+    server = await self.create_server
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 1525, in create_server
+    raise OSError(err.errno, 'error while attempting '
+OSError: [Errno 48] error while attempting to bind on address ('0.0.0.0', 8791): address already in use
+E
+======================================================================
+ERROR: test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 346, in test_start_loads_state_and_stop_ends_collection
+    self.assertEqual(self.task.last_persist["written"], 118)
+                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 1 test in 5.234s
+
+FAILED (errors=1)
+han@m1:/opt/quote/src$ python3 -m unittest mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows
+standby: cannot listen on 0.0.0.0:8791
+Traceback (most recent call last):
+  File "/opt/quote/src/mod_data/tasks/sina_stock/standby.py", line 94, in start
+    self._server = await serve(self._handler, self.host, self.port, max_size=1024)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.11/site-packages/websockets/asyncio/server.py", line 831, in __await_impl__
+    server = await self.create_server
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 1525, in create_server
+    raise OSError(err.errno, 'error while attempting '
+OSError: [Errno 48] error while attempting to bind on address ('0.0.0.0', 8791): address already in use
+F
+======================================================================
+FAIL: test_task_only_fetches_inside_the_windows (mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_sina_task.py", line 423, in test_task_only_fetches_inside_the_windows
+    self.assertEqual(len(self.published), 1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 5.524s
+
+FAILED (failures=1)
+han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_emotion/output_spec_023_standby_01.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 -c 'from websockets.sync.client import connect; ws = connect("ws://127.0.0.1:8791"); ws.send("20270101102454.js.gz"); ws.close()'
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch /var/tmp/log/_ip_fail
+han@m1:/opt/quote/src$ python3 -c 'from websockets.sync.client import connect; ws = connect("ws://127.0.0.1:8791"); ws.send("20270101102454.js.gz"); ws.close()'
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ rm /var/tmp/log/_ip_fail
+han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_emotion/output_spec_023_standby_01.txt
+

@@ -1,0 +1,46 @@
+FUNC   mod_able/perd.py::Perd.format_time_label
+ADD    mod_able/tests/test_csv_load.py::CsvLoadTests.test_perd_whole_file
+EDIT   mod_able/patch/spec_002_tick_daili_perd.md
+ok 3 / fail 0
+tests passed: 11:18:31 收到首批个股数据: 1 行, 用时 0 ms 11:18:31 批次 1 | 输入 1 写入 1 跳过 0 | 个股 1 指数新增 2 | 最慢一轮 0 ms | 峰值内存 43 MB 11:18:31 已保存板块记录
+updated spec_002_tick_daili_perd.md
+index unchanged (mod_able)
+
+test_bar_amount (mod_able.tests.test_tick_perd.TickPerdTests.test_bar_amount) ... ok
+test_closing_ticks_stay_in_same_day (mod_able.tests.test_tick_perd.TickPerdTests.test_closing_ticks_stay_in_same_day) ... ok
+test_copy_keeps_live_state (mod_able.tests.test_tick_perd.TickPerdTests.test_copy_keeps_live_state) ... ok
+test_data_in_constructor (mod_able.tests.test_tick_perd.TickPerdTests.test_data_in_constructor) ... ok
+test_five_minute_values (mod_able.tests.test_tick_perd.TickPerdTests.test_five_minute_values) ... ok
+test_live_matches_batch (mod_able.tests.test_tick_perd.TickPerdTests.test_live_matches_batch) ... ok
+test_noon_tick_stays_in_morning (mod_able.tests.test_tick_perd.TickPerdTests.test_noon_tick_stays_in_morning) ... ok
+test_perd_subtable_keeps_period (mod_able.tests.test_tick_perd.TickPerdTests.test_perd_subtable_keeps_period) ... ok
+test_subtable (mod_able.tests.test_tick_perd.TickPerdTests.test_subtable) ... ok
+test_bad_and_suspended_rows_are_skipped (mod_able.tests.test_commander.CommanderTests.test_bad_and_suspended_rows_are_skipped) ... ok
+test_pre_open_keeps_one_row (mod_able.tests.test_commander.CommanderTests.test_pre_open_keeps_one_row) ... ok
+test_repeated_snapshot_only_updates_attributes (mod_able.tests.test_commander.CommanderTests.test_repeated_snapshot_only_updates_attributes) ... ok
+test_snapshot_is_dispatched_by_code (mod_able.tests.test_commander.CommanderTests.test_snapshot_is_dispatched_by_code) ... ok
+test_tick_amount_method_is_removed (mod_able.tests.test_commander.CommanderTests.test_tick_amount_method_is_removed) ... ok
+test_default_file (mod_able.tests.test_daili.DailiFileTests.test_default_file) ... ok
+test_storage_roundtrip (mod_able.tests.test_daili.DailiFileTests.test_storage_roundtrip) ... ok
+test_daili_tail_rows (mod_able.tests.test_csv_load.CsvLoadTests.test_daili_tail_rows) ... ok
+test_perd_label_is_end_time (mod_able.tests.test_csv_load.CsvLoadTests.test_perd_label_is_end_time) ... ok
+test_perd_whole_file (mod_able.tests.test_csv_load.CsvLoadTests.test_perd_whole_file) ... ok
+test_close_rejects_incomplete_dailies (mod_able.tests.test_runner.RunnerTests.test_close_rejects_incomplete_dailies) ... ok
+test_close_uses_latest_daily_date (mod_able.tests.test_runner.RunnerTests.test_close_uses_latest_daily_date) ... ok
+test_describe_dailies (mod_able.tests.test_runner.RunnerTests.test_describe_dailies) ... ok
+test_intraday_loop (mod_able.tests.test_runner.RunnerTests.test_intraday_loop) ... ok
+test_load_dailies (mod_able.tests.test_runner.RunnerTests.test_load_dailies) ... ok
+test_progress_counts (mod_able.tests.test_runner.RunnerTests.test_progress_counts) ... ok
+test_relations_from_map (mod_able.tests.test_runner.RunnerTests.test_relations_from_map) ... ok
+test_stock_and_index_streams (mod_able.tests.test_runner.RunnerTests.test_stock_and_index_streams) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.068s
+
+OK
+11:18:31 收到首批个股数据: 1 行, 用时 0 ms
+11:18:31 批次 2 | 输入 2 写入 2 跳过 0 | 个股 1 指数新增 0 | 最慢一轮 0 ms | 峰值内存 43 MB
+11:18:31 已保存板块记录
+11:18:31 收到首批个股数据: 1 行, 用时 0 ms
+11:18:31 批次 1 | 输入 1 写入 1 跳过 0 | 个股 1 指数新增 2 | 最慢一轮 0 ms | 峰值内存 43 MB
+11:18:31 已保存板块记录
