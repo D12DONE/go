@@ -30,6 +30,8 @@ mod_data/output_spec_023_standby_03.txt,13420,https://raw.githubusercontent.com/
 mod_data/output_spec_024_replay_01.txt,7724,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_spec_024_replay_01.txt
 mod_data/output_spec_024_replay_02.txt,3212,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_spec_024_replay_02.txt
 mod_data/output_spec_025_deploy_01.txt,4893,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_spec_025_deploy_01.txt
+mod_data/output_spec_025_deploy_02.txt,6274,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_spec_025_deploy_02.txt
+mod_data/output_spec_026_overrides_01.txt,4217,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_spec_026_overrides_01.txt
 mod_data/output_taskedit_01.txt,13562,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_taskedit_01.txt
 mod_data/output_taskedit_02.txt,5320,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_taskedit_02.txt
 mod_data/output_taskedit_03.txt,3122,https://raw.githubusercontent.com/D12DONE/go/main/mod_data/output_taskedit_03.txt
