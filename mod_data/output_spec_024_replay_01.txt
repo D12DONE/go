@@ -1,0 +1,125 @@
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_data/patch/spec_024_replay_01.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_data/patch/spec_024_replay_01.patch
+NEW    mod_data/patch/spec_024_replay.md
+NEW    mod_data/replay.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+EDIT   mod_data/datar.py
+EDIT   mod_data/datar.py
+EDIT   mod_data/datar.py
+EDIT   mod_data/datar.py
+EDIT   mod_data/datar.py
+NEW    mod_data/tests/test_replay.py
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+APPEND mod_data/client_guide.md
+ok 13 / fail 0
+tests FAILED: TimeoutError Ran 22 tests in 6.034s FAILED (errors=1)
+ERROR: test_both_receivers_get_the_day_once (mod_data.tests.test_replay.ReplayTests.test_both_receivers_get_the_day_once)
+Traceback (most recent call last):
+Traceback (most recent call last):
+FAILED (errors=1)
+updated spec_024_replay.md
+index updated (mod_data)
+log: /var/tmp/git/od.go/mod_data/output_spec_024_replay_01.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ cat /var/tmp/git/od.go/mod_data/output_spec_024_replay_01.txt
+NEW    mod_data/patch/spec_024_replay.md
+NEW    mod_data/replay.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+EDIT   mod_data/datar.py
+EDIT   mod_data/datar.py
+EDIT   mod_data/datar.py
+EDIT   mod_data/datar.py
+EDIT   mod_data/datar.py
+NEW    mod_data/tests/test_replay.py
+EDIT   mod_data/design_rules.md
+EDIT   mod_data/design_rules.md
+APPEND mod_data/client_guide.md
+ok 13 / fail 0
+tests FAILED: TimeoutError Ran 22 tests in 6.034s FAILED (errors=1)
+ERROR: test_both_receivers_get_the_day_once (mod_data.tests.test_replay.ReplayTests.test_both_receivers_get_the_day_once)
+Traceback (most recent call last):
+Traceback (most recent call last):
+FAILED (errors=1)
+updated spec_024_replay.md
+index updated (mod_data)
+
+test_both_receivers_get_the_day_once (mod_data.tests.test_replay.ReplayTests.test_both_receivers_get_the_day_once) ... ERROR
+test_time_range (mod_data.tests.test_replay.ReplayTests.test_time_range) ... ok
+test_bin_is_downloaded_from_a_row (mod_data.tests.test_datar.DataReceiverTests.test_bin_is_downloaded_from_a_row) ... ok
+test_current_data_then_next_push (mod_data.tests.test_datar.DataReceiverTests.test_current_data_then_next_push) ... ok
+test_history_then_live_without_overlap (mod_data.tests.test_datar.DataReceiverTests.test_history_then_live_without_overlap) ... ok
+test_npy_returns_every_increment_in_order (mod_data.tests.test_datar.DataReceiverTests.test_npy_returns_every_increment_in_order) ... ok
+test_offline_raises_and_the_next_call_resubscribes (mod_data.tests.test_datar.DataReceiverTests.test_offline_raises_and_the_next_call_resubscribes) ... ok
+test_remote_history_comes_from_the_bin (mod_data.tests.test_datar.DataReceiverTests.test_remote_history_comes_from_the_bin) ... ok
+test_remote_server_uses_http (mod_data.tests.test_datar.DataReceiverTests.test_remote_server_uses_http) ... ok
+test_server_stop_raises (mod_data.tests.test_datar.DataReceiverTests.test_server_stop_raises) ... ok
+test_slow_caller_gets_only_the_newest (mod_data.tests.test_datar.DataReceiverTests.test_slow_caller_gets_only_the_newest) ... ok
+test_busy_new_port_keeps_the_old_listener (mod_data.tests.test_service.ServiceTests.test_busy_new_port_keeps_the_old_listener) ... ok
+test_data_directory_change_needs_a_restart (mod_data.tests.test_service.ServiceTests.test_data_directory_change_needs_a_restart) ... ok
+test_failed_start_releases_everything (mod_data.tests.test_service.ServiceTests.test_failed_start_releases_everything) ... ok
+test_http_settings_from_config_are_applied (mod_data.tests.test_service.ServiceTests.test_http_settings_from_config_are_applied) ... ok
+test_invalid_config_is_rejected_once_and_recovers (mod_data.tests.test_service.ServiceTests.test_invalid_config_is_rejected_once_and_recovers) ... ok
+test_reload_moves_the_listener_to_a_new_port (mod_data.tests.test_service.ServiceTests.test_reload_moves_the_listener_to_a_new_port) ... ok
+test_reload_of_an_unchanged_file_does_nothing (mod_data.tests.test_service.ServiceTests.test_reload_of_an_unchanged_file_does_nothing) ... ok
+test_reload_without_listener_change_keeps_connections (mod_data.tests.test_service.ServiceTests.test_reload_without_listener_change_keeps_connections) ... ok
+test_run_loop_applies_a_changed_config (mod_data.tests.test_service.ServiceTests.test_run_loop_applies_a_changed_config) ... ok
+test_start_autostarts_tasks_and_serves (mod_data.tests.test_service.ServiceTests.test_start_autostarts_tasks_and_serves) ... ok
+test_stop_notifies_subscribers (mod_data.tests.test_service.ServiceTests.test_stop_notifies_subscribers) ... ok
+
+======================================================================
+ERROR: test_both_receivers_get_the_day_once (mod_data.tests.test_replay.ReplayTests.test_both_receivers_get_the_day_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/tasks.py", line 490, in wait_for
+    return fut.result()
+           ^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/indexr.py", line 44, in realtime_npy
+    message = await anext(self._messages, None)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/client_lib.py", line 267, in _iterate
+    item = await queue.get()
+           ^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/queues.py", line 158, in get
+    await getter
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 90, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/async_case.py", line 112, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tests/test_replay.py", line 60, in test_both_receivers_get_the_day_once
+    minutes += (await asyncio.wait_for(index.realtime_npy(), 5))[:, 2].tolist()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/tasks.py", line 492, in wait_for
+    raise exceptions.TimeoutError() from exc
+TimeoutError
+
+----------------------------------------------------------------------
+Ran 22 tests in 6.034s
+
+FAILED (errors=1)
+han@m1:/opt/quote/src$
+(reverse-i-search)`na': python3 -m mod_data.client --action get --task sina_stock --resource /realtime --http-base http://127.0.0.1:8790 --decode
+han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_data/output_spec_024_replay_01.txt
+
