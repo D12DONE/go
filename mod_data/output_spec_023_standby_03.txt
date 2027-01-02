@@ -1,0 +1,140 @@
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch
+usage: touch [-A [-][[hh]mm]SS] [-achm] [-r file] [-t [[CC]YY]MMDDhhmm[.SS]]
+       [-d YYYY-MM-DDThh:mm:SS[.frac][tz]] file ...
+han@m1:/opt/quote/src$ touch mod_data/patch/spec_023_standby_03.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_data/patch/spec_023_standby_03.patch
+FUNC   mod_data/tasks/sina_stock/task.py::Task._loop
+FUNC   mod_data/tasks/sina_stock/task.py::Task.run_standby
+EDIT   mod_data/tests/test_sina_task.py
+EDIT   mod_data/tests/test_standby.py
+EDIT   mod_data/patch/spec_023_standby.md
+ok 5 / fail 0
+tests passed: test_socks5h_resolves_at_the_proxy (mod_data.tests.test_proxy.ProxyTests.test_socks5h_resolves_at_the_proxy) ... ok Ran 46 tests in 5.025s OK
+updated spec_023_standby.md
+index updated (mod_data)
+log: /var/tmp/git/od.go/mod_data/output_spec_023_standby_03.txt
+han@m1:/opt/quote/src$ cat /var/tmp/git/od.go/mod_data/output_spec_023_standby_03.txt
+FUNC   mod_data/tasks/sina_stock/task.py::Task._loop
+FUNC   mod_data/tasks/sina_stock/task.py::Task.run_standby
+EDIT   mod_data/tests/test_sina_task.py
+EDIT   mod_data/tests/test_standby.py
+EDIT   mod_data/patch/spec_023_standby.md
+ok 5 / fail 0
+tests passed: test_socks5h_resolves_at_the_proxy (mod_data.tests.test_proxy.ProxyTests.test_socks5h_resolves_at_the_proxy) ... ok Ran 46 tests in 5.025s OK
+updated spec_023_standby.md
+index updated (mod_data)
+
+test_fetch_stops_after_too_many_failures (mod_data.tests.test_standby.StandbyTests.test_fetch_stops_after_too_many_failures) ... ok
+test_only_stocks_are_parsed (mod_data.tests.test_standby.StandbyTests.test_only_stocks_are_parsed) ... ok
+test_pushed_name_is_read (mod_data.tests.test_standby.StandbyTests.test_pushed_name_is_read) ... standby: ignored message '../etc/passwd'
+ok
+test_task_switches_and_delivers_a_backup_batch (mod_data.tests.test_standby.StandbyTests.test_task_switches_and_delivers_a_backup_batch) ... sina_stock: cycle 20270102171941: more
+than 5 pages failed, switching to the backup source (u: HTTP 456; u: HTTP 456; u: HTTP 456)
+ok
+test_concurrency_setting_limits_parallel_requests (mod_data.tests.test_sina_task.SinaConcurrencyTests.test_concurrency_setting_limits_parallel_requests) ... ok
+test_all_pages_failing_before_any_data (mod_data.tests.test_sina_task.SinaCycleTests.test_all_pages_failing_before_any_data) ... sina_stock: cycle 20270102171941: 59 of 59 pages fa
+iled after retries and were dropped (http://127.0.0.1:52400/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1
+: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:52400/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&nod
+e=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:52400/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2:
+ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:52400/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=
+sh_a&sort=symbol&asc=1&page=2'); http://127.0.0.1:52400/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3: Cl
+ientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:52400/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh
+_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+ok
+test_before_first_cycle_get_returns_no_data (mod_data.tests.test_sina_task.SinaCycleTests.test_before_first_cycle_get_returns_no_data) ... ok
+test_complete_cycle_is_published_and_returned (mod_data.tests.test_sina_task.SinaCycleTests.test_complete_cycle_is_published_and_returned) ... ok
+test_failed_page_is_dropped_and_the_rest_is_published (mod_data.tests.test_sina_task.SinaCycleTests.test_failed_page_is_dropped_and_the_rest_is_published) ... sina_stock: cycle 202
+70102171942: 1 of 59 pages failed after retries and were dropped (http://127.0.0.1:52427/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=
+sz_a&sort=amount&asc=0&page=5: ClientResponseError: 500, message='Internal Server Error', url=URL('http://127.0.0.1:52427/quotes_service/api/json_v2.php/Market_Center.getHQNodeData
+?num=80&symbol=&_s_r_a=page&node=sz_a&sort=amount&asc=0&page=5'))
+ok
+test_invalid_settings_are_rejected (mod_data.tests.test_sina_task.SinaCycleTests.test_invalid_settings_are_rejected) ... ok
+test_missing_source_file_is_reported (mod_data.tests.test_sina_task.SinaCycleTests.test_missing_source_file_is_reported) ... ok
+test_non_array_page_is_dropped (mod_data.tests.test_sina_task.SinaCycleTests.test_non_array_page_is_dropped) ... sina_stock: cycle 20270102171942: 1 of 59 pages failed after retrie
+s and were dropped (http://127.0.0.1:52442/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1: response is not
+ a JSON array)
+ok
+test_nothing_is_published_when_every_page_fails (mod_data.tests.test_sina_task.SinaCycleTests.test_nothing_is_published_when_every_page_fails) ... sina_stock: cycle 20270102171942:
+ 59 of 59 pages failed after retries and were dropped (http://127.0.0.1:52455/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=s
+ymbol&asc=1&page=1: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:52455/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbo
+l=&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=1'); http://127.0.0.1:52455/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=sym
+bol&asc=1&page=2: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:52455/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=
+&_s_r_a=page&node=sh_a&sort=symbol&asc=1&page=2'); http://127.0.0.1:52455/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_s_r_a=page&node=sh_a&sort=symbo
+l&asc=1&page=3: ClientResponseError: 503, message='Service Unavailable', url=URL('http://127.0.0.1:52455/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?num=80&symbol=&_
+s_r_a=page&node=sh_a&sort=symbol&asc=1&page=3')); nothing to publish, previous data kept
+ok
+test_old_csv_files_are_pruned_by_default (mod_data.tests.test_sina_task.SinaCycleTests.test_old_csv_files_are_pruned_by_default) ... ok
+test_storage_settings_are_validated (mod_data.tests.test_sina_task.SinaCycleTests.test_storage_settings_are_validated) ... ok
+test_transient_failure_is_retried (mod_data.tests.test_sina_task.SinaCycleTests.test_transient_failure_is_retried) ... ok
+test_unknown_resources_are_rejected (mod_data.tests.test_sina_task.SinaCycleTests.test_unknown_resources_are_rejected) ... ok
+test_only_the_csv_file_is_written_by_default (mod_data.tests.test_sina_task.SinaDefaultStorageTests.test_only_the_csv_file_is_written_by_default) ... ok
+test_deploy_get_subscribe_download_and_undeploy (mod_data.tests.test_sina_task.SinaEndToEndTests.test_deploy_get_subscribe_download_and_undeploy) ... ok
+test_csv_is_still_pruned_with_persist_bin (mod_data.tests.test_sina_task.SinaPersistBinTests.test_csv_is_still_pruned_with_persist_bin) ... ok
+test_cycles_are_appended_with_change_detection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_cycles_are_appended_with_change_detection) ... ok
+test_persist_needs_column_mapping_in_source (mod_data.tests.test_sina_task.SinaPersistBinTests.test_persist_needs_column_mapping_in_source) ... ok
+test_restart_does_not_store_duplicates (mod_data.tests.test_sina_task.SinaPersistBinTests.test_restart_does_not_store_duplicates) ... ok
+test_saving_failure_does_not_stop_publishing (mod_data.tests.test_sina_task.SinaPersistBinTests.test_saving_failure_does_not_stop_publishing) ... /var/folders/86/44g0ft_j60d7lnr7vp
+kxp31r0000gn/T/tmptme5pbel/data/sina_stock_20270102.bin: dropping 6 trailing bytes of a partial record
+sina_stock: saving the cycle failed
+Traceback (most recent call last):
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 293, in _deliver
+    snapshot = await asyncio.to_thread(self._save, started, snapshot, rows, stats)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 337, in _save
+    self.last_persist = self._persist(started, rows, stats)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/task.py", line 329, in _persist
+    stored = self.store.append(started.strftime("%Y%m%d"), rows)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 116, in append
+    self._recover(day)
+  File "/opt/quote/src/mod_data/tasks/sina_stock/binstore.py", line 64, in _recover
+    with bin_path.open("r+b") as stream:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.4_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IsADirectoryError: [Errno 21] Is a directory: '/var/folders/86/44g0ft_j60d7lnr7vpkxp31r0000gn/T/tmptme5pbel/data/sina_stock_20270102.bin'
+ok
+test_start_loads_state_and_stop_ends_collection (mod_data.tests.test_sina_task.SinaPersistBinTests.test_start_loads_state_and_stop_ends_collection) ... ok
+test_ticks_before_the_open_are_not_stored (mod_data.tests.test_sina_task.SinaPersistBinTests.test_ticks_before_the_open_are_not_stored) ... ok
+test_every_csv_file_is_kept (mod_data.tests.test_sina_task.SinaPersistCsvTests.test_every_csv_file_is_kept) ... ok
+test_raw_json_is_written_announced_and_kept (mod_data.tests.test_sina_task.SinaPersistJsonTests.test_raw_json_is_written_announced_and_kept) ... ok
+test_invalid_window_settings_are_rejected (mod_data.tests.test_sina_task.SinaScheduleTests.test_invalid_window_settings_are_rejected) ... ok
+test_task_only_fetches_inside_the_windows (mod_data.tests.test_sina_task.SinaScheduleTests.test_task_only_fetches_inside_the_windows) ... ok
+test_trading_windows_are_read_from_task_toml (mod_data.tests.test_sina_task.SinaScheduleTests.test_trading_windows_are_read_from_task_toml) ... ok
+test_client_can_download_the_csv_over_http (mod_data.tests.test_sina_csv.SinaCsvTests.test_client_can_download_the_csv_over_http) ... ok
+test_cycle_also_announces_the_npy (mod_data.tests.test_sina_csv.SinaCsvTests.test_cycle_also_announces_the_npy) ... ok
+test_cycle_writes_the_csv_and_announces_it (mod_data.tests.test_sina_csv.SinaCsvTests.test_cycle_writes_the_csv_and_announces_it) ... ok
+test_rows_outside_the_sessions_are_left_out (mod_data.tests.test_sina_csv.SinaCsvTests.test_rows_outside_the_sessions_are_left_out) ... ok
+test_failed_append_leaves_the_bin_unchanged (mod_data.tests.test_sina_npy.CycleNpyTests.test_failed_append_leaves_the_bin_unchanged) ... ok
+test_only_changed_records_and_newest_files_kept (mod_data.tests.test_sina_npy.CycleNpyTests.test_only_changed_records_and_newest_files_kept) ... ok
+test_persist_bin_keeps_all_files_matching_the_bin (mod_data.tests.test_sina_npy.CycleNpyTests.test_persist_bin_keeps_all_files_matching_the_bin) ... ok
+test_bad_requests (mod_data.tests.test_stock_resource.StockResourceTests.test_bad_requests) ... ok
+test_csv_resource_restores_time_from_dura (mod_data.tests.test_stock_resource.StockResourceTests.test_csv_resource_restores_time_from_dura) ... ok
+test_needs_persist (mod_data.tests.test_stock_resource.StockResourceTests.test_needs_persist) ... ok
+test_npy_resource_extracts_one_stock (mod_data.tests.test_stock_resource.StockResourceTests.test_npy_resource_extracts_one_stock) ... ok
+test_past_day_file_is_returned_as_it_is (mod_data.tests.test_stock_resource.StockResourceTests.test_past_day_file_is_returned_as_it_is) ... ok
+test_todays_file_is_regenerated_on_every_request (mod_data.tests.test_stock_resource.StockResourceTests.test_todays_file_is_regenerated_on_every_request) ... ok
+test_check_proxy (mod_data.tests.test_proxy.ProxyTests.test_check_proxy) ... ok
+test_socks5h_resolves_at_the_proxy (mod_data.tests.test_proxy.ProxyTests.test_socks5h_resolves_at_the_proxy) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 5.025s
+
+OK
+han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_data/output_spec_023_standby_03.txt
+
