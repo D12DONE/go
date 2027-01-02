@@ -1,0 +1,106 @@
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_data/patch/spec_025_deploy_02.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ touch mod_data/patch/spec_026_overrides_01.patch
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_data/patch/spec_025_deploy_02.patch
+EDIT   deploy.sh
+EDIT   deploy.sh
+EDIT   deploy.sh
+EDIT   mod_data/patch/spec_025_deploy.md
+ok 4 / fail 0
+tests passed:
+updated spec_025_deploy.md
+index unchanged (mod_data)
+log: /var/tmp/git/od.go/mod_data/output_spec_025_deploy_02.txt
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ cat  /var/tmp/git/od.go/mod_data/output_spec_025_deploy_02.txt
+EDIT   deploy.sh
+EDIT   deploy.sh
+EDIT   deploy.sh
+EDIT   mod_data/patch/spec_025_deploy.md
+ok 4 / fail 0
+tests passed:
+updated spec_025_deploy.md
+index unchanged (mod_data)
+
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ python3 spec.py apply mod_data/patch/spec_026_overrides_01.patch
+NEW    mod_data/patch/spec_026_overrides.md
+ADD    mod_data/registry.py::TaskError
+EDIT   mod_data/registry.py
+EDIT   mod_data/registry.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+NEW    mod_data/tests/test_overrides.py
+EDIT   mod_data/design_rules.md
+ok 12 / fail 0
+tests passed: test_stop_notifies_subscribers (mod_data.tests.test_service.ServiceTests.test_stop_notifies_subscribers) ... ok Ran 28 tests in 0.260s OK
+updated spec_026_overrides.md
+index updated (mod_data)
+log: /var/tmp/git/od.go/mod_data/output_spec_026_overrides_01.txt
+han@m1:/opt/quote/src$ cat /var/tmp/git/od.go/mod_data/output_spec_026_overrides_01.txt
+NEW    mod_data/patch/spec_026_overrides.md
+ADD    mod_data/registry.py::TaskError
+EDIT   mod_data/registry.py
+EDIT   mod_data/registry.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+EDIT   mod_data/service.py
+NEW    mod_data/tests/test_overrides.py
+EDIT   mod_data/design_rules.md
+ok 12 / fail 0
+tests passed: test_stop_notifies_subscribers (mod_data.tests.test_service.ServiceTests.test_stop_notifies_subscribers) ... ok Ran 28 tests in 0.260s OK
+updated spec_026_overrides.md
+index updated (mod_data)
+
+test_applied_without_touching_the_file (mod_data.tests.test_overrides.OverrideTests.test_applied_without_touching_the_file) ... ok
+test_parse (mod_data.tests.test_overrides.OverrideTests.test_parse) ... ok
+test_autostart_and_settings (mod_data.tests.test_registry.RegistryTests.test_autostart_and_settings) ... ok
+test_autostart_must_be_boolean (mod_data.tests.test_registry.RegistryTests.test_autostart_must_be_boolean) ... ok
+test_available_lists_only_task_directories (mod_data.tests.test_registry.RegistryTests.test_available_lists_only_task_directories) ... ok
+test_available_with_missing_root (mod_data.tests.test_registry.RegistryTests.test_available_with_missing_root) ... ok
+test_bad_deploy_does_not_disturb_online_task (mod_data.tests.test_registry.RegistryTests.test_bad_deploy_does_not_disturb_online_task) ... ok
+test_close_undeploys_everything (mod_data.tests.test_registry.RegistryTests.test_close_undeploys_everything) ... ok
+test_defaults_when_task_section_empty (mod_data.tests.test_registry.RegistryTests.test_defaults_when_task_section_empty) ... ok
+test_deploy_returns_basic_config (mod_data.tests.test_registry.RegistryTests.test_deploy_returns_basic_config) ... ok
+test_deploy_twice_rejected (mod_data.tests.test_registry.RegistryTests.test_deploy_twice_rejected) ... ok
+test_invalid_names_rejected (mod_data.tests.test_registry.RegistryTests.test_invalid_names_rejected) ... ok
+test_missing_or_broken_definitions (mod_data.tests.test_registry.RegistryTests.test_missing_or_broken_definitions) ... ok
+test_offline_hook_failure_still_removes_task (mod_data.tests.test_registry.RegistryTests.test_offline_hook_failure_still_removes_task) ... ok
+test_online_hook_failure_leaves_task_offline (mod_data.tests.test_registry.RegistryTests.test_online_hook_failure_leaves_task_offline) ... ok
+test_redeploy_after_undeploy (mod_data.tests.test_registry.RegistryTests.test_redeploy_after_undeploy) ... ok
+test_undeploy_and_config_state (mod_data.tests.test_registry.RegistryTests.test_undeploy_and_config_state) ... ok
+test_busy_new_port_keeps_the_old_listener (mod_data.tests.test_service.ServiceTests.test_busy_new_port_keeps_the_old_listener) ... ok
+test_data_directory_change_needs_a_restart (mod_data.tests.test_service.ServiceTests.test_data_directory_change_needs_a_restart) ... ok
+test_failed_start_releases_everything (mod_data.tests.test_service.ServiceTests.test_failed_start_releases_everything) ... ok
+test_http_settings_from_config_are_applied (mod_data.tests.test_service.ServiceTests.test_http_settings_from_config_are_applied) ... ok
+test_invalid_config_is_rejected_once_and_recovers (mod_data.tests.test_service.ServiceTests.test_invalid_config_is_rejected_once_and_recovers) ... ok
+test_reload_moves_the_listener_to_a_new_port (mod_data.tests.test_service.ServiceTests.test_reload_moves_the_listener_to_a_new_port) ... ok
+test_reload_of_an_unchanged_file_does_nothing (mod_data.tests.test_service.ServiceTests.test_reload_of_an_unchanged_file_does_nothing) ... ok
+test_reload_without_listener_change_keeps_connections (mod_data.tests.test_service.ServiceTests.test_reload_without_listener_change_keeps_connections) ... ok
+test_run_loop_applies_a_changed_config (mod_data.tests.test_service.ServiceTests.test_run_loop_applies_a_changed_config) ... ok
+test_start_autostarts_tasks_and_serves (mod_data.tests.test_service.ServiceTests.test_start_autostarts_tasks_and_serves) ... ok
+test_stop_notifies_subscribers (mod_data.tests.test_service.ServiceTests.test_stop_notifies_subscribers) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.260s
+
+OK
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$
+han@m1:/opt/quote/src$ tmux capture-pane -p -S - > /var/tmp/git/od.go/mod_data/output_spec_025_deploy_02.txt
+
